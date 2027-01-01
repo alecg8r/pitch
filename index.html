@@ -295,7 +295,7 @@ function clubsView(){
   const needs=openNeeds();
   const list=[...S.clubs].sort((a,b)=>a.name.localeCompare(b.name));
   return`${needs.length?`<div class="sec">Open needs (${needs.length})</div><div class="list">${needs.map(needCard).join('')}</div>`:''}
-  <div class="sec">All clubs</div><div class="list">${list.map(c=>{const n=S.pitches.filter(p=>p.club===c.id).length,o=(c.needs||[]).filter(x=>!x.filled).length;return`<button class="row" data-c="${esc(c.id)}"><div class="av">${esc(ini(c.name))}</div><div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc([c.contact,c.league].filter(Boolean).join(' · '))}</div>${o?`<div><span class="tag g">${o} open need${o>1?'s':''}</span></div>`:''}</div><div class="yr">${n?n+' pitch'+(n>1?'es':''):''}</div></button>`}).join('')}</div>`;
+  <div class="sec">All clubs</div><div class="list">${list.map(c=>{const n=S.pitches.filter(p=>p.club===c.id).length,o=(c.needs||[]).filter(x=>!x.filled).length;return`<button class="row" data-c="${esc(c.id)}">${clubAv(c)}<div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc([c.contact,c.league].filter(Boolean).join(' · '))}</div>${o?`<div><span class="tag g">${o} open need${o>1?'s':''}</span></div>`:''}</div><div class="yr">${n?n+' pitch'+(n>1?'es':''):''}</div></button>`}).join('')}</div>`;
 }
 function needCard(n){
   const m=S.players.filter(p=>posFits(p.pos,n.pos));
@@ -469,7 +469,7 @@ function clubDetail(id){
   const seen=[...new Set(ps.flatMap(p=>p.players.map(x=>x.id)))].map(P).filter(Boolean);
   const wa=(c.phone||'').replace(/[^\d]/g,'');
   const needs=c.needs||[];
-  open(`<div class="ph"><h2>${esc(c.name)}</h2></div><div class="kv">${c.contact?`<div><span>Contact</span><span>${esc(c.contact)}</span></div>`:''}${c.phone?`<div><span>Phone</span><span>${esc(c.phone)}</span></div>`:''}${c.league?`<div><span>League</span><span>${esc(c.league)}</span></div>`:''}${c.notes?`<div><span>Notes</span><span>${esc(c.notes)}</span></div>`:''}</div>
+  open(`<div class="hero">${clubAv(c,'width:64px;height:64px')}<div><h2>${esc(c.name)}</h2><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div></div><div class="kv">${c.contact?`<div><span>Contact</span><span>${esc(c.contact)}</span></div>`:''}${c.phone?`<div><span>Phone</span><span>${esc(c.phone)}</span></div>`:''}${c.league?`<div><span>League</span><span>${esc(c.league)}</span></div>`:''}${c.notes?`<div><span>Notes</span><span>${esc(c.notes)}</span></div>`:''}</div>
   ${wa?`<div class="links"><a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ↗</a></div>`:''}
   <div class="sec">Needs</div>
   <div class="list">${needs.map(n=>`<div class="need" style="${n.filled?'opacity:.45':''}"><div style="display:flex;gap:10px;align-items:center"><div class="nm" style="flex:1">${esc(n.pos)} <span class="yr" style="font-weight:400">${fmtD(n.date)}</span></div><button class="st ${n.filled?'signed':''}" data-fill="${esc(id)}|${esc(n.id)}">${n.filled?'filled':'open'}</button></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}${!n.filled?(()=>{const m=S.players.filter(p=>posFits(p.pos,n.pos));return m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(id)}|${esc(p.id)}">${av(p)}${esc(p.name)}</button>`).join('')}</div>`:''})():''}</div>`).join('')}</div>
@@ -477,6 +477,40 @@ function clubDetail(id){
   <button class="btn ghost" style="margin-top:8px" data-a="addNeed" data-id="${esc(id)}">Add need</button>
   <div class="sec">Players they've seen (${seen.length})</div>${seen.length?`<div class="list">${seen.map(playerRow).join('')}</div>`:'<p class="sub">None yet.</p>'}
   <div class="acts"><button class="btn acc" data-a="pitchClub" data-id="${esc(id)}">Pitch ${esc(c.name)}</button><button class="btn ghost" data-a="editClub" data-id="${esc(id)}">Edit</button></div>`);
+}
+const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',110,'mx'],['Spain',157,'es'],['Germany',40,'de'],['Italy',75,'it'],['France',50,'fr'],['Portugal',136,'pt'],['Netherlands',122,'nl'],['Belgium',19,'be'],['Scotland',190,'gb'],['Turkey',174,'tr'],['Sweden',147,'se'],['Denmark',39,'dk'],['Norway',125,'no'],['Brazil',26,'br'],['Argentina',9,'ar'],['Colombia',83,'co'],['Australia',12,'au'],['Japan',77,'jp'],['South Korea',87,'kr'],['Romania',140,'ro'],['Jamaica',76,'jm'],['Panama',130,'pa']];
+const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
+const have=id=>S.clubs.some(c=>c.tmId===id);
+const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av" src="${esc(c.logo)}" alt="" style="object-fit:contain;background:#fff;padding:6px;${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
+let dirCache={};
+function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
+function addClub(){
+  open(`<div class="ph"><h2>Add a club</h2></div>
+  <input class="search" id="cs" placeholder="Search any club in the world" autocomplete="off">
+  <div id="csr" class="list" style="margin-top:10px"></div>
+  <div class="sec">Browse by country</div>
+  <div class="chips" style="flex-wrap:wrap;overflow:visible">${TMC.map(([n,id,f])=>`<button class="chip" data-ctry="${id}">${flagEmoji(f)} ${n}</button>`).join('')}</div>
+  <button class="btn ghost" style="margin-top:18px" data-a="manualClub">Enter manually</button>`);
+  let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();if(q.length<2){$('#csr').innerHTML='';return}$('#csr').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs')&&$('#cs').value.trim()===q)$('#csr').innerHTML=res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>'}catch(err){$('#csr').innerHTML='<p class="sub">Search is down, try again.</p>'}},400)});
+  setTimeout(()=>$('#cs').focus(),50);
+}
+async function browseCountry(id){
+  const name=(TMC.find(x=>x[1]==id)||[''])[0];
+  open(`<div class="ph"><h2>${esc(name)}</h2></div><p class="sub">Loading leagues…</p>`);
+  try{const r=await dir('country='+id);open(`<div class="ph"><h2>${esc(name)}</h2></div><div class="list">${r.leagues.map(l=>`<button class="row" data-lg="${esc(l.code)}" data-cn="${esc(name)}"><div class="rb"><div class="nm" style="font-size:16px">${esc(l.name)}</div></div><span class="yr">›</span></button>`).join('')}</div><button class="btn ghost" style="margin-top:16px" data-a="newClub">Back</button>`)}
+  catch(e){open(`<div class="ph"><h2>${esc(name)}</h2></div><p class="sub">Could not load leagues. Try again.</p>`)}
+}
+async function browseLeague(code,country){
+  open(`<div class="ph"><h2>Loading…</h2></div>`);
+  try{const r=await dir('league='+code);r.clubs.forEach(c=>{c.country=country;dirCache[c.id]=c});const left=r.clubs.filter(c=>!have(c.id)).length;
+  open(`<div class="ph"><h2>${esc(r.league)}</h2></div>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:12px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`);
+  dirCache['lg:'+code]=r.clubs.map(c=>c.id);}
+  catch(e){open(`<div class="ph"><h2>League</h2></div><p class="sub">Could not load clubs. Try again.</p>`)}
+}
+function addFromDir(id,quiet){
+  const c=dirCache[id];if(!c||have(id))return;
+  put('clubs',{id:uid(),name:c.name,league:c.league||'',country:c.country||'',logo:c.logo,tm:c.tm,tmId:c.id,contact:'',phone:'',notes:'',needs:[]});
+  if(!quiet)toast(c.name+' added');
 }
 function clubForm(id){
   const c=id?{...C(id)}:{id:'',name:'',league:'',contact:'',phone:'',notes:'',needs:[]};draft=c;
@@ -589,6 +623,10 @@ document.addEventListener('click',async e=>{
   if(d.dl){const[a,b]=d.dl.split('|');dealPanel(a,b);return}
   if(d.pp){const[cl,pl]=d.pp.split('|');pitchForm({club:cl,player:pl});return}
   if(d.fill){const[cid,nid]=d.fill.split('|');const c=C(cid);put('clubs',{...c,needs:c.needs.map(n=>n.id===nid?{...n,filled:!n.filled}:n)});clubDetail(cid);return}
+  if(d.ctry){browseCountry(d.ctry);return}
+  if(d.lg){browseLeague(d.lg,d.cn);return}
+  if(d.addc){addFromDir(d.addc);t.outerHTML='<span class="st signed">added</span>';return}
+  if(d.addall){const ids=(dirCache['lg:'+d.addall]||[]).filter(x=>!have(x));ids.forEach(x=>addFromDir(x,true));toast(ids.length+' clubs added');t.remove();document.querySelectorAll('[data-addc]').forEach(b=>b.outerHTML='<span class="st signed">added</span>');return}
   if(d.pk){const id=d.pk;pd.sel=pd.sel.includes(id)?pd.sel.filter(x=>x!==id):[...pd.sel,id];t.classList.toggle('on');$('[data-a=makePitch]').disabled=!pd.sel.length;$('#p-cnt').textContent=`Players (${pd.sel.length})`;return}
   const a=d.a,id=d.id;if(!a)return;
   ({
@@ -596,7 +634,7 @@ document.addEventListener('click',async e=>{
     newTarget:()=>targetForm(),editTarget:()=>targetForm(id),saveTarget,delTarget:()=>sure(t,()=>{del('targets',id);close()}),
     logTouch:()=>{const x=T(id);const h={date:today(),type:draft.type||'Call',note:$('#t-note').value.trim()};const st=x.stage==='Watching'?'Contacted':x.stage;put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:$('#t-next').value});targetDetail(id);toast('Logged')},
     signTarget:()=>{const x=T(id);playerForm(null,{name:x.name,pos:x.pos,born:x.born,club:x.club,tm:x.tm,film:x.film,photo:x.photo,notes:x.notes,fromTarget:x.id})},
-    newClub:()=>clubForm(),editClub:()=>clubForm(id),saveClub,delClub:()=>sure(t,()=>{del('clubs',id);close()}),
+    newClub:()=>addClub(),manualClub:()=>clubForm(),editClub:()=>clubForm(id),saveClub,delClub:()=>sure(t,()=>{del('clubs',id);close()}),
     addNeed:()=>{const pos=$('#n-pos').value.trim().toUpperCase();if(!pos){toast('Add a position');return}const c=C(id);put('clubs',{...c,needs:[{id:uid(),pos,note:$('#n-note').value.trim(),date:today(),filled:false},...(c.needs||[])]});clubDetail(id)},
     newPitch:()=>pitchForm(),pitchOne:()=>pitchForm({player:id}),pitchClub:()=>pitchForm({club:id}),makePitch,
     delPitch:()=>sure(t,()=>{del('pitches',id);close()}),
@@ -607,7 +645,7 @@ document.addEventListener('click',async e=>{
     wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close()},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
   }[a]||(()=>{}))();
 });
-$('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>clubForm(),tracker:()=>pitchForm()}[tab]||(()=>{}))());
+$('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>addClub(),tracker:()=>pitchForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
 $('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');window.scrollTo(0,0)});
 let authMode='in';
