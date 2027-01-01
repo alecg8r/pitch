@@ -323,8 +323,30 @@ const close=()=>$('#sheet').classList.remove('open');
 let draft={};
 
 function photoField(p){return`<div class="phu" style="margin-top:16px"><span id="f-av">${av(p)}</span><div><label for="f-photo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:14px;color:var(--ink)">${p.photo?'Change headshot':'Add headshot'}</label><input type="file" id="f-photo" accept="image/*" hidden></div></div>`}
-function bindPhoto(){$('#f-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{draft.photo=await readPhoto(f);$('#f-av').innerHTML=av(draft);toast('Photo added')}catch(err){toast('Could not use that photo')}})}
+function bindPhoto(){$('#f-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{draft.photo=await readPhoto(f);draft.photoTm=false;$('#f-av').innerHTML=av(draft);toast('Photo added')}catch(err){toast('Could not use that photo')}})}
 
+async function refreshPlayer(id,btn){
+  const p=P(id);if(!p||!safeUrl(p.tm))return;
+  btn.disabled=true;btn.textContent='Pulling from Transfermarkt…';
+  try{
+    const res=await fetch(SB_URL+'/functions/v1/tm?url='+encodeURIComponent(p.tm),{headers:{apikey:SB_KEY}});
+    const r=await res.json();
+    if(!res.ok||r.error)throw new Error(r.error||'failed');
+    const n={...p},changed=[];
+    const set=(k,v,label)=>{if(v&&String(v)!==String(p[k]||'')){n[k]=String(v);changed.push(label)}};
+    set('pos',r.pos,'positions');set('born',r.born,'born');set('club',r.club,'club');set('contract',r.contract,'contract');
+    if(GROUPS.includes(r.grp))set('grp',r.grp,'line');
+    if(STATUS.includes(r.status))set('status',r.status,'status');
+    const cit=Array.isArray(r.citizenship)?r.citizenship.filter(c=>typeof c==='string'):[];
+    const fl=cit.map(codeFor).filter(Boolean).join(' ');if(fl)set('flags',fl,'nationality');
+    if(cit.length)set('nat',cit.some(c=>/united states|usa/i.test(c))?'Domestic':'International','roster slot');
+    if(r.photo&&(!p.photo||p.photoTm)&&r.photo!==p.photo){n.photo=r.photo;n.photoTm=true;changed.push('photo')}
+    if(r.tm)n.tm=r.tm;
+    n.refreshed=today();
+    await put('players',n);playerDetail(id);
+    toast(changed.length?'Updated '+changed.join(', '):'Already up to date');
+  }catch(e){btn.disabled=false;btn.textContent='Refresh from Transfermarkt';toast('Could not reach Transfermarkt')}
+}
 function playerDetail(id){
   const p=P(id);if(!p)return;
   const ps=pitchesFor(id);
@@ -333,7 +355,8 @@ function playerDetail(id){
   <div class="kv"><div><span>Position</span><span>${esc(p.pos)}</span></div><div><span>Born</span><span>${esc(p.born)}</span></div><div><span>Status</span><span>${esc(p.status)}</span></div><div><span>Roster slot</span><span>${esc(p.nat)}</span></div>${p.contract?`<div><span>Contract ends</span><span>${esc(p.contract)}</span></div>`:''}${p.notes?`<div><span>Notes</span><span>${esc(p.notes)}</span></div>`:''}</div>
   ${L.length?`<div class="links">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>`:''}
   <div class="sec">Pitched to</div>${ps.length?`<div class="list">${ps.map(pi=>{const c=C(pi.club);const me=pi.players.find(x=>x.id===id);return`<button class="row" style="padding:12px 14px" data-dl="${esc(pi.id)}|${esc(id)}"><div class="rb"><div class="nm" style="font-size:15px">${esc(c?c.name:'Club')}</div><div class="sub">${fmtD(pi.date)}</div></div><span class="st ${esc(me.s||'sent')}">${esc(me.s||'sent')}</span></button>`}).join('')}</div>`:'<p class="sub">Not pitched yet.</p>'}
-  <div class="acts"><button class="btn acc" data-a="pitchOne" data-id="${esc(id)}">Pitch ${esc(p.name.split(' ')[0])}</button><button class="btn ghost" data-a="editPlayer" data-id="${esc(id)}">Edit</button></div>`);
+  <div class="acts"><button class="btn acc" data-a="pitchOne" data-id="${esc(id)}">Pitch ${esc(p.name.split(' ')[0])}</button>${safeUrl(p.tm)?`<button class="btn ghost" data-a="refresh" data-id="${esc(id)}">Refresh from Transfermarkt</button>`:''}<button class="btn ghost" data-a="editPlayer" data-id="${esc(id)}">Edit</button></div>
+  ${p.refreshed?`<p class="hint" style="text-align:center">Transfermarkt data from ${fmtD(p.refreshed)}</p>`:''}`);
 }
 function addPlayer(){
   open(`<div class="ph"><h2>Add a player</h2></div>
@@ -360,7 +383,8 @@ async function fillFromTm(url){
     setSeg('grp','grp',r.grp,GROUPS);setSeg('status','status',r.status,STATUS);
     if(cit.length)setSeg('nat','nat',cit.some(c=>/united states|usa/i.test(c))?'Domestic':'International',['Domestic','International']);
     if(r.tm)draft.tm=r.tm;
-    if(r.photo&&!draft.photo){draft.photo=r.photo;$('#f-av').innerHTML=av(draft)}
+    if(r.photo&&!draft.photo){draft.photo=r.photo;draft.photoTm=true;$('#f-av').innerHTML=av(draft)}
+    draft.refreshed=today();
     const extra=[r.foot&&('Foot: '+r.foot),r.height&&('Height: '+r.height)].filter(Boolean).join(' · ');
     if(extra&&!$('#f-notes').value)$('#f-notes').value=extra;
     say('Filled from Transfermarkt.');
@@ -568,7 +592,7 @@ document.addEventListener('click',async e=>{
   if(d.pk){const id=d.pk;pd.sel=pd.sel.includes(id)?pd.sel.filter(x=>x!==id):[...pd.sel,id];t.classList.toggle('on');$('[data-a=makePitch]').disabled=!pd.sel.length;$('#p-cnt').textContent=`Players (${pd.sel.length})`;return}
   const a=d.a,id=d.id;if(!a)return;
   ({
-    newPlayer:()=>addPlayer(),fromTm:()=>{const u=$('#a-tm').value.trim();playerForm(null,{tm:u,name:tmName(u)});fillFromTm(u)},manual:()=>playerForm(),editPlayer:()=>playerForm(id),savePlayer,delPlayer:()=>sure(t,()=>{del('players',id);close()}),
+    newPlayer:()=>addPlayer(),refresh:()=>refreshPlayer(id,t),fromTm:()=>{const u=$('#a-tm').value.trim();playerForm(null,{tm:u,name:tmName(u)});fillFromTm(u)},manual:()=>playerForm(),editPlayer:()=>playerForm(id),savePlayer,delPlayer:()=>sure(t,()=>{del('players',id);close()}),
     newTarget:()=>targetForm(),editTarget:()=>targetForm(id),saveTarget,delTarget:()=>sure(t,()=>{del('targets',id);close()}),
     logTouch:()=>{const x=T(id);const h={date:today(),type:draft.type||'Call',note:$('#t-note').value.trim()};const st=x.stage==='Watching'?'Contacted':x.stage;put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:$('#t-next').value});targetDetail(id);toast('Logged')},
     signTarget:()=>{const x=T(id);playerForm(null,{name:x.name,pos:x.pos,born:x.born,club:x.club,tm:x.tm,film:x.film,photo:x.photo,notes:x.notes,fromTarget:x.id})},
