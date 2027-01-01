@@ -193,19 +193,25 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const LISTS=['players','clubs','pitches','targets'];
 const S={players:[],clubs:[],pitches:[],targets:[],settings:{agency:'',logo:''}};
 let ME=null;
+const OPEN=true; // building phase: no login, data stays on this device
+const LK='pitch.dev';
+const saveLocal=()=>{try{const {players,clubs,pitches,targets,settings}=S;localStorage.setItem(LK,JSON.stringify({players,clubs,pitches,targets,settings}))}catch(e){toast('Phone storage is full')}};
 async function put(n,item){
   item.updated=Date.now();
   const arr=S[n],i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.unshift(item);
   render();
+  if(OPEN){saveLocal();return}
   const {error}=await sb.from('items').upsert({user_id:ME,list:n,id:item.id,data:item,updated_at:new Date().toISOString()});
   if(error)toast('Save failed, check your connection');
 }
 async function del(n,id){
   S[n]=S[n].filter(x=>x.id!==id);render();
+  if(OPEN){saveLocal();return}
   const {error}=await sb.from('items').delete().eq('list',n).eq('id',id);if(error)toast('Delete failed');
 }
 async function saveSettings(){
   render();
+  if(OPEN){saveLocal();return}
   const {error}=await sb.from('items').upsert({user_id:ME,list:'settings',id:'settings',data:S.settings,updated_at:new Date().toISOString()});
   if(error)toast('Save failed');
 }
@@ -218,6 +224,7 @@ async function loadAll(){
   render();
 }
 async function boot(){
+  if(OPEN){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d)Object.assign(S,d)}catch(e){}render();return}
   const {data:{session}}=await sb.auth.getSession();
   if(session){ME=session.user.id;loadAll()}
   sb.auth.onAuthStateChange((ev,ses)=>{const was=ME;ME=ses?ses.user.id:null;if(ME&&ME!==was){$('#auth').classList.add('gone');loadAll()}if(!ME&&was){LISTS.forEach(n=>S[n]=[]);render()}});
@@ -230,6 +237,7 @@ async function readPhoto(file){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
   const sz=360,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
   const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2*0.6,m,m,0,0,sz,sz);
+  if(OPEN){const t=document.createElement('canvas');t.width=t.height=200;t.getContext('2d').drawImage(c,0,0,200,200);return t.toDataURL('image/jpeg',.8)}
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
   const path=ME+'/'+uid()+'.jpg';
   const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});
@@ -539,7 +547,7 @@ function settingsForm(){
   <label for="s-agency">Agency name on your sheets</label><input class="in" id="s-agency" value="${esc(s.agency)}">
   <div class="phu" style="margin-top:16px">${s.logo?`<img src="${esc(s.logo)}" alt="" style="max-width:90px;max-height:60px">`:'<div class="av">Logo</div>'}<div><label for="s-logo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:14px;color:var(--ink)">Upload logo</label><input type="file" id="s-logo" accept="image/*" hidden></div></div>
   <div class="acts"><button class="btn acc" data-a="saveSet">Save</button></div>
-  <div class="sec">Data</div><p class="hint">Saved to your account, on every device you sign in on.</p><button class="btn ghost" data-a="signOut" style="margin-bottom:10px">Sign out</button>
+  <div class="sec">Data</div>${OPEN?'<p class="hint">Saved on this phone while we build. Accounts come later.</p>':'<p class="hint">Saved to your account, on every device you sign in on.</p><button class="btn ghost" data-a="signOut" style="margin-bottom:10px">Sign out</button>'}
   <button class="btn red" data-a="wipe">Delete everything (${S.players.length} players, ${S.targets.length} targets, ${S.clubs.length} clubs, ${S.pitches.length} pitches)</button>`);
   $('#s-logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});const w=Math.min(360,img.width),h=img.height*w/img.width,cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);draft.logo=cv.toDataURL('image/png');toast('Logo ready, tap Save')});
 }
@@ -579,7 +587,7 @@ document.addEventListener('click',async e=>{
 });
 $('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>clubForm(),tracker:()=>pitchForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
-$('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');if(!ME){$('#auth').classList.remove('gone');drawAuth()}window.scrollTo(0,0)});
+$('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');if(!ME&&!OPEN){$('#auth').classList.remove('gone');drawAuth()}window.scrollTo(0,0)});
 let authMode='in';
 function drawAuth(){
   $('#authBox').innerHTML=`<h2 style="font-size:30px;margin:0 0 6px;font-weight:800">${authMode==='in'?'Log in':'Create your account'}</h2><p class="sub" style="margin:0 0 18px;white-space:normal">${authMode==='in'?'Welcome back.':'Free while we are in beta.'}</p>
