@@ -74,8 +74,6 @@ nav button.on{background:var(--ink);color:#000}
 #home .mini b{flex:1}
 #home .dot{width:36px;height:36px;border-radius:50%;background:#1d1d20}
 </style>
-<style>#auth{position:fixed;inset:0;z-index:25;background:#000;padding:60px 20px;overflow-y:auto}#auth.gone{display:none}#authBox{max-width:420px;margin:0 auto}</style>
-<section id="auth" class="gone"><div id="authBox"></div></section>
 <section id="home"><div class="glow"></div>
 <div class="cards"><div class="mini"><span class="dot"></span><b>Sent 3 players</b><span class="st">sent</span></div><div class="mini" style="margin-left:18px"><span class="dot"></span><b>Trial booked</b><span class="st trial">trial</span></div><div class="mini" style="margin-left:36px"><span class="dot"></span><b>Offer in</b><span class="st interested">offer</span></div></div>
 <h1 class="wm">pitch<i>.</i></h1><p>Your roster, your clubs, every pitch. In your pocket.</p>
@@ -227,7 +225,7 @@ async function boot(){
   if(OPEN){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d)Object.assign(S,d)}catch(e){}render();return}
   const {data:{session}}=await sb.auth.getSession();
   if(session){ME=session.user.id;loadAll()}
-  sb.auth.onAuthStateChange((ev,ses)=>{const was=ME;ME=ses?ses.user.id:null;if(ME&&ME!==was){$('#auth').classList.add('gone');loadAll()}if(!ME&&was){LISTS.forEach(n=>S[n]=[]);render()}});
+  sb.auth.onAuthStateChange((ev,ses)=>{const was=ME;ME=ses?ses.user.id:null;if(ME&&ME!==was){loadAll()}if(!ME&&was){LISTS.forEach(n=>S[n]=[]);render()}});
 }
 
 /* ---------- photos ---------- */
@@ -582,12 +580,12 @@ document.addEventListener('click',async e=>{
     saveDeal:()=>{const[a1,b1]=id.split('|');saveDeal(a1,b1)},
     copyMsg:async()=>{try{await navigator.clipboard.writeText(pitchMsg(id));toast('Copied, paste it in WhatsApp')}catch(err){toast('Copy blocked here')}},
     saveSet:()=>{S.settings={...S.settings,agency:$('#s-agency').value.trim(),logo:draft.logo||S.settings.logo||''};saveSettings();close();toast('Saved')},
-    wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close();$('#auth').classList.remove('gone')},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
+    wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close()},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
   }[a]||(()=>{}))();
 });
 $('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>clubForm(),tracker:()=>pitchForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
-$('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');if(!ME&&!OPEN){$('#auth').classList.remove('gone');drawAuth()}window.scrollTo(0,0)});
+$('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');window.scrollTo(0,0)});
 let authMode='in';
 function drawAuth(){
   $('#authBox').innerHTML=`<h2 style="font-size:30px;margin:0 0 6px;font-weight:800">${authMode==='in'?'Log in':'Create your account'}</h2><p class="sub" style="margin:0 0 18px;white-space:normal">${authMode==='in'?'Welcome back.':'Free while we are in beta.'}</p>
