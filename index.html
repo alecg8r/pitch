@@ -358,6 +358,7 @@ nav button{width:62px;height:62px;padding:0;border-radius:50%;background:#2a2a2e
 /* logging steps */
 .lt{position:sticky;top:-10px;z-index:3;background:#0a0a0b;margin:0 -18px;padding:10px 18px 12px}.lt .ph{min-height:48px;margin-bottom:12px}.lt .ph h2{font-size:26px}.lb{width:44px;height:44px;flex:none}.lt .hs{height:48px;border-radius:9px;font-size:12px}
 #lg-list .pw{min-height:64px}#lg-list .hs.cb,.lh .hs.cb{width:42px;height:46px}#lg-list .hs.cb div.av,.lh .hs.cb div.av{border-radius:11px;font-size:13px}#lg-list .sec{margin-top:18px}
+.pa .plus{color:var(--acc);font-weight:600;font-size:15px}
 .lh{display:flex;align-items:center;gap:11px;margin-bottom:8px}.lh .hs{height:56px;border-radius:10px;font-size:13px}.lh div:last-child{flex:1;min-width:0}.lh b,.lh div>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lh b{font-size:18px;font-weight:700;letter-spacing:-.02em}.lh div:last-child>span{font-size:14px;color:var(--mute)}
 #lg-note{margin-top:8px;height:84px}
 .ll{background:#1b1b1e;border-radius:20px;margin-top:14px;padding:3px 0}.lr2{display:flex;align-items:center;gap:8px;width:100%;height:52px;padding:0 12px 0 16px;font-size:16px;text-align:left}.lr2+*,.lo+*{border-top:1px solid var(--line)}.lr2 span{flex:1;color:#ffffffa8}.lr2 b{font-weight:600}.lr2 svg{width:18px;color:var(--mute)}.lo{padding:0 14px 14px}
@@ -978,7 +979,22 @@ function logList(q){
   const talk=all.filter(c=>dealOf(p.id,c.id)),want=all.filter(c=>!talk.includes(c)&&openOf(c).some(n=>posFits(p.pos,n.pos))),rest=all.filter(c=>!talk.includes(c)&&!want.includes(c));
   const cap=x=>x[0].toUpperCase()+x.slice(1),at=c=>`data-lc="${esc(c.id)}"`;
   return box('In talks',talk.map(c=>row(at(c),cr(c),c.name,c.league,cap(dealOf(p.id,c.id).stage))))+box('Need his position',want.map(c=>row(at(c),cr(c),c.name,c.league,'Needs '+openOf(c).find(n=>posFits(p.pos,n.pos)).pos)))+box(talk.length||want.length?'All clubs':'',rest.map(c=>row(at(c),cr(c),c.name,c.league)))
-    +(ql&&!S.clubs.some(c=>c.name.toLowerCase()===ql)?`<button class="btn ghost" style="margin-top:12px" data-ln="${esc(q.trim())}">Add ${esc(q.trim())} as a new club</button>`:'');
+    +(ql.length>1?logFound(q.trim()):'');
+}
+// Clubs not in the network yet, from the same directory Network searches. Picking one adds it when the log is saved
+const logSame=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+function logFound(q){
+  const f=lg.found&&lg.found.q===q?lg.found:null,own=`<button class="btn ghost" style="margin-top:12px" data-ln="${esc(q)}">Add ${esc(q)} yourself</button>`;
+  if(!f)return'<p class="sub" style="margin:18px 2px 0">Searching all clubs…</p>';
+  const a=f.res.filter(c=>!have(c.id)&&!S.clubs.some(x=>logSame(x.name,c.name))).slice(0,8);
+  return(a.length?`<div class="sec">Not in your network yet</div><div class="ac">${a.map(c=>`<button class="pw" data-ld="${esc(c.id)}"><span class="hs cb">${clubAv(c)}</span><span class="ab"><b>${esc(c.name)}</b><span>${esc([c.league,c.country].filter(Boolean).join(', '))}</span></span><span class="pa"><span class="plus">+ Add</span></span></button>`).join('')}</div>`:f.down?'<p class="sub" style="margin:18px 2px 0">Club search is down right now.</p>':'')+(S.clubs.some(c=>logSame(c.name,q))?'':own);
+}
+let logT=0;
+function logSearch(){
+  const el=$('#lg-q'),q=el.value.trim();clearTimeout(logT);$('#lg-list').innerHTML=logList(el.value);$('#panel').scrollTop=0;
+  if(!lg.player||q.length<2||(lg.found&&lg.found.q===q))return;
+  logT=setTimeout(async()=>{let res=[],down=false;try{res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c)}catch(e){down=true}
+    const now=$('#lg-q');if(now&&now.value.trim()===q){lg.found={q,res,down};$('#lg-list').innerHTML=logList(now.value)}},350);
 }
 function drawLog(){
   const back=`<button class="ib lb" data-lback="1" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
@@ -986,11 +1002,11 @@ function drawLog(){
   if(!p||!club){
     const n=p?S.clubs.length:S.players.length;
     open(`<div class="lt"><div class="ph">${p?back:''}<h2>${p?'Which club?':'Who is it about?'}</h2>${p?headshot(p):''}</div>${n>6||p?`<input class="search" id="lg-q" placeholder="${n?`Search ${n} ${p?'clubs':'players'}`:'Type the club name'}" autocomplete="off">`:''}</div><div id="lg-list">${logList('')}</div>`);
-    $('#panel').classList.add('tall');const q=$('#lg-q');if(q)q.addEventListener('input',()=>{$('#lg-list').innerHTML=logList(q.value);$('#panel').scrollTop=0});return;
+    $('#panel').classList.add('tall');const q=$('#lg-q');if(q)q.addEventListener('input',logSearch);return;
   }
-  const c=C(lg.club)||{name:lg.newClub},fl=(FUP.find(x=>x[1]===lg.fup)||['None'])[0],fv=lg.fup?(lg.fup===1?'Tomorrow':'In '+fl):'None';
+  const c=C(lg.club)||(lg.newDir&&dirCache[lg.newDir])||{name:lg.newClub},fl=(FUP.find(x=>x[1]===lg.fup)||['None'])[0],fv=lg.fup?(lg.fup===1?'Tomorrow':'In '+fl):'None';
   const line=(k,l,v,ed)=>lg.more===k?`<div class="lo">${ed}</div>`:`<button class="lr2" data-lmore="${k}"><span>${l}</span><b>${esc(v)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
-  open(`<div class="lh"><button class="ib lb" data-lback="1" aria-label="Back">${back.slice(back.indexOf('<svg'),back.indexOf('</button>'))}</button>${headshot(p)}<span class="hs cb">${clubAv(c)}</span><div><b>${esc(p.name)}</b><span>${esc(c.name)}</span></div></div>
+  open(`<div class="lh"><button class="ib lb" data-lback="1" aria-label="Back">${back.slice(back.indexOf('<svg'),back.indexOf('</button>'))}</button>${headshot(p)}<span class="hs cb">${clubAv(c)}</span><div><b>${esc(p.name)}</b><span>${esc(c.name)}${lg.club?'':', new club'}</span></div></div>
   <label>What happened?</label>${optRow('what',WHAT,lg.what)}
   <textarea class="in" id="lg-note" aria-label="Note" placeholder="Liked him, wants film">${esc(lg.note)}</textarea>
   <div class="ll">${line('stage','Stage',lg.stage[0].toUpperCase()+lg.stage.slice(1),stagePick('class="lgc" data-lg="stage"',STG,lg.stage,'dead'))}${line('fup','Follow up',fv,`<label style="margin-top:12px">Follow up</label>${optRow('fup',FUP,lg.fup)}`)}</div>
@@ -1000,9 +1016,10 @@ function drawLog(){
 }
 function saveLog(){
   let club=lg.club;
+  const fresh=!club;if(!club&&lg.newDir){addFromDir(lg.newDir,true);club=(S.clubs.find(c=>String(c.tmId)===lg.newDir)||{}).id}
   if(!club){const c={id:uid(),name:lg.newClub,league:'',notes:'',needs:[],contacts:[]};put('clubs',c);club=c.id}
   const touch={date:today(),type:lg.what,note:lg.note.trim()},next=lg.fup&&!['signed','dead'].includes(lg.stage)?plus(+lg.fup):'',ex=dealOf(lg.player,club);
-  put('pitches',ex?{...ex,stage:lg.stage,touches:[touch,...(ex.touches||[])],next}:{id:uid(),player:lg.player,club,stage:lg.stage,touches:[touch],next});close();toast('Logged');
+  put('pitches',ex?{...ex,stage:lg.stage,touches:[touch,...(ex.touches||[])],next}:{id:uid(),player:lg.player,club,stage:lg.stage,touches:[touch],next});close();toast(fresh?'Logged, and club added to your network':'Logged');
 }
 function dealView(id){
   const d=S.pitches.find(x=>x.id===id);if(!d)return;
@@ -1181,10 +1198,11 @@ document.addEventListener('click',async e=>{
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
   if(d.go){go(d.go);return}
   if(d.lp){lg.player=d.lp;logKnown();drawLog();return}
-  if(d.lc){lg.club=d.lc;lg.newClub='';logKnown();drawLog();return}
-  if(d.ln){lg.newClub=d.ln;lg.club='';logKnown();drawLog();return}
+  if(d.ld){lg.newDir=d.ld;lg.newClub=dirCache[d.ld].name;lg.club='';logKnown();drawLog();return}
+  if(d.lc){lg.club=d.lc;lg.newClub='';lg.newDir='';logKnown();drawLog();return}
+  if(d.ln){lg.newDir='';lg.newClub=d.ln;lg.club='';logKnown();drawLog();return}
   if(d.lmore){lg.more=d.lmore;drawLog();return}
-  if(d.lback){if(lg.club||lg.newClub){lg.club='';lg.newClub=''}else lg.player='';lg.more='';drawLog();return}
+  if(d.lback){if(lg.club||lg.newClub){lg.club='';lg.newClub='';lg.newDir=''}else lg.player='';lg.more='';drawLog();return}
   if(d.tick){const[a,b]=d.tick.split('|');togglePay(a,b);return}
   if(d.pay){const[a,b]=d.pay.split('|');payForm(a,b);return}
   if(d.cost){costForm(d.cost);return}
