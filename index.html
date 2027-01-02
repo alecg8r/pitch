@@ -244,7 +244,7 @@ a.btn{display:flex;align-items:center;justify-content:center}
 .trk .on i,.trk button:has(~ .on) i{background:var(--acc)}.trk .on{color:var(--ink);font-weight:600}
 /* player page */
 .pro{display:flex;gap:18px;align-items:center;margin:4px 0 16px}.pro>div:last-child{min-width:0}
-.pro .av{width:124px;height:152px;border-radius:var(--rp);object-position:center top}
+.pro .av{width:124px;height:161px;border-radius:var(--rp);object-position:center top}
 .pro h2{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px;overflow-wrap:anywhere}.pro .sub{white-space:normal;line-height:1.45}
 .facts{display:flex;background:var(--card);border-radius:var(--rp);padding:14px 0}
 .facts div{flex:1 1 auto;padding:0 14px}.facts div:first-child{flex-shrink:1;min-width:0}.facts div+div b{white-space:nowrap}.facts div+div{border-left:1px solid var(--line)}
@@ -293,6 +293,25 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 /* club crests: no circle, no background. The faint light edge keeps dark crests visible on black */
 .av.crest{border-radius:0;background:none;object-fit:contain;object-position:center;padding:0;filter:drop-shadow(0 0 .6px #ffffffb3)}
 .av.crest.dark{filter:brightness(0) invert(1)}
+.pro .av.fit{object-fit:contain;background:none}
+/* headshot: the whole portrait, 139 by 181 */
+.hs{flex:none;height:62px;aspect-ratio:139/181;border-radius:10px;overflow:hidden;background:#ffffff1a;display:grid;place-items:center;font-size:15px;font-weight:700;color:#ffffffa6;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+.hs.p{background:#dcdce2;isolation:isolate}.hs img{width:100%;height:100%;min-height:0;object-fit:cover;mix-blend-mode:multiply}.hs img.fit{object-fit:contain}
+/* wallet cards: one color, the purple bar carries the deal */
+.wal{margin-top:16px;padding-bottom:24px}
+.wc{--m:#ffffffa8;--b:#a68bff;--t:#ffffff24;position:relative;border-radius:22px;padding:11px 11px 33px;background:#1b1b1e;box-shadow:0 0 0 2px #000}
+.wc+.wc{margin-top:-22px}.wc:last-child{padding-bottom:11px}
+.wh{padding:0;display:flex;gap:13px;align-items:center;width:100%;text-align:left;color:inherit}.wb{flex:1;min-width:0;display:block}
+.wn{display:block;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.op .wn{white-space:normal;font-size:22px;line-height:1.1;margin-bottom:5px}
+.wsub{display:block;font-size:13px;line-height:1.45;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp{text-align:right;flex:none;padding-right:4px;font-size:13px;font-weight:600;color:var(--m);text-transform:capitalize}.wp b{display:block;font-size:24px;font-weight:800;letter-spacing:-.045em;line-height:1.1;color:#fff}
+.op .wp{align-self:flex-start;padding-top:5px}.op .hs{height:132px;border-radius:14px;font-size:24px}
+.wx,.wm{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1)}.wx>*,.wm>*{overflow:hidden;min-height:0}.op .wx,.op .wm{grid-template-rows:1fr}.wc:not(.op) .wm{visibility:hidden}
+.wd{padding-top:15px}.wd .sbar{display:flex}.wd .sbar i{background:var(--t)}.wd .sbar i[style*=acc]{background:var(--b)!important}
+.wk{display:flex;gap:9px;align-items:center;min-height:30px;margin-top:13px}
+.wa{display:grid;gap:8px;margin-top:13px}.wa button{height:44px;border-radius:13px;background:#ffffff24;font-size:15px;font-weight:600;color:inherit}
+.wh:active{opacity:.85}
+@media (prefers-reduced-motion:reduce){.hs,.wx,.wm{transition:none}}
 /* bars and sheets */
 nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
 nav button{flex:1 1 auto;padding:0 6px;border-radius:var(--r);font-size:13px!important;font-weight:600}
@@ -377,9 +396,10 @@ const photoSrc=p=>{const v=p&&p.photo;if(!v)return'';if(/^https:\/\//.test(v))re
 const av=(p,st='')=>{if(st&&!/font-size/.test(st))st+=';font-size:13px';const s=photoSrc(p);return s?`<img class="av" style="${st}" src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:`<div class="av" style="${st}">${esc(ini(p.name))}</div>`};
 async function readPhoto(file){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
-  const sz=360,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
-  const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2*0.6,m,m,0,0,sz,sz);
-  if(OPEN){const t=document.createElement('canvas');t.width=t.height=200;t.getContext('2d').drawImage(c,0,0,200,200);return t.toDataURL('image/jpeg',.8)}
+  // keep the whole photo, never crop it
+  const k=Math.min(1,(OPEN?300:520)/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  if(OPEN)return c.toDataURL('image/jpeg',.82);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
   const path=ME+'/'+uid()+'.jpg';
   const {error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});
@@ -421,14 +441,21 @@ function rosterView(){
   const F=['All','Free Agent','College','Pro','Forward','Midfielder','Defender','Goalkeeper'];
   const ql=q.trim().toLowerCase();
   const list=S.players.filter(p=>(filt==='All'||p.status===filt||p.grp===filt)&&(!ql||[p.name,p.pos,p.club].join(' ').toLowerCase().includes(ql)))
-    .sort((a,b)=>GROUPS.indexOf(a.grp)-GROUPS.indexOf(b.grp)||a.name.localeCompare(b.name));
-  return`<input class="search" id="q" placeholder="Search ${S.players.length} players" autocomplete="off">
+    .sort((a,b)=>STG.indexOf(bestDeal(b.id))-STG.indexOf(bestDeal(a.id))||a.name.localeCompare(b.name));
+  if(openCard===null&&list[0])openCard=list[0].id;
+  return`<input class="search" id="q" placeholder="Search ${S.players.length} player${S.players.length>1?'s':''}" autocomplete="off">
   <div class="chips">${F.map(f=>`<button class="chip ${f===filt?'on':''}" data-f="${f}">${GROUPS.includes(f)?f+'s':f}</button>`).join('')}</div>
-  <div class="list" id="rl" style="margin-top:12px">${list.map(playerRow).join('')||'<p class="empty">No matches.</p>'}</div>`;
+  <div class="wal" id="rl">${list.map(playerCard).join('')||'<p class="empty">No matches.</p>'}</div>`;
 }
-function playerRow(p){
-  const n=pitchesFor(p.id).length;
-  return`<button class="row" data-p="${esc(p.id)}">${av(p)}<div class="rb"><div class="nm">${esc(p.name)} <span>${flags(p.flags)}</span></div><div class="sub">${esc(p.club)}</div><div class="sub">${esc([p.status,p.nat,n?n+(n>1?' clubs':' club'):''].filter(Boolean).join(', '))}</div></div><div><div class="pos">${esc(p.pos)}</div><div class="yr">${esc(p.born)}</div></div></button>`;
+// Wallet: cards stack, tap one to open it. Furthest live deal sorts first
+let openCard=null;
+const liveDeals=pid=>pitchesFor(pid).filter(d=>d.stage!=='dead').sort((a,b)=>STG.indexOf(b.stage)-STG.indexOf(a.stage));
+const bestDeal=pid=>(liveDeals(pid)[0]||{}).stage||'';
+const headshot=p=>{const s=photoSrc(p);return`<div class="hs ${s?'p':''}">${s?`<img src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini(p.name))}</span>`}</div>`};
+function playerCard(p){
+  const ds=liveDeals(p.id),st=bestDeal(p.id),on=p.id===openCard,cl=ds.map(d=>C(d.club)).filter(Boolean);
+  return`<div class="wc ${on?'op':''}" data-card="${esc(p.id)}"><button class="wh" data-wc="${esc(p.id)}" aria-expanded="${on}">${headshot(p)}<span class="wb"><span class="wn">${esc(p.name)}</span><span class="wsub">${flags(p.flags)} ${esc(p.club||p.status)}</span><span class="wx"><span><span class="wsub">${esc([p.status,p.nat].filter(Boolean).join(', '))}</span>${p.born?`<span class="wsub">Born ${esc(p.born)}</span>`:''}</span></span></span><span class="wp"><b>${esc((p.pos||'').split('/')[0])}</b><span>${esc(st||'New')}</span></span></button>
+  <div class="wm"><div><div class="wd">${bar(st)}<div class="wk">${cl.length?cl.slice(0,6).map(c=>clubAv(c,'width:30px;height:30px;font-size:11px')).join(''):'<span class="wsub">Not pitched yet</span>'}</div></div><div class="wa"><button data-p="${esc(p.id)}">Profile</button></div></div></div></div>`;
 }
 
 const tbar=st=>{const i=TBAR.indexOf(st);return`<div class="sbar" style="max-width:150px;margin-top:6px">${TBAR.map((x,k)=>`<i style="${k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
@@ -736,7 +763,7 @@ async function crestIsDark(url){
   });
   return darkCrest[url];
 }
-document.addEventListener('load',async e=>{const t=e.target;if(t.classList&&t.classList.contains('crest')&&await crestIsDark(t.src))t.classList.add('dark')},true);
+document.addEventListener('load',async e=>{const t=e.target;if(t.classList&&t.classList.contains('crest')&&await crestIsDark(t.src))t.classList.add('dark');if(t.parentElement&&t.parentElement.matches('.hs,.pro')){const k=t.naturalWidth/t.naturalHeight;t.classList.toggle('fit',k<.68||k>.86)}},true);
 let dirCache={};
 function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
 const GEO={184:[-98,39,'United States of America'],189:[-1.5,52.6,'United Kingdom'],190:[-4.2,56.8,'United Kingdom'],80:[-100,57,'Canada'],110:[-102,23.5,'Mexico'],157:[-3.7,40.3,'Spain'],40:[10.4,51.1,'Germany'],75:[12.5,42.8,'Italy'],50:[2.4,46.6,'France'],136:[-8,39.6,'Portugal'],122:[5.3,52.2,'Netherlands'],19:[4.5,50.6,'Belgium'],174:[35,39,'Turkey'],147:[16,62,'Sweden'],39:[10,56,'Denmark'],125:[10,62,'Norway'],26:[-52,-10,'Brazil'],9:[-64,-35,'Argentina'],83:[-74,4,'Colombia'],12:[134,-25,'Australia'],77:[138,37,'Japan'],87:[128,36,'South Korea'],140:[25,46,'Romania'],76:[-77.3,18.1,'Jamaica'],130:[-80,8.5,'Panama']};
@@ -912,6 +939,7 @@ document.addEventListener('click',async e=>{
   if(d.f){filt=d.f;render();return}
   if(d.cf){cf=d.cf;render();return}
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
+  if(d.wc){openCard=openCard===d.wc?'':d.wc;document.querySelectorAll('.wc').forEach(x=>{const on=x.dataset.card===openCard;x.classList.toggle('op',on);x.firstElementChild.setAttribute('aria-expanded',on)});return}
   if(d.p){playerDetail(d.p);return}
   if(d.t2){targetDetail(d.t2);return}
   if(d.c){clubDetail(d.c);return}
