@@ -6,12 +6,12 @@
 <title>Pitch</title>
 <meta name="description" content="A phone app for football agents to keep their player roster, club contacts and pitch history in one place. Add players with headshots, positions and links, then build a clean pitch sheet for a club and log who has seen which player. Black, minimal mobile layout with a bottom tab bar, like a lightweight agent CRM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--card:#0e0e0f;--line:#1f1f22;--ink:#f4f4f5;--mute:#8b8b93;--acc:#2fe0a8;--warn:#ffb547;--bad:#ff6b6b}
+:root{--bg:#000;--card:#0e0e0f;--line:#1f1f22;--ink:#f4f4f5;--mute:#8b8b93;--acc:#a68bff;--warn:#ffb547;--bad:#ff6b6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:var(--acc);text-decoration:none}
@@ -30,47 +30,47 @@ a{color:var(--acc);text-decoration:none}
 <style>
 #app{max-width:520px;margin:0 auto;min-height:100%;padding:0 16px 120px}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(#000 75%,#0000);padding:18px 0 14px;display:flex;align-items:center;gap:12px}
-header h1{font-size:30px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em;flex:1}
+header h1{font-size:28px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em;flex:1}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
 .ib svg{width:20px;height:20px}
-.add{background:var(--acc);color:#001a10;border:0}
+.add{background:var(--acc);color:#0e0626;border:0}
 .search{width:100%;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0 16px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);color:var(--mute);font-size:14px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);color:var(--mute);font-size:15px}
 .chip.on{background:var(--ink);color:#000;border-color:var(--ink);font-weight:600}
-.sec{font-size:14px;color:var(--mute);margin:22px 0 8px}
+.sec{font-size:15px;color:var(--mute);margin:22px 0 8px}
 .list{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
 .av{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:center 18%;background:#1a1a1d;flex:none;display:grid;place-items:center;font-weight:700;color:var(--mute)}
 .rb{flex:1}
-.nm{font-weight:700;font-size:17px;line-height:1.2}
+.nm{font-weight:700;font-size:16px;line-height:1.2}
 .nm span{font-size:.85em;margin-left:2px}
-.sub{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pos{font-weight:700;font-size:13px;text-align:right;white-space:nowrap}
 .yr{color:var(--mute);font-size:13px;text-align:right}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--mute);margin:6px 4px 0 0}
-.tag.g{color:var(--acc);border-color:#2fe0a855}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:9px;border:1px solid var(--line);color:var(--mute);margin:6px 4px 0 0}
+.tag.g{color:var(--acc);border-color:#a68bff55}
 .tag.w{color:var(--warn);border-color:#ffb54755}
 .empty{color:var(--mute);text-align:center;padding:48px 12px}
 .btn{height:50px;border-radius:16px;padding:0 20px;font-weight:700;background:var(--ink);color:#000;width:100%;font-size:16px}
-.btn.acc{background:var(--acc);color:#001a10}
+.btn.acc{background:var(--acc);color:#0e0626}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.red{background:transparent;color:var(--bad);border:1px solid #ff6b6b44}
 .btn:disabled{opacity:.35}
 nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;background:#141416ee;backdrop-filter:blur(14px);border:1px solid var(--line);z-index:9}
-nav button{height:44px;padding:0 11px;font-size:14px!important;border-radius:20px;color:var(--mute);font-weight:600;font-size:15px}
+nav button{height:44px;padding:0 11px;font-size:15px!important;border-radius:20px;color:var(--mute);font-weight:600;font-size:15px}
 nav button.on{background:var(--ink);color:#000}
 </style>
 <style>
 #home{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(48px + env(safe-area-inset-bottom));overflow:hidden}
 #home.gone{display:none}
-#home .glow{position:absolute;inset:-20% -30% auto;height:70%;background:radial-gradient(closest-side,#2fe0a833,#0000);filter:blur(10px)}
-#home .wm{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0;position:relative}
+#home .glow{position:absolute;inset:-20% -30% auto;height:70%;background:radial-gradient(closest-side,#a68bff33,#0000);filter:blur(10px)}
+#home .wm{font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:0;position:relative}
 #home .wm i{font-style:normal;color:var(--acc)}
-#home p{color:var(--mute);font-size:18px;margin:14px 0 36px;max-width:22ch;position:relative}
+#home p{color:var(--mute);font-size:20px;margin:14px 0 36px;max-width:22ch;position:relative}
 #home .cards{position:absolute;top:12%;left:24px;right:24px;display:flex;flex-direction:column;gap:10px;opacity:.9}
-#home .mini{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#0e0e0f;border:1px solid var(--line);font-size:14px}
+#home .mini{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#0e0e0f;border:1px solid var(--line);font-size:15px}
 #home .mini b{flex:1}
 #home .dot{width:36px;height:36px;border-radius:50%;background:#1d1d20}
 </style>
@@ -91,14 +91,14 @@ nav button.on{background:var(--ink);color:#000}
 @keyframes up{from{transform:translate(-50%,40px);opacity:0}}
 .grab{width:40px;height:5px;border-radius:3px;background:#333;margin:0 auto 14px}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.ph h2{margin:0;font-size:24px;font-weight:800;flex:1;line-height:1.1}
-label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+.ph h2{margin:0;font-size:28px;font-weight:700;flex:1;line-height:1.1}
+label{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .in{width:100%;height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0 14px;font-size:16px}
 textarea.in{height:90px;padding:12px 14px;resize:vertical}
 select.in{appearance:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-size:14px}
+.seg button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-size:15px}
 .seg button.on{background:var(--ink);color:#000;border-color:var(--ink);font-weight:600}
 .phu{display:flex;align-items:center;gap:14px}
 .phu .av{width:76px;height:76px}
@@ -106,23 +106,23 @@ select.in{appearance:none}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .hero{display:flex;gap:16px;align-items:center;margin:4px 0 10px}
 .hero .av{width:92px;height:92px}
-.hero h2{font-size:26px;margin:0;font-weight:800;line-height:1.1}
+.hero h2{font-size:28px;margin:0;font-weight:700;line-height:1.1}
 .kv{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:10px}
 .kv div{display:flex;justify-content:space-between;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .kv span:first-child{color:var(--mute)}
 .kv span:last-child{text-align:right}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.links a{height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.links a{height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:600}
 .pick{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;border:1px solid var(--line);margin-bottom:6px;width:100%;text-align:left}
-.pick.on{border-color:var(--acc);background:#2fe0a811}
+.pick.on{border-color:var(--acc);background:#a68bff11}
 .pick .av{width:42px;height:42px}
 .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none}
 .pick.on .tick{background:var(--acc);border-color:var(--acc)}
-.st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.st.interested{color:var(--acc);border-color:#2fe0a866}.st.trial{color:var(--warn);border-color:#ffb54766}.st.signed{background:var(--acc);color:#001a10;border-color:var(--acc)}.st.passed{color:var(--bad);border-color:#ff6b6b55}
+.st{font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.st.interested{color:var(--acc);border-color:#a68bff66}.st.trial{color:var(--warn);border-color:#ffb54766}.st.signed{background:var(--acc);color:#0e0626;border-color:var(--acc)}.st.passed{color:var(--bad);border-color:#ff6b6b55}
 .acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
 .acts3 button{height:66px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600}
-.acts3 button span{font-size:19px;color:var(--acc)}
+.acts3 button span{font-size:20px;color:var(--acc)}
 .faces{display:flex;gap:14px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
 .faces button{flex:none;width:66px;text-align:center;font-size:13px;font-weight:600}
 .faces .av{width:54px;height:54px;margin:0 auto 4px;font-size:16px}
@@ -136,11 +136,11 @@ select.in{appearance:none}
 .more{width:100%;padding:10px 12px;border-top:1px solid #18181a;color:var(--mute);font-size:13px;text-align:left}
 .today{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .today button{flex:none;width:220px;padding:12px;border-radius:16px;background:#ffb54712;border:1px solid #ffb54744;text-align:left}
-.today b{display:block;font-size:14px}
+.today b{display:block;font-size:15px}
 .today .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .lgc .chip,#dv-st .chip{display:inline-flex;align-items:center;gap:6px}
 .st.passed{color:var(--bad);border-color:#ff6b6b55}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:40;display:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 18px;border-radius:14px;font-weight:600;font-size:15px;z-index:40;display:none}
 </style>
 <style>
 #ex{position:fixed;inset:0;z-index:18;background:#000;display:none;overflow:hidden}
@@ -153,15 +153,15 @@ select.in{appearance:none}
 #drum{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(#0000,#000 32%,#000 68%,#0000);mask-image:linear-gradient(#0000,#000 32%,#000 68%,#0000);position:relative}
 #drum::-webkit-scrollbar{display:none}
 #drum .pad{height:88px}
-#drum button{display:flex;width:100%;height:44px;scroll-snap-align:center;align-items:center;justify-content:center;gap:12px;font:600 20px Archivo,sans-serif;color:var(--mute);background:none;border:0;transition:color .2s,font-size .2s}
-#drum button.hi{color:var(--ink);font-size:23px}
+#drum button{display:flex;width:100%;height:44px;scroll-snap-align:center;align-items:center;justify-content:center;gap:12px;font:600 20px Manrope,sans-serif;color:var(--mute);background:none;border:0;transition:color .2s,font-size .2s}
+#drum button.hi{color:var(--ink);font-size:20px}
 #drum button img{width:26px;height:26px;border-radius:50%;object-fit:cover}
-#band{position:absolute;left:20px;right:20px;height:44px;border-radius:12px;border:1px solid #2fe0a855;background:#2fe0a80d;pointer-events:none}
+#band{position:absolute;left:20px;right:20px;height:44px;border-radius:12px;border:1px solid #a68bff55;background:#a68bff0d;pointer-events:none}
 #exSheet{position:absolute;left:0;right:0;bottom:0;max-height:54%;overflow-y:auto;background:#0a0a0b;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #exSheet.up{transform:none}
 #exSheet .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 #exSheet .hd img{width:34px;height:34px;border-radius:50%;object-fit:cover}
-#exSheet .hd b{flex:1;font-size:22px;font-weight:800}
+#exSheet .hd b{flex:1;font-size:20px;font-weight:700}
 #exManual{position:absolute;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute);display:none}
 </style>
 <section id="ex"><canvas id="globe"></canvas>
@@ -177,13 +177,13 @@ select.in{appearance:none}
 /* pitch sheet, matches the profile PDFs */
 .ps{background:#000;border:1px solid var(--line);border-radius:20px;padding:22px 14px 18px;margin-top:6px}
 .ps .lg{display:block;margin:0 auto 6px;max-width:120px;max-height:80px}
-.ps .an{text-align:center;font-weight:800;font-size:20px;letter-spacing:.02em}
+.ps .an{text-align:center;font-weight:700;font-size:20px;letter-spacing:.02em}
 .ps .for{text-align:center;color:var(--mute);font-size:13px;margin:4px 0 14px}
-.ps .gh{font-size:12px;color:var(--mute);margin:16px 4px 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ps .gh{font-size:13px;color:var(--mute);margin:16px 4px 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .pc{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#0f0f10;border:1px solid #222;margin-bottom:8px}
 .pc .av{width:54px;height:54px}
 .pc .nm{font-size:16px}
-.pc .r{text-align:right;font-size:12px;color:var(--mute);flex:none;max-width:38%}
+.pc .r{text-align:right;font-size:13px;color:var(--mute);flex:none;max-width:38%}
 .pc .sub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px}
 .pc .tag{font-size:11px;padding:1px 7px;margin-top:5px}
 .pc .r b{display:block;color:var(--ink);font-size:13px}
@@ -193,8 +193,8 @@ select.in{appearance:none}
 <style>
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
 .stat{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.stat b{display:block;font-size:22px;font-weight:800;line-height:1.1}
-.stat span{font-size:12px;color:var(--mute)}
+.stat b{display:block;font-size:20px;font-weight:700;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
 .st.offer{color:#7cc4ff;border-color:#7cc4ff66}
 .need{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .need .nm{font-size:15px}
@@ -204,7 +204,73 @@ select.in{appearance:none}
 .tl{border-left:2px solid var(--line);margin:8px 0 0 8px;padding-left:14px}
 .tl div{position:relative;padding:6px 0 10px;font-size:15px}
 .tl div::before{content:"";position:absolute;left:-21px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
-.tl small{display:block;color:var(--mute);font-size:12px}
+.tl small{display:block;color:var(--mute);font-size:13px}
+</style>
+<style>
+/* ===== Design system: Panels, Manrope, Purple, Soft =====
+   Every screen uses these. Change a token here and the whole app follows.
+   Type: 13 small, 15 secondary, 16 body, 20 section title, 28 page title.
+   Purple = tap or deal progress. Amber = due today. Red = delete or dead. */
+:root{--card:#121214;--fill:#ffffff14;--line:#ffffff12;--ink:#f4f4f5;--mute:#96969f;--acc:#a68bff;--on:#0e0626;--warn:#f0b45c;--r:14px;--rp:18px}
+input[type=checkbox]{accent-color:var(--acc)}
+header h1,.ph h2,.hero h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.sec,label{font-size:15px;font-weight:500;color:var(--mute)}
+.sec{margin:24px 0 8px}
+/* buttons */
+.btn{height:50px;border-radius:var(--r);font-size:16px;font-weight:600;border:0;background:var(--fill);color:var(--ink)}
+.btn.acc{background:var(--acc);color:var(--on)}
+.btn.ghost{background:var(--fill);color:var(--ink);border:0}
+.btn.red{background:none;color:var(--bad);border:0}
+.ib{border-radius:var(--r);background:var(--fill);border:0}
+.ib.add{background:var(--acc);color:var(--on)}
+.links a{height:44px;border-radius:var(--r);background:var(--fill);border:0;font-size:15px}
+.acts3 button{height:68px;border-radius:var(--r);background:var(--fill);border:0;gap:6px}
+.acts3 svg{width:20px;height:20px;color:var(--acc)}
+/* choices */
+.chips{gap:6px}.seg{gap:6px}
+.chip,.seg button{height:38px;padding:0 14px;border-radius:var(--r);border:0;background:var(--fill);color:var(--mute);font-size:15px;font-weight:500}
+.chip.on,.seg button.on{background:var(--ink);color:#000;font-weight:600}
+[data-lg=stage] .chip,#dv-st .chip{text-transform:capitalize}
+/* fields */
+.in,.search,#exTop input{border-radius:var(--r);background:var(--fill);border:0;height:48px;font-size:16px}
+textarea.in{height:96px}
+::placeholder{color:#85858e;opacity:1}
+/* panels: one surface per group, thin dividers inside */
+.list,.today,.kv,.need,.stat,.pcard{background:var(--card);border:0;border-radius:var(--rp);overflow:hidden}
+.list{gap:0}.list>*+*,.today>*+*{border-top:1px solid var(--line)}
+.list>.empty,.list>.sub{margin:0;padding:24px 16px}
+.row{background:none;border:0;border-radius:0;padding:12px 16px}
+#exRes{gap:0}#exRes .row{background:var(--card)}#exRes .row+.row{border-top:1px solid var(--line)}
+#exRes .row:first-child{border-radius:var(--rp) var(--rp) 0 0}#exRes .btn{flex:none;margin-top:10px;background:#26262a}
+.list .pcard{background:none;border-radius:0;padding:4px 0 8px}
+.ptop{padding:10px 16px 6px}
+.drow{border:0;padding:7px 16px}.more{border:0;padding:8px 16px 4px;font-size:15px}
+.kv{margin-top:12px;padding:2px 16px}.kv div{padding:12px 0;font-size:15px}.kv div:last-child{border:0}
+.need{padding:14px 16px;margin-bottom:8px}
+.mt button{border:0;background:var(--fill);border-radius:var(--r)}
+.today{display:block;padding:0}
+.today button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;background:none;border:0;border-radius:0;padding:12px 16px}
+.today b{font-size:16px;font-weight:600}.today .sub{grid-column:1}
+.today button::after{content:"Due";grid-column:2;grid-row:1/3;align-self:center;color:var(--warn);font-size:15px}
+/* names and status: plain text, no boxes */
+.nm{font-size:16px;font-weight:600}.av{font-weight:600;background:#26262a}
+.pos{font-size:15px;font-weight:600}.yr,.sub{font-size:15px}.faces .sub{font-size:13px}
+.st{border:0!important;padding:0;background:none!important;color:var(--mute)!important;font-size:15px;font-weight:500;text-transform:capitalize}
+.st.signed,.row>.st.trial{color:var(--acc)!important}.st.passed{color:var(--bad)!important}
+.drow .st{width:5.2em;text-align:right;flex:none}.drow .dn{font-size:15px;width:104px}
+button.st{height:38px;padding:0 14px;border-radius:var(--r);background:var(--fill)!important;color:var(--ink)!important}
+button.st.interested{background:var(--acc)!important;color:var(--on)!important;font-weight:600}
+.sbar i{height:5px;background:#ffffff1c}
+.list>.row+.row,.today>button+button{border-top:1px solid var(--line)}
+.drow .av{font-size:11px;color:var(--mute)}.row .nm+.sbar{margin-top:8px}
+/* choices wrap so nothing hides off screen; long player and club lists still swipe */
+#panel .chips{padding:0;flex-wrap:wrap}#panel .chips[data-lg=player],#panel .chips[data-lg=club]{flex-wrap:nowrap;margin-right:-18px;padding-right:18px}
+/* bars and sheets */
+nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
+nav button{flex:1 1 auto;padding:0 6px;border-radius:var(--r);font-size:13px!important;font-weight:600}
+#panel{background:#0a0a0b;border:0;border-radius:24px 24px 0 0}
+#exSheet{border:0;border-radius:24px 24px 0 0}#band{border-radius:var(--r)}
+.toast{border-radius:var(--r);font-size:15px;white-space:nowrap}
 </style>
 <script>
 {
@@ -225,7 +291,6 @@ const STATUS=['Free Agent','College','Pro','Academy'];
 const PSTAT=['sent','interested','trial','offer','signed','passed'];
 const TSTAGE=['Watching','Contacted','Talking','Meeting','Signed','Lost'];
 const TBAR=['Watching','Contacted','Talking','Meeting','Signed'];
-const TCOL={Watching:'#d4d4d8',Contacted:'#7cc4ff',Talking:'#2fe0a8',Meeting:'#ffb547',Signed:'#2fe0a8'};
 const tst=x=>x.stage==='Meeting set'?'Meeting':(x.stage||'Watching');
 const TOUCH=['Call','Text','DM','Watched a game','Meeting','Email'];
 const COUNTRIES={us:'USA',ca:'Canada',mx:'Mexico',gb:'England',fr:'France',de:'Germany',es:'Spain',it:'Italy',pt:'Portugal',nl:'Netherlands',be:'Belgium',dk:'Denmark',se:'Sweden',no:'Norway',ie:'Ireland',pl:'Poland',hr:'Croatia',rs:'Serbia',ch:'Switzerland',at:'Austria',br:'Brazil',ar:'Argentina',co:'Colombia',uy:'Uruguay',cl:'Chile',pe:'Peru',ec:'Ecuador',ve:'Venezuela',jm:'Jamaica',ht:'Haiti',cr:'Costa Rica',hn:'Honduras',sv:'El Salvador',gt:'Guatemala',pa:'Panama',tt:'Trinidad and Tobago',gh:'Ghana',ng:'Nigeria',cm:'Cameroon',ci:'Ivory Coast',sn:'Senegal',za:'South Africa',ma:'Morocco',eg:'Egypt',ke:'Kenya',jp:'Japan',kr:'South Korea',cn:'China',au:'Australia',nz:'New Zealand',tr:'Turkey',gr:'Greece',ua:'Ukraine',mq:'Martinique',bz:'Belize'};
@@ -281,7 +346,7 @@ async function boot(){
 
 /* ---------- photos ---------- */
 const photoSrc=p=>{const v=p&&p.photo;if(!v)return'';if(/^https:\/\//.test(v))return v;if(v.startsWith('data:image/'))return v;return''};
-const av=(p,st='')=>{if(st&&!/font-size/.test(st))st+=';font-size:12px';const s=photoSrc(p);return s?`<img class="av" style="${st}" src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:`<div class="av" style="${st}">${esc(ini(p.name))}</div>`};
+const av=(p,st='')=>{if(st&&!/font-size/.test(st))st+=';font-size:13px';const s=photoSrc(p);return s?`<img class="av" style="${st}" src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:`<div class="av" style="${st}">${esc(ini(p.name))}</div>`};
 async function readPhoto(file){
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
   const sz=360,c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
@@ -300,7 +365,7 @@ const P=id=>S.players.find(p=>p.id===id);
 const C=id=>S.clubs.find(c=>c.id===id);
 const T=id=>S.targets.find(t=>t.id===id);
 const STG=['talking','interested','trial','offer','signed'];
-const STC={talking:'#d4d4d8',interested:'#2fe0a8',trial:'#ffb547',offer:'#7cc4ff',signed:'#2fe0a8'};
+const BAR='var(--acc)';
 const OLD={sent:'talking',passed:'dead'};
 function migrate(){
   const out=[];let changed=false;
@@ -335,16 +400,16 @@ function rosterView(){
 }
 function playerRow(p){
   const n=pitchesFor(p.id).length;
-  return`<button class="row" data-p="${esc(p.id)}">${av(p)}<div class="rb"><div class="nm">${esc(p.name)} <span>${flags(p.flags)}</span></div><div class="sub">${esc(p.club)}</div><div><span class="tag ${p.status==='Free Agent'?'w':''}">${esc(p.status)}</span><span class="tag">${esc(p.nat)}</span>${n?`<span class="tag g">Pitched ${n}x</span>`:''}</div></div><div><div class="pos">${esc(p.pos)}</div><div class="yr">${esc(p.born)}</div></div></button>`;
+  return`<button class="row" data-p="${esc(p.id)}">${av(p)}<div class="rb"><div class="nm">${esc(p.name)} <span>${flags(p.flags)}</span></div><div class="sub">${esc(p.club)}</div><div class="sub">${esc([p.status,p.nat,n?n+(n>1?' clubs':' club'):''].filter(Boolean).join(', '))}</div></div><div><div class="pos">${esc(p.pos)}</div><div class="yr">${esc(p.born)}</div></div></button>`;
 }
 
-const tbar=st=>{const i=TBAR.indexOf(st);return`<div class="sbar" style="max-width:150px;margin-top:6px">${TBAR.map((x,k)=>`<i style="${k<=i?'background:'+TCOL[st]:''}"></i>`).join('')}</div>`};
+const tbar=st=>{const i=TBAR.indexOf(st);return`<div class="sbar" style="max-width:150px;margin-top:6px">${TBAR.map((x,k)=>`<i style="${k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
 const tchip=st=>`<span class="st ${st==='Talking'?'interested':st==='Meeting'?'trial':st==='Contacted'?'offer':st==='Signed'?'signed':st==='Lost'?'passed':''}">${esc(st)}</span>`;
 const daysAgo=d=>{if(!d)return 999;const[y,m,dd]=d.split('-').map(Number);return Math.round((new Date().setHours(0,0,0,0)-new Date(y,m-1,dd))/864e5)};
-const warm=n=>n<=7?'#2fe0a8':n<=21?'#ffb547':'#4a6fa5';
+const warm=n=>n<=7?'#a68bff':n<=21?'#a68bff80':'#55555e';
 const ageOf=b=>{const y=+b;return y>1900?new Date().getFullYear()-y:''};
 let showClosed=false;
-function targetRow(x){const st=tst(x),l=(x.touches||[])[0],n=daysAgo(l&&l.date);return`<button class="row" data-t2="${esc(x.id)}">${av(x)}<div class="rb"><div class="nm">${esc(x.name)}</div><div class="sub">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(' · '))}</div>${tbar(st)}</div><div style="text-align:right;flex:none">${tchip(st)}<div class="sub" style="margin-top:6px;display:flex;gap:5px;align-items:center;justify-content:flex-end">${l?`<i style="width:8px;height:8px;border-radius:50%;background:${warm(n)};display:inline-block"></i>${fmtD(l.date)}`:'No touch yet'}</div></div></button>`}
+function targetRow(x){const st=tst(x),l=(x.touches||[])[0],n=daysAgo(l&&l.date);return`<button class="row" data-t2="${esc(x.id)}">${av(x)}<div class="rb"><div class="nm">${esc(x.name)}</div><div class="sub">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(', '))}</div>${tbar(st)}</div><div style="text-align:right;flex:none">${tchip(st)}<div class="sub" style="margin-top:6px;display:flex;gap:5px;align-items:center;justify-content:flex-end">${l?`<i style="width:8px;height:8px;border-radius:50%;background:${warm(n)};display:inline-block"></i>${fmtD(l.date)}`:'No touch yet'}</div></div></button>`}
 function targetsView(){
   if(!S.targets.length)return emptyV('Players you want to sign. Log every call, text and game you watch, and never lose track of a touchpoint.','Add your first target','newTarget');
   const t=today();
@@ -353,7 +418,7 @@ function targetsView(){
   const due=live.filter(x=>x.next&&x.next<=t).sort((a,b)=>a.next.localeCompare(b.next));
   live.sort((a,b)=>TBAR.indexOf(tst(b))-TBAR.indexOf(tst(a))||((b.touches||[])[0]?.date||'').localeCompare((a.touches||[])[0]?.date||''));
   return`${due.length?`<div class="sec">Reach out today</div><div class="today">${due.map(x=>{const l=(x.touches||[])[0];return`<button data-t2="${esc(x.id)}"><b>${esc(x.name)}</b><span class="sub">${esc(l?(l.type+(l.note?': '+l.note:'')):'No touch yet')}</span></button>`}).join('')}</div>`:''}
-  <div class="sec">All targets · ${live.length}</div><div class="list">${live.map(targetRow).join('')||'<p class="sub">None in progress.</p>'}</div>
+  <div class="sec">All targets (${live.length})</div><div class="list">${live.map(targetRow).join('')||'<p class="sub">None in progress.</p>'}</div>
   ${closed.length?`<button class="chip" data-a="toggleClosed" style="margin-top:12px">${showClosed?'Hide':'Show'} ${closed.length} closed</button>${showClosed?`<div class="list" style="margin-top:8px">${closed.map(targetRow).join('')}</div>`:''}`:''}`;
 }
 
@@ -367,16 +432,16 @@ function clubsView(){
   const list=S.clubs.filter(c=>(cf==='All'||(cf==='Has needs'?openOf(c).length:c.league===cf))&&(!ql||[c.name,c.league,...contactsOf(c).map(x=>x.name)].join(' ').toLowerCase().includes(ql))).sort((x,y)=>x.name.localeCompare(y.name));
   return`<input class="search" id="cq" placeholder="Search your clubs" autocomplete="off" value="${esc(cq)}">
   <div class="chips">${['All','Has needs',...lgs].map(f=>`<button class="chip ${f===cf?'on':''}" data-cf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
-  <div class="list" id="cl2" style="margin-top:12px">${list.map(c=>{const o=openOf(c);return`<button class="row" data-c="${esc(c.id)}">${clubAv(c)}<div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.league||c.country||'')}</div></div>${o.length?`<span class="st trial">${esc(o.map(n=>n.pos).join(' · '))}</span>`:''}</button>`}).join('')||'<p class="empty">No matches.</p>'}</div>`;
+  <div class="list" id="cl2" style="margin-top:12px">${list.map(c=>{const o=openOf(c);return`<button class="row" data-c="${esc(c.id)}">${clubAv(c)}<div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.league||c.country||'')}</div></div>${o.length?`<span class="st trial">${esc(o.map(n=>n.pos).join(', '))}</span>`:''}</button>`}).join('')||'<p class="empty">No matches.</p>'}</div>`;
 }
 function needCard(n){
   const m=S.players.filter(p=>posFits(p.pos,n.pos));
-  return`<div class="need"><div style="display:flex;gap:10px;align-items:baseline"><div class="nm" style="flex:1">${esc(n.club.name)} · needs ${esc(n.pos)}</div><span class="yr">${fmtD(n.date)}</span></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}
+  return`<div class="need"><div style="display:flex;gap:10px;align-items:baseline"><div class="nm" style="flex:1">${esc(n.club.name)} needs ${esc(n.pos)}</div><span class="yr">${fmtD(n.date)}</span></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}
   ${m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(n.club.id)}|${esc(p.id)}">${av(p)}${esc(p.name)}</button>`).join('')}</div>`:'<div class="hint">No one on your roster fits yet.</div>'}</div>`;
 }
 
 let openP=new Set(),deadP=new Set();
-const bar=st=>{const i=STG.indexOf(st);return`<div class="sbar">${STG.map((x,k)=>`<i style="${st!=='dead'&&k<=i?'background:'+STC[st]:''}"></i>`).join('')}</div>`};
+const bar=st=>{const i=STG.indexOf(st);return`<div class="sbar">${STG.map((x,k)=>`<i style="${st!=='dead'&&k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
 const stChip=st=>`<span class="st ${st==='talking'?'':st==='dead'?'passed':st}">${esc(st)}</span>`;
 function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:30px;height:30px;padding:3px')}<span class="dn">${esc(c.name)}</span>${bar(d.stage)}${stChip(d.stage)}</button>`}
 function trackerView(){
@@ -386,12 +451,12 @@ function trackerView(){
   const ids=[...new Set(S.pitches.map(d=>d.player))].map(P).filter(Boolean);
   const rank=d=>d.stage==='dead'?-1:STG.indexOf(d.stage);
   ids.sort((x,y)=>Math.max(...pitchesFor(y.id).map(rank))-Math.max(...pitchesFor(x.id).map(rank))||x.name.localeCompare(y.name));
-  return`${due.length?`<div class="sec">Follow up today</div><div class="today">${due.map(d=>{const p=P(d.player)||{name:''},c=C(d.club)||{name:''},l=(d.touches||[])[0];return`<button data-dv="${esc(d.id)}"><b>${esc(p.name.split(' ').slice(-1)[0])} · ${esc(c.name)}</b><span class="sub">${esc(l?(l.type+(l.note?': '+l.note:'')):'')}</span></button>`}).join('')}</div>`:''}
+  return`${due.length?`<div class="sec">Follow up today</div><div class="today">${due.map(d=>{const p=P(d.player)||{name:''},c=C(d.club)||{name:''},l=(d.touches||[])[0];return`<button data-dv="${esc(d.id)}"><b>${esc(p.name.split(' ').slice(-1)[0])}, ${esc(c.name)}</b><span class="sub">${esc(l?(l.type+(l.note?': '+l.note:'')):'')}</span></button>`}).join('')}</div>`:''}
   <div class="sec">Players</div><div class="list">${ids.map(p=>{
     const all=pitchesFor(p.id).sort((x,y)=>rank(y)-rank(x)||(y.updated||0)-(x.updated||0));
     const live=all.filter(d=>d.stage!=='dead'),dead=all.filter(d=>d.stage==='dead');
     const cnt=k=>live.filter(d=>d.stage===k).length;
-    const sum=[`${all.length} club${all.length>1?'s':''}`,...['signed','offer','trial','interested'].filter(cnt).map(k=>`${cnt(k)} ${k==='offer'?'offer':k==='trial'?'trial':k}${cnt(k)>1&&k!=='interested'&&k!=='signed'?'s':''}`)].join(' · ');
+    const sum=[`${all.length} club${all.length>1?'s':''}`,...['signed','offer','trial','interested'].filter(cnt).map(k=>`${cnt(k)} ${k==='offer'?'offer':k==='trial'?'trial':k}${cnt(k)>1&&k!=='interested'&&k!=='signed'?'s':''}`)].join(', ');
     const shown=openP.has(p.id)?live:live.slice(0,3);
     return`<div class="pcard"><button class="ptop" data-p="${esc(p.id)}">${av(p,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:16px">${esc(p.name)}</div><div class="sub">${esc(sum)}</div></div></button>
     ${shown.map(dealRow).join('')}
@@ -404,7 +469,7 @@ const open=h=>{$('#panel').innerHTML='<div class="grab"></div>'+h;$('#sheet').cl
 const close=()=>{$('#sheet').classList.remove('open');cancelAnimationFrame(G&&G.raf)};
 let draft={};
 
-function photoField(p){return`<div class="phu" style="margin-top:16px"><span id="f-av">${av(p)}</span><div><label for="f-photo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:14px;color:var(--ink)">${p.photo?'Change headshot':'Add headshot'}</label><input type="file" id="f-photo" accept="image/*" hidden></div></div>`}
+function photoField(p){return`<div class="phu" style="margin-top:16px"><span id="f-av">${av(p)}</span><div><label for="f-photo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:15px;color:var(--ink)">${p.photo?'Change headshot':'Add headshot'}</label><input type="file" id="f-photo" accept="image/*" hidden></div></div>`}
 function bindPhoto(){$('#f-photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toast('Adding photo…');try{draft.photo=await readPhoto(f);draft.photoTm=false;$('#f-av').innerHTML=av(draft);toast('Photo added')}catch(err){toast('Could not use that photo')}})}
 
 async function refreshPlayer(id,btn){
@@ -435,7 +500,7 @@ function playerDetail(id){
   const L=[['Transfermarkt',p.tm],['Link',p.link],['Film',p.film]].filter((x,i,a)=>safeUrl(x[1])&&!(i===1&&x[1]===a[0][1]));
   open(`<div class="hero">${av(p)}<div><h2>${esc(p.name)}</h2><div class="sub" style="white-space:normal">${flags(p.flags)} ${esc(p.club)}</div></div></div>
   <div class="kv"><div><span>Position</span><span>${esc(p.pos)}</span></div><div><span>Born</span><span>${esc(p.born)}</span></div><div><span>Status</span><span>${esc(p.status)}</span></div><div><span>Roster slot</span><span>${esc(p.nat)}</span></div>${p.contract?`<div><span>Contract ends</span><span>${esc(p.contract)}</span></div>`:''}${p.notes?`<div><span>Notes</span><span>${esc(p.notes)}</span></div>`:''}</div>
-  ${L.length?`<div class="links">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>`:''}
+  ${L.length?`<div class="links">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`:''}
   <div class="sec">Clubs</div>${ps.length?`<div class="pcard" style="padding-top:4px">${ps.map(dealRow).join('')}</div>`:'<p class="sub">Not pitched yet.</p>'}
   <div class="acts"><button class="btn acc" data-a="pitchOne" data-id="${esc(id)}">Log a conversation</button>${safeUrl(p.tm)?`<button class="btn ghost" data-a="refresh" data-id="${esc(id)}">Refresh from Transfermarkt</button>`:''}<button class="btn ghost" data-a="editPlayer" data-id="${esc(id)}">Edit</button></div>
   ${p.refreshed?`<p class="hint" style="text-align:center">Transfermarkt data from ${fmtD(p.refreshed)}</p>`:''}`);
@@ -444,7 +509,7 @@ function addPlayer(){
   open(`<div class="ph"><h2>Add a player</h2></div>
   <label for="a-tm">Transfermarkt link</label><input class="in" id="a-tm" inputmode="url" placeholder="transfermarkt.com/.../profil/spieler/..." autocomplete="off">
   <div class="acts"><button class="btn acc" data-a="fromTm" disabled>Continue</button></div>
-  <div style="text-align:center;color:var(--mute);margin:18px 0 4px;font-size:14px">or</div>
+  <div style="text-align:center;color:var(--mute);margin:18px 0 4px;font-size:15px">or</div>
   <button class="btn ghost" data-a="manual">Enter manually</button>`);
   $('#a-tm').addEventListener('input',e=>{$('[data-a=fromTm]').disabled=!tmName(e.target.value)});
   setTimeout(()=>$('#a-tm').focus(),50);
@@ -467,7 +532,7 @@ async function fillFromTm(url){
     if(r.tm)draft.tm=r.tm;
     if(r.photo&&!draft.photo){draft.photo=r.photo;draft.photoTm=true;$('#f-av').innerHTML=av(draft)}
     draft.refreshed=today();
-    const extra=[r.foot&&('Foot: '+r.foot),r.height&&('Height: '+r.height)].filter(Boolean).join(' · ');
+    const extra=[r.foot&&('Foot: '+r.foot),r.height&&('Height: '+r.height)].filter(Boolean).join(', ');
     if(extra&&!$('#f-notes').value)$('#f-notes').value=extra;
     say('Filled from Transfermarkt.');
   }catch(e){say('Could not reach Transfermarkt. Fill in the rest below.')}
@@ -509,18 +574,18 @@ function savePlayer(){
 function targetDetail(id){
   const x=T(id);if(!x)return;const st=tst(x);
   const links=[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1]));const wa=(x.phone||'').replace(/\D/g,'');
-  open(`<div class="hero">${av(x,'width:64px;height:64px')}<div><h2>${esc(x.name)}</h2><div class="sub" style="white-space:normal">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(' · '))}</div></div></div>
+  open(`<div class="hero">${av(x,'width:64px;height:64px')}<div><h2>${esc(x.name)}</h2><div class="sub" style="white-space:normal">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(', '))}</div></div></div>
   ${tbar(st).replace('max-width:150px;','')}
   <label>Stage</label><div class="chips" id="t-stage">${TSTAGE.map(s=>`<button class="chip ${s===st?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
   <div class="kv"><div><span>Current agent</span><span>${esc(x.agency||'None')}</span></div><div><span>Next touch</span><span>${x.next?fmtD(x.next):'Not set'}</span></div>${x.phone?`<div><span>Phone</span><span>${esc(x.phone)}</span></div>`:''}${x.source?`<div><span>Found via</span><span>${esc(x.source)}</span></div>`:''}${x.notes?`<div><span>Notes</span><span>${esc(x.notes)}</span></div>`:''}</div>
-  ${links.length||wa?`<div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ↗</a>`:''}${links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>`:''}
+  ${links.length||wa?`<div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}${links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`:''}
   <div class="sec">Log a touchpoint</div>
   <div class="chips lgc" data-lg="what">${TOUCH.map(w=>`<button class="chip ${w==='Call'?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
   <input class="in" id="t-note" placeholder="What happened" style="margin-top:8px">
   <div class="chips lgc" data-lg="fup" style="margin-top:8px">${FUP.map(([n,v])=>`<button class="chip ${v===7?'on':''}" data-v="${v}">${n}</button>`).join('')}</div>
   <button class="btn acc" style="margin-top:10px" data-a="logTouch" data-id="${esc(id)}">Log it</button>
   <div class="sec">Timeline</div>${(x.touches||[]).length?`<div class="tl">${x.touches.map(h=>`<div>${esc(h.type)}${h.note?': '+esc(h.note):''}<small>${fmtD(h.date)}</small></div>`).join('')}</div>`:'<p class="sub">Nothing logged yet.</p>'}
-  <div class="acts">${st!=='Signed'?`<button class="btn" data-a="signTarget" data-id="${esc(id)}">Signed him, move to Roster</button>`:''}<button class="btn ghost" data-a="editTarget" data-id="${esc(id)}">Edit</button></div>`);
+  <div class="acts">${st!=='Signed'?`<button class="btn ghost" data-a="signTarget" data-id="${esc(id)}">Signed him, move to Roster</button>`:''}<button class="btn ghost" data-a="editTarget" data-id="${esc(id)}">Edit</button></div>`);
   lg={what:'Call',fup:7};
   $('#t-stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('targets',{...T(id),stage:b.dataset.v});targetDetail(id)});
 }
@@ -528,7 +593,7 @@ function addTarget(){
   open(`<div class="ph"><h2>Add a target</h2></div>
   <label for="a-tm">Transfermarkt link</label><input class="in" id="a-tm" inputmode="url" placeholder="transfermarkt.com/.../profil/spieler/..." autocomplete="off">
   <div class="acts"><button class="btn acc" data-a="tFromTm" disabled>Continue</button></div>
-  <div style="text-align:center;color:var(--mute);margin:18px 0 4px;font-size:14px">or</div>
+  <div style="text-align:center;color:var(--mute);margin:18px 0 4px;font-size:15px">or</div>
   <button class="btn ghost" data-a="tManual">Enter manually</button>`);
   $('#a-tm').addEventListener('input',e=>{$('[data-a=tFromTm]').disabled=!tmName(e.target.value)});
   setTimeout(()=>$('#a-tm').focus(),50);
@@ -574,12 +639,12 @@ function clubDetail(id){
   const c=C(id);if(!c)return;
   const ppl=contactsOf(c),needs=c.needs||[];
   const pitched=S.pitches.filter(d=>d.club===id&&P(d.player));
-  open(`<div class="hero">${clubAv(c,'width:64px;height:64px')}<div><h2>${esc(c.name)}</h2><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div></div>
-  <div class="acts3"><button data-a="clubMsg" data-id="${esc(id)}"><span>✆</span>Message</button><button data-a="needPanel" data-id="${esc(id)}"><span>＋</span>Add need</button><button data-a="pitchClub" data-id="${esc(id)}"><span>↗</span>Log</button></div>
+  open(`<div class="hero">${clubAv(c,'width:64px;height:64px')}<div><h2>${esc(c.name)}</h2><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div></div>
+  <div class="acts3"><button data-a="clubMsg" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Message</button><button data-a="needPanel" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add need</button><button data-a="pitchClub" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h4L19 9l-4-4L5 15z"/></svg>Log</button></div>
   <div class="sec">People</div>
-  <div class="faces">${ppl.map(p=>`<button data-ct="${esc(id)}|${esc(p.id)}"><div class="av">${esc(ini(p.name))}</div>${esc(p.name.split(' ')[0])}<div class="sub">${esc(p.role||'')}</div></button>`).join('')}<button data-a="addContact" data-id="${esc(id)}"><div class="av" style="border:1px dashed #333;background:none;color:var(--acc)">＋</div>Add</button></div>
-  ${needs.length?`<div class="sec">Needs</div>${needs.map(n=>{const m=n.filled?[]:S.players.filter(p=>posFits(p.pos,n.pos));return`<div class="need" style="${n.filled?'opacity:.45':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span style="font-weight:800;font-size:18px">${esc(n.pos)}</span> <span class="yr">${fmtD(n.date)}</span></div><button class="st ${n.filled?'signed':'trial'}" data-fill="${esc(id)}|${esc(n.id)}">${n.filled?'filled':'open'}</button></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}${m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(id)}|${esc(p.id)}">${av(p)}${esc(p.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>`:(!n.filled?'<div class="hint">No one on your roster fits yet.</div>':'')}</div>`}).join('')}`:''}
-  ${pitched.length?`<div class="sec">Players in talks · ${pitched.length}</div><div class="list">${pitched.map(d=>{const p=P(d.player);return`<button class="row" style="padding:10px 12px" data-dv="${esc(d.id)}">${av(p,'width:38px;height:38px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(p.name)}</div>${bar(d.stage)}</div>${stChip(d.stage)}</button>`}).join('')}</div>`:''}
+  <div class="faces">${ppl.map(p=>`<button data-ct="${esc(id)}|${esc(p.id)}"><div class="av">${esc(ini(p.name))}</div>${esc(p.name.split(' ')[0])}<div class="sub">${esc(p.role||'')}</div></button>`).join('')}<button data-a="addContact" data-id="${esc(id)}"><div class="av" style="background:var(--fill);color:var(--acc)">＋</div>Add</button></div>
+  ${needs.length?`<div class="sec">Needs</div>${needs.map(n=>{const m=n.filled?[]:S.players.filter(p=>posFits(p.pos,n.pos));return`<div class="need" style="${n.filled?'opacity:.45':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span style="font-weight:700;font-size:20px">${esc(n.pos)}</span> <span class="yr">${fmtD(n.date)}</span></div><button class="st ${n.filled?'signed':'trial'}" data-fill="${esc(id)}|${esc(n.id)}">${n.filled?'filled':'open'}</button></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}${m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(id)}|${esc(p.id)}">${av(p)}${esc(p.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>`:(!n.filled?'<div class="hint">No one on your roster fits yet.</div>':'')}</div>`}).join('')}`:''}
+  ${pitched.length?`<div class="sec">Players in talks (${pitched.length})</div><div class="list">${pitched.map(d=>{const p=P(d.player);return`<button class="row" style="padding:10px 12px" data-dv="${esc(d.id)}">${av(p,'width:38px;height:38px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(p.name)}</div>${bar(d.stage)}</div>${stChip(d.stage)}</button>`}).join('')}</div>`:''}
   ${c.notes?`<div class="sec">Notes</div><p class="sub" style="white-space:pre-wrap">${esc(c.notes)}</p>`:''}
   <div class="acts"><button class="btn ghost" data-a="editClub" data-id="${esc(id)}">Edit club</button></div>`);
 }
@@ -602,8 +667,8 @@ function contactForm(cid,pid){
 }
 function contactView(cid,pid){
   const c=C(cid),p=contactsOf(c).find(x=>x.id===pid);if(!p)return;const wa=(p.phone||'').replace(/[^\d]/g,'');
-  open(`<div class="hero"><div class="av" style="width:64px;height:64px;font-size:20px">${esc(ini(p.name))}</div><div><h2>${esc(p.name)}</h2><div class="sub">${esc([p.role,c.name].filter(Boolean).join(' · '))}</div></div></div>
-  <div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ↗</a><a href="tel:${esc(p.phone)}">Call ${esc(p.phone)}</a>`:''}${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''}</div>
+  open(`<div class="hero"><div class="av" style="width:64px;height:64px;font-size:20px">${esc(ini(p.name))}</div><div><h2>${esc(p.name)}</h2><div class="sub">${esc([p.role,c.name].filter(Boolean).join(', '))}</div></div></div>
+  <div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:${esc(p.phone)}">Call ${esc(p.phone)}</a>`:''}${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''}</div>
   ${!wa&&!p.email?'<p class="sub">No phone or email yet.</p>':''}
   <div class="acts"><button class="btn ghost" data-a="editContact" data-id="${esc(cid)}|${esc(pid)}">Edit</button><button class="btn ghost" data-c="${esc(cid)}">Back to ${esc(c.name)}</button></div>`);
 }
@@ -611,14 +676,14 @@ function clubMsg(id){
   const c=C(id),ppl=contactsOf(c).filter(p=>(p.phone||'').replace(/\D/g,''));
   if(!ppl.length){toast('Add a contact with a phone first');contactForm(id);return}
   if(ppl.length===1){window.open('https://wa.me/'+ppl[0].phone.replace(/\D/g,''),'_blank');return}
-  open(`<div class="ph"><h2>Message who?</h2></div><div class="list">${ppl.map(p=>`<a class="row" href="https://wa.me/${p.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:var(--ink)"><div class="av">${esc(ini(p.name))}</div><div class="rb"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.role||'')}</div></div><span class="yr">WhatsApp ↗</span></a>`).join('')}</div>`);
+  open(`<div class="ph"><h2>Message who?</h2></div><div class="list">${ppl.map(p=>`<a class="row" href="https://wa.me/${p.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:var(--ink)"><div class="av">${esc(ini(p.name))}</div><div class="rb"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.role||'')}</div></div><span class="yr">WhatsApp</span></a>`).join('')}</div>`);
 }
 const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',110,'mx'],['Spain',157,'es'],['Germany',40,'de'],['Italy',75,'it'],['France',50,'fr'],['Portugal',136,'pt'],['Netherlands',122,'nl'],['Belgium',19,'be'],['Scotland',190,'gb'],['Turkey',174,'tr'],['Sweden',147,'se'],['Denmark',39,'dk'],['Norway',125,'no'],['Brazil',26,'br'],['Argentina',9,'ar'],['Colombia',83,'co'],['Australia',12,'au'],['Japan',77,'jp'],['South Korea',87,'kr'],['Romania',140,'ro'],['Jamaica',76,'jm'],['Panama',130,'pa']];
 const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
 const have=id=>S.clubs.some(c=>c.tmId===id);
 const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av" src="${esc(c.logo)}" alt="" style="object-fit:contain;background:#fff;padding:6px;${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
 let dirCache={};
-function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
+function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
 const GEO={184:[-98,39,'United States of America'],189:[-1.5,52.6,'United Kingdom'],190:[-4.2,56.8,'United Kingdom'],80:[-100,57,'Canada'],110:[-102,23.5,'Mexico'],157:[-3.7,40.3,'Spain'],40:[10.4,51.1,'Germany'],75:[12.5,42.8,'Italy'],50:[2.4,46.6,'France'],136:[-8,39.6,'Portugal'],122:[5.3,52.2,'Netherlands'],19:[4.5,50.6,'Belgium'],174:[35,39,'Turkey'],147:[16,62,'Sweden'],39:[10,56,'Denmark'],125:[10,62,'Norway'],26:[-52,-10,'Brazil'],9:[-64,-35,'Argentina'],83:[-74,4,'Colombia'],12:[134,-25,'Australia'],77:[138,37,'Japan'],87:[128,36,'South Korea'],140:[25,46,'Romania'],76:[-77.3,18.1,'Jamaica'],130:[-80,8.5,'Panama']};
 const DATA_NAMES=new Set(Object.values(GEO).map(g=>g[2]));
 let G={ready:null,land:null,rot:[20,-20],scale:1,sel:null,raf:0,spin:true};
@@ -641,15 +706,15 @@ function drawGlobe(){
   const cy=h*0.34,r=Math.min(w*0.44,h*0.27)*G.scale;
   const proj=d3.geoOrthographic().translate([w/2,cy]).scale(r).rotate(G.rot).clipAngle(90);
   const path=d3.geoPath(proj,x);
-  {const gr=r*1.14;const gl=x.createRadialGradient(w/2,cy,r,w/2,cy,gr);gl.addColorStop(0,'#2fe0a826');gl.addColorStop(1,'#2fe0a800');x.fillStyle=gl;x.beginPath();x.arc(w/2,cy,gr,0,7);x.fill()}
-  x.beginPath();path({type:'Sphere'});x.fillStyle='#07090a';x.fill();x.strokeStyle='#1e2a26';x.lineWidth=1;x.stroke();
+  {const gr=r*1.14;const gl=x.createRadialGradient(w/2,cy,r,w/2,cy,gr);gl.addColorStop(0,'#a68bff26');gl.addColorStop(1,'#a68bff00');x.fillStyle=gl;x.beginPath();x.arc(w/2,cy,gr,0,7);x.fill()}
+  x.beginPath();path({type:'Sphere'});x.fillStyle='#07090a';x.fill();x.strokeStyle='#26222f';x.lineWidth=1;x.stroke();
   x.beginPath();path(d3.geoGraticule10());x.strokeStyle='#ffffff0a';x.lineWidth=.6;x.stroke();
   const selName=G.sel&&GEO[G.sel]?GEO[G.sel][2]:'';
   for(const f of G.land){
     const nm=f.properties.name,on=DATA_NAMES.has(nm);
     x.beginPath();path(f);
-    x.fillStyle=nm===selName?'#2fe0a8':on?'#2fe0a84d':'#1a1c1e';x.fill();
-    x.strokeStyle=on?'#2fe0a899':'#000';x.lineWidth=on?.7:.4;x.stroke();
+    x.fillStyle=nm===selName?'#a68bff':on?'#a68bff4d':'#1a1c1e';x.fill();
+    x.strokeStyle=on?'#a68bff99':'#000';x.lineWidth=on?.7:.4;x.stroke();
   }
   if(G.spin)G.rot=[G.rot[0]+0.12,G.rot[1],0];
   G.raf=requestAnimationFrame(drawGlobe);
@@ -694,7 +759,7 @@ async function browseLeague(code,country,cid){
   body.innerHTML='<p class="sub" style="text-align:center">Loading clubs…</p>';
   try{const r=dirCache['l:'+code]||await dir('league='+code);dirCache['l:'+code]=r;r.clubs.forEach(c=>{c.country=country;dirCache[c.id]=c});dirCache['lg:'+code]=r.clubs.map(c=>c.id);
     const left=r.clubs.filter(c=>!have(c.id)).length;if(!$('#dirBody'))return;
-    $('#dirBody').innerHTML=`<button class="chip" data-ctry="${cid}" style="margin:0 0 8px;background:#0c0c0ddd">‹ ${esc(r.league)}</button>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:10px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`}
+    $('#dirBody').innerHTML=`<button class="chip" data-ctry="${cid}" style="margin:0 0 8px">‹ ${esc(r.league)}</button>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:10px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`}
   catch(e){body.innerHTML='<p class="sub">Could not load clubs. Try again.</p>'}
 }
 function addFromDir(id,quiet){
@@ -754,7 +819,7 @@ function dealView(id){
   const p=P(d.player)||{name:'Player'},c=C(d.club)||{name:'Club'};
   draft={...(d.deal||{})};lg={what:'Call',fup:3};
   const dealOn=['offer','signed'].includes(d.stage);
-  open(`<div class="hero" style="gap:10px">${av(p,'width:52px;height:52px')}<span class="sub" style="font-size:18px">→</span>${clubAv(c,'width:52px;height:52px')}<div><h2 style="font-size:20px">${esc(p.name.split(' ').slice(-1)[0])} · ${esc(c.name)}</h2><div class="sub">${d.next?`Follow up ${fmtD(d.next)}`:'No follow-up set'}</div></div></div>
+  open(`<div class="hero" style="gap:10px">${av(p,'width:52px;height:52px')}<span class="sub" style="font-size:20px">→</span>${clubAv(c,'width:52px;height:52px')}<div><h2 style="font-size:20px">${esc(p.name.split(' ').slice(-1)[0])}, ${esc(c.name)}</h2><div class="sub">${d.next?`Follow up ${fmtD(d.next)}`:'No follow-up set'}</div></div></div>
   ${bar(d.stage)}
   <label>Stage</label><div class="chips" id="dv-st">${[...STG,'dead'].map(w=>`<button class="chip ${w===d.stage?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
   <div class="sec">Log something</div>
@@ -776,7 +841,7 @@ function settingsForm(){
   const s=S.settings;draft={...s};
   open(`<div class="ph"><h2>Your agency</h2></div>
   <label for="s-agency">Agency name on your sheets</label><input class="in" id="s-agency" value="${esc(s.agency)}">
-  <div class="phu" style="margin-top:16px">${s.logo?`<img src="${esc(s.logo)}" alt="" style="max-width:90px;max-height:60px">`:'<div class="av">Logo</div>'}<div><label for="s-logo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:14px;color:var(--ink)">Upload logo</label><input type="file" id="s-logo" accept="image/*" hidden></div></div>
+  <div class="phu" style="margin-top:16px">${s.logo?`<img src="${esc(s.logo)}" alt="" style="max-width:90px;max-height:60px">`:'<div class="av">Logo</div>'}<div><label for="s-logo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:15px;color:var(--ink)">Upload logo</label><input type="file" id="s-logo" accept="image/*" hidden></div></div>
   <div class="acts"><button class="btn acc" data-a="saveSet">Save</button></div>
   <div class="sec">Data</div>${OPEN?'<p class="hint">Saved on this phone while we build. Accounts come later.</p>':'<p class="hint">Saved to your account, on every device you sign in on.</p><button class="btn ghost" data-a="signOut" style="margin-bottom:10px">Sign out</button>'}
   <button class="btn red" data-a="wipe">Delete everything (${S.players.length} players, ${S.targets.length} targets, ${S.clubs.length} clubs, ${S.pitches.length} deals)</button>`);
@@ -837,7 +902,7 @@ $('#exChange').addEventListener('click',()=>{$('#exSheet').classList.remove('up'
 $('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');window.scrollTo(0,0)});
 let authMode='in';
 function drawAuth(){
-  $('#authBox').innerHTML=`<h2 style="font-size:30px;margin:0 0 6px;font-weight:800">${authMode==='in'?'Log in':'Create your account'}</h2><p class="sub" style="margin:0 0 18px;white-space:normal">${authMode==='in'?'Welcome back.':'Free while we are in beta.'}</p>
+  $('#authBox').innerHTML=`<h2 style="font-size:28px;margin:0 0 6px;font-weight:700">${authMode==='in'?'Log in':'Create your account'}</h2><p class="sub" style="margin:0 0 18px;white-space:normal">${authMode==='in'?'Welcome back.':'Free while we are in beta.'}</p>
   <label for="au-email">Email</label><input class="in" id="au-email" type="email" autocomplete="email" inputmode="email">
   <label for="au-pass">Password</label><input class="in" id="au-pass" type="password" autocomplete="${authMode==='in'?'current-password':'new-password'}">
   <div id="au-msg" class="hint" style="min-height:20px"></div>
