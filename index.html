@@ -840,7 +840,7 @@ function clubMsg(id){
 const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',110,'mx'],['Spain',157,'es'],['Germany',40,'de'],['Italy',75,'it'],['France',50,'fr'],['Portugal',136,'pt'],['Netherlands',122,'nl'],['Belgium',19,'be'],['Scotland',190,'gb'],['Turkey',174,'tr'],['Sweden',147,'se'],['Denmark',39,'dk'],['Norway',125,'no'],['Brazil',26,'br'],['Argentina',9,'ar'],['Colombia',83,'co'],['Australia',12,'au'],['Japan',77,'jp'],['South Korea',87,'kr'],['Romania',140,'ro'],['Jamaica',76,'jm'],['Panama',130,'pa']];
 const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
 const have=id=>S.clubs.some(c=>c.tmId===id);
-const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av crest" src="${esc(c.logo)}" alt="" style="${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
+const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av crest" data-n="${esc(ini(c.name))}" src="${esc(c.logo)}" alt="" style="${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
 // All-black crests (Juventus) vanish on a black app, so those show in white. Crests with any color are left alone.
 const darkCrest={};
 async function crestIsDark(url){
@@ -856,6 +856,8 @@ async function crestIsDark(url){
   });
   return darkCrest[url];
 }
+// No crest on file: show the club's initials
+document.addEventListener('error',e=>{const t=e.target;if(t.classList&&t.classList.contains('crest')){const d=document.createElement('div');d.className='av';d.style.cssText=t.style.cssText;d.textContent=t.dataset.n;t.replaceWith(d)}},true);
 document.addEventListener('load',async e=>{const t=e.target;if(t.classList&&t.classList.contains('crest')&&await crestIsDark(t.src))t.classList.add('dark');if(t.parentElement&&t.parentElement.matches('.hs,.pro')){const k=t.naturalWidth/t.naturalHeight;t.classList.toggle('fit',k<.68||k>.86)}},true);
 let dirCache={};
 function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
