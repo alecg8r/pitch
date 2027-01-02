@@ -389,12 +389,12 @@ const posFits=(pos,need)=>{const P=(pos||'').toUpperCase().split(/[\/,\s]+/),N=(
 /* ---------- storage (Supabase) ---------- */
 const SB_URL='https://mlacwrmygejbisapgfug.supabase.co',SB_KEY='sb_publishable_Q7mmtqWT3WsxhmyMfwlhgg_sDbdKcex';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-const LISTS=['players','clubs','pitches','targets','costs'];
-const S={players:[],clubs:[],pitches:[],targets:[],costs:[],settings:{agency:'',logo:''}};
+const LISTS=['players','clubs','pitches','targets','costs','comms'];
+const S={players:[],clubs:[],pitches:[],targets:[],costs:[],comms:[],settings:{agency:'',logo:''}};
 let ME=null;
 const OPEN=true; // building phase: no login, data stays on this device
 const LK='pitch.dev';
-const saveLocal=()=>{try{const {players,clubs,pitches,targets,costs,settings}=S;localStorage.setItem(LK,JSON.stringify({players,clubs,pitches,targets,costs,settings}))}catch(e){toast('Phone storage is full')}};
+const saveLocal=()=>{try{const {players,clubs,pitches,targets,costs,comms,settings}=S;localStorage.setItem(LK,JSON.stringify({players,clubs,pitches,targets,costs,comms,settings}))}catch(e){toast('Phone storage is full')}};
 async function put(n,item){
   item.updated=Date.now();
   const arr=S[n],i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.unshift(item);
@@ -650,6 +650,7 @@ function playerDetail(id){
   <div class="sec">Labels</div><div class="chips" id="p-lab">${[...LABELS].sort((a,b)=>labelsOf(p).includes(b)-labelsOf(p).includes(a)).map(l=>`<button class="chip ${labelsOf(p).includes(l)?'on':''}" data-v="${l}">${l}</button>`).join('')}</div>
   <button class="btn acc" style="margin-top:16px" data-a="pitchOne" data-id="${esc(id)}">Log a conversation</button>
   ${ps.length?`<div class="sec">Clubs</div><div class="pcard dl">${ps.map(dealRow).join('')}</div>`:''}
+  <div class="sec">Commission</div>${playerMoney(id)}<button class="btn ghost" style="margin-top:10px" data-a="commP" data-id="${esc(id)}">Add commission</button>
   ${p.notes?`<div class="sec">Notes</div><p class="sub" style="white-space:pre-wrap">${esc(p.notes)}</p>`:''}
   ${L.length?`<div class="sec">Links</div><div class="links">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`:''}
   <div class="pair">${safeUrl(p.tm)?`<button class="btn ghost" data-a="refresh" data-id="${esc(id)}">Refresh</button>`:''}<button class="btn ghost" data-a="editPlayer" data-id="${esc(id)}">Edit</button></div>
@@ -1006,20 +1007,27 @@ const sum=a=>a.reduce((n,x)=>n+(+x||0),0);
 const addMonths=(iso,n)=>{const[y,m,d]=iso.split('-').map(Number),last=new Date(y,m+n,0).getDate();return ymd(new Date(y,m-1+n,Math.min(d,last)))};
 const fmtY=s=>{if(!s)return'No date';const y=+s.slice(0,4);return fmtD(s)+(y!==new Date().getFullYear()?', '+y:'')};
 const payLate=x=>!x.paid&&x.due&&x.due<today();
-const allPays=()=>S.pitches.filter(d=>d.stage==='signed'&&P(d.player)).flatMap(d=>{const a=paysOf(d);return a.map((x,i)=>({...x,d,i,n:a.length}))});
+// S.comms holds commissions with no deal in the app. Same shape as a signed deal, so the payment code treats both alike
+const isOwn=id=>S.comms.some(x=>x.id===id),holder=id=>S.pitches.find(x=>x.id===id)||S.comms.find(x=>x.id===id),keep=d=>put(isOwn(d.id)?'comms':'pitches',d);
+const allPays=()=>[...S.pitches.filter(d=>d.stage==='signed'),...S.comms].filter(d=>P(d.player)).flatMap(d=>{const a=paysOf(d);return a.map((x,i)=>({...x,d,i,n:a.length}))});
 const moneyNow=()=>{const y=today().slice(0,4),a=allPays(),paid=a.filter(x=>x.paid),yr=paid.filter(x=>x.paid==='1'||x.paid.startsWith(y)),owed=a.filter(x=>!x.paid).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9'));
   const costs=S.costs.filter(c=>c.date.startsWith(y)),share=num(S.settings.share)||100,earned=sum(yr.map(x=>x.amt)),spent=sum(costs.map(c=>c.amt));
   return{paid,owed,earned,spent,share,kept:earned*share/100-spent,due:sum(owed.map(x=>x.amt)),maybe:sum(S.pitches.filter(d=>d.stage==='offer'&&P(d.player)).flatMap(paysOf).map(x=>x.amt))}};
-const howPaid=x=>x.n>1?`Installment ${x.i+1} of ${x.n}`:(x.d.deal.payer==='club'?'Paid by the club':x.d.deal.payer==='player'?'Paid by the player':'One payment');
+const isLump=x=>x.paid&&x.paid.length<8&&!x.due;
+const howPaid=x=>{const by=x.d.deal.payer,a=paysOf(x.d).filter(y=>!isLump(y));return isLump(x)&&x.n>1?'Earlier payments':by==='parts'&&a.length>1?`Installment ${a.findIndex(y=>y.id===x.id)+1} of ${a.length}`:by==='club'?'Paid by the club':by==='player'||by==='parts'?'Paid by the player':'One payment'};
+function playerMoney(pid){
+  const a=allPays().filter(x=>x.d.player===pid);if(!a.length)return'';
+  return`<div class="kv"><div><span>Still owed</span><span>${cash(sum(a.filter(x=>!x.paid).map(x=>x.amt)))}</span></div><div><span>Paid</span><span>${cash(sum(a.filter(x=>x.paid).map(x=>x.amt)))}</span></div></div>`;
+}
 function commPanel(d){
   const a=paysOf(d),t=sum(a.map(x=>x.amt)),p=sum(a.filter(x=>x.paid).map(x=>x.amt));
   return`<div class="sec">Commission</div>${a.length?`<div class="kv"><div><span>Total</span><span>${cash(t)}</span></div><div><span>${d.stage==='signed'?'Paid so far':'Counts once he signs'}</span><span>${d.stage==='signed'?cash(p):a.length>1?a.length+' installments':'One payment'}</span></div></div>`:''}<button class="btn ghost" style="margin-top:10px" data-a="comm" data-id="${esc(d.id)}">${a.length?'Edit commission':'Set up commission'}</button>`;
 }
 function moneyView(){
   const m=moneyNow(),y=today().slice(0,4),t=today();
-  if(!m.paid.length&&!m.owed.length&&!S.costs.length&&!m.maybe)return emptyV('Set up the commission on a deal at offer or signed, and every payment shows up here.','Add money','mAdd');
+  if(!m.paid.length&&!m.owed.length&&!S.costs.length&&!m.maybe)return emptyV('Add what players already owe you, and what comes in from new deals.','Add money','mAdd');
   const mon=[...Array(12)].map((_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0');return{g:sum(m.paid.filter(x=>x.paid.startsWith(k)).map(x=>x.amt)),w:sum(m.owed.filter(x=>x.due.startsWith(k)).map(x=>x.amt))}}),top=Math.max(1,...mon.map(x=>x.g+x.w));
-  const row=x=>`<div class="pr"><button class="pw" data-pay="${esc(x.d.id)}|${esc(x.id)}">${headshot(P(x.d.player))}<span class="ab"><b>${esc(P(x.d.player).name)}</b><span>${esc(howPaid(x))}</span></span><span class="pa"><b>${cash(x.amt)}</b><span class="${payLate(x)||(!x.paid&&x.due===t)?'due':''}">${x.paid?(x.paid==='1'?'Paid':'Paid '+fmtY(x.paid)):payLate(x)?'Late, '+fmtY(x.due):x.due===t?'Today':fmtY(x.due)}</span></span></button><button class="pt ${x.paid?'on':''}" data-tick="${esc(x.d.id)}|${esc(x.id)}" aria-pressed="${!!x.paid}" aria-label="${x.paid?'Mark not paid':'Mark paid'}"><i></i></button></div>`;
+  const row=x=>`<div class="pr"><button class="pw" data-pay="${esc(x.d.id)}|${esc(x.id)}">${headshot(P(x.d.player))}<span class="ab"><b>${esc(P(x.d.player).name)}</b><span>${esc(howPaid(x))}</span></span><span class="pa"><b>${cash(x.amt)}</b><span class="${payLate(x)||(!x.paid&&x.due===t)?'due':''}">${x.paid?(x.paid.length<8?(x.paid==='1'?'Paid':'Paid in '+x.paid):'Paid '+fmtY(x.paid)):payLate(x)?'Late, '+fmtY(x.due):x.due===t?'Today':fmtY(x.due)}</span></span></button><button class="pt ${x.paid?'on':''}" data-tick="${esc(x.d.id)}|${esc(x.id)}" aria-pressed="${!!x.paid}" aria-label="${x.paid?'Mark not paid':'Mark paid'}"><i></i></button></div>`;
   const nx=m.owed.slice(0,8),done=[...m.paid].sort((a,b)=>b.paid.localeCompare(a.paid)).slice(0,8),cs=[...S.costs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
   return`<div class="mh"><span>Earned in ${y}</span><b>${cash(m.earned)}</b>${m.share<100||m.spent?`<p>${cash(m.kept)} yours${m.share<100?` after the agency's ${100-m.share}%`:''}${m.spent?(m.share<100?' and ':' after ')+cash(m.spent)+' in costs':''}</p>`:''}</div>
   <div class="mc" role="img" aria-label="Commission by month in ${y}">${mon.map((x,i)=>`<div><span><i class="w" style="height:${x.w/top*100}%"></i><i style="height:${x.g/top*100}%"></i></span>${'JFMAMJJASOND'[i]}</div>`).join('')}</div>
@@ -1030,60 +1038,70 @@ function moneyView(){
   ${cs.length?`<h3>Costs<span>${cash(m.spent)}</span></h3><div class="ac">${cs.map(c=>`<button class="pw ct" data-cost="${esc(c.id)}"><span class="ab"><b>${esc(c.what)}</b><span>${fmtY(c.date)}${c.player&&P(c.player)?', '+esc(P(c.player).name):''}</span></span><span class="pa"><b>${cash(c.amt)}</b></span></button>`).join('')}</div>`:''}`;
 }
 function togglePay(did,pid){
-  const d=S.pitches.find(x=>x.id===did);if(!d)return;const a=paysOf(d).map(x=>x.id===pid?{...x,paid:x.paid?'':today()}:x),x=a.find(x=>x.id===pid);
-  put('pitches',{...d,deal:{...d.deal,pays:a}});toast(x.paid?cash(x.amt)+' paid':'Marked not paid');
+  const d=holder(did);if(!d)return;const a=paysOf(d).map(x=>x.id===pid?{...x,paid:x.paid?'':today()}:x),x=a.find(x=>x.id===pid);
+  keep({...d,deal:{...d.deal,pays:a}});toast(x.paid?cash(x.amt)+' paid':'Marked not paid');
 }
 function payForm(did,pid){
-  const d=S.pitches.find(x=>x.id===did),a=paysOf(d),x=a.find(x=>x.id===pid),i=a.indexOf(x);
+  const d=holder(did),a=paysOf(d),x=a.find(x=>x.id===pid),i=a.indexOf(x);
   open(`<div class="hero">${headshot(P(d.player))}<div><h2 style="font-size:22px">${esc(P(d.player).name)}</h2><div class="sub">${esc(howPaid({...x,i,n:a.length,d}))}</div></div></div>
   <div class="two"><div><label for="y-amt">Amount</label><input class="in" id="y-amt" inputmode="decimal" value="${esc(x.amt)}"></div><div><label for="y-due">Due</label><input class="in" id="y-due" type="date" value="${esc(x.due)}"></div></div>
-  ${x.paid?`<label for="y-paid">Paid on</label><input class="in" id="y-paid" type="date" value="${esc(x.paid==='1'?'':x.paid)}">`:''}
-  <div class="acts"><button class="btn acc" data-a="savePay" data-id="${esc(did)}|${esc(pid)}">Save</button><button class="btn ghost" data-a="openDeal" data-id="${esc(did)}">Open deal</button></div>`);
+  ${x.paid?`<label for="y-paid">Paid on</label><input class="in" id="y-paid" type="date" value="${esc(x.paid.length<8?'':x.paid)}">`:''}
+  <div class="acts"><button class="btn acc" data-a="savePay" data-id="${esc(did)}|${esc(pid)}">Save</button>${isOwn(did)?`<button class="btn ghost" data-a="comm" data-id="${esc(did)}">Edit commission</button>`:`<button class="btn ghost" data-a="openDeal" data-id="${esc(did)}">Open deal</button>`}</div>`);
 }
 function savePay(k){
-  const[did,pid]=k.split('|'),d=S.pitches.find(x=>x.id===did),amt=num($('#y-amt').value);if(!amt){toast('Add an amount');return}
+  const[did,pid]=k.split('|'),d=holder(did),amt=num($('#y-amt').value);if(!amt){toast('Add an amount');return}
   const pays=paysOf(d).map(x=>x.id===pid?{...x,amt,due:$('#y-due').value,paid:x.paid?($('#y-paid').value||x.paid):''}:x);
-  put('pitches',{...d,deal:{...d.deal,pays}});close();toast('Saved');
+  keep({...d,deal:{...d.deal,pays}});close();toast('Saved');
 }
 function moneyAdd(){
-  const ds=S.pitches.filter(d=>['signed','offer'].includes(d.stage)&&P(d.player)).sort((a,b)=>paysOf(a).length-paysOf(b).length);
-  open(`<div class="ph"><h2>Add money</h2></div>${ds.length?`<div class="sec">Commission from</div><div class="ac">${ds.map(d=>`<button class="pw" data-a="comm" data-id="${esc(d.id)}">${headshot(P(d.player))}<span class="ab"><b>${esc(P(d.player).name)}</b><span>${esc((C(d.club)||{}).name||'')}, ${d.stage}</span></span><span class="pa"><span>${paysOf(d).length?cash(sum(paysOf(d).map(x=>x.amt))):'Not set up'}</span></span></button>`).join('')}</div>`:`<p class="sub" style="white-space:normal">Commission comes from deals at offer or signed. You have none yet.</p>`}
-  <div class="acts"><button class="btn ghost" data-a="newCost">Add a cost</button></div>`);
+  const ds=S.pitches.filter(d=>['signed','offer'].includes(d.stage)&&P(d.player)).sort((a,b)=>paysOf(a).length-paysOf(b).length),ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name));
+  const row=(at,p,sub,r)=>`<button class="pw" ${at}>${headshot(p)}<span class="ab"><b>${esc(p.name)}</b><span>${esc(sub)}</span></span>${r?`<span class="pa"><span>${r}</span></span>`:''}</button>`;
+  open(`<div class="ph"><h2>Add money</h2></div>
+  ${ps.length?`<div class="sec">A player already owes you</div><div class="ac">${ps.map(p=>row(`data-a="commP" data-id="${esc(p.id)}"`,p,p.club||'No club',owedBy(p.id)?cash(owedBy(p.id))+' owed':'')).join('')}</div>`:`<div class="sec">A player already owes you</div><p class="sub" style="white-space:normal">Add him to your roster first.</p><button class="btn ghost" style="margin-top:10px" data-a="newPlayer">Add a player</button>`}
+  ${ds.length?`<div class="sec">From a deal in Tracker</div><div class="ac">${ds.map(d=>row(`data-a="comm" data-id="${esc(d.id)}"`,P(d.player),((C(d.club)||{}).name||'')+', '+d.stage,paysOf(d).length?cash(sum(paysOf(d).map(x=>x.amt))):'Not set up')).join('')}</div>`:''}
+  <div class="sec">Money out</div><button class="btn ghost" data-a="newCost">Add a cost</button>`);
 }
+const owedBy=pid=>sum(allPays().filter(x=>x.d.player===pid&&!x.paid).map(x=>x.amt));
 // Working copy while the commission sheet is open
 let cm={};
-function commForm(id){
-  const d=S.pitches.find(x=>x.id===id),x=d.deal||{},a=paysOf(d);
-  cm={payer:x.payer||'club',freq:x.freq||'1',own:!!a.length};
-  open(`<div class="ph" style="margin-bottom:2px"><h2>Commission</h2></div><div class="sub">${esc(P(d.player).name)}, ${esc((C(d.club)||{}).name||'')}</div>
-  <div class="two"><div><label for="c-sal">Salary a year</label><input class="in" id="c-sal" inputmode="decimal" value="${esc(x.salary||'')}" placeholder="52000"></div><div><label for="c-yrs">Years</label><input class="in" id="c-yrs" inputmode="numeric" value="${esc(x.years||parseInt(x.length)||1)}"></div></div>
-  <div class="two"><div><label for="c-pct">Your %</label><input class="in" id="c-pct" inputmode="decimal" value="${esc(x.pct||'')}" placeholder="5"></div><div><label for="c-amt">Total commission</label><input class="in" id="c-amt" inputmode="decimal" value="${esc(a.length?sum(a.map(p=>p.amt)):'')}"></div></div>
-  <label>Who pays, and how</label>${optRow('payer',PAYER,cm.payer)}
-  <div id="c-parts"><label>How often</label>${optRow('freq',FREQ,cm.freq)}<label for="c-n">Number of installments</label><input class="in" id="c-n" inputmode="numeric" value="${esc(a.length>1?a.length:4)}"></div>
-  <label for="c-due" id="c-dl">Due</label><input class="in" id="c-due" type="date" value="${esc((a[0]||{}).due||today())}">
+const PARTSUI=n=>`<div id="c-parts"><label>How often</label>${optRow('freq',FREQ,cm.freq)}<label for="c-n">${cm.ex?'Installments left':'Number of installments'}</label><input class="in" id="c-n" inputmode="numeric" value="${n}"></div>`;
+function commForm(id,pid){
+  const d=id?holder(id):{player:pid,deal:{}},x=d.deal||{},a=paysOf(d),un=a.filter(p=>!p.paid),ex=!id||isOwn(id);
+  cm={payer:x.payer||(ex?'player':'club'),freq:x.freq||'1',own:!!a.length,ex,pid:d.player,y:today().slice(0,4)};
+  open(`<div class="hero">${headshot(P(d.player))}<div><h2 style="font-size:24px">Commission</h2><div class="sub" style="white-space:normal">${esc(P(d.player).name)}${ex?'':', '+esc((C(d.club)||{}).name||'')}</div></div></div>
+  ${ex?`<div class="two"><div><label for="c-amt">Still owed to you</label><input class="in" id="c-amt" inputmode="decimal" value="${esc(un.length?sum(un.map(p=>p.amt)):'')}" placeholder="2200"></div><div>${id?'':`<label for="c-had">Already paid in ${cm.y}</label><input class="in" id="c-had" inputmode="decimal" placeholder="0">`}</div></div>`
+  :`<div class="two"><div><label for="c-sal">Salary a year</label><input class="in" id="c-sal" inputmode="decimal" value="${esc(x.salary||'')}" placeholder="52000"></div><div><label for="c-yrs">Years</label><input class="in" id="c-yrs" inputmode="numeric" value="${esc(x.years||parseInt(x.length)||1)}"></div></div>
+  <div class="two"><div><label for="c-pct">Your %</label><input class="in" id="c-pct" inputmode="decimal" value="${esc(x.pct||'')}" placeholder="5"></div><div><label for="c-amt">Total commission</label><input class="in" id="c-amt" inputmode="decimal" value="${esc(a.length?sum(a.map(p=>p.amt)):'')}"></div></div>`}
+  <label>Who pays, and how</label>${optRow('payer',PAYER,cm.payer)}${PARTSUI(ex?(un.length>1?un.length:4):a.length>1?a.length:4)}
+  <label for="c-due" id="c-dl">Due</label><input class="in" id="c-due" type="date" value="${esc(ex?(un[0]||{}).due||'':(a[0]||{}).due||today())}">
   <p class="cs" id="c-sum"></p>
-  <div class="acts"><button class="btn acc" data-a="saveComm" data-id="${esc(id)}">Save</button></div>`);
+  <div class="acts"><button class="btn acc" data-a="saveComm" data-id="${esc(id||'')}">Save</button>${ex&&id?delBtn('delComm',id,'Delete commission'):''}</div>`);
+  const on=(k,f)=>{const e=$(k);if(e)e.addEventListener('input',f)},show=()=>commShow(id);
   const auto=()=>{const v=num($('#c-sal').value)*num($('#c-pct').value)/100*(num($('#c-yrs').value)||1);if(v&&!cm.own)$('#c-amt').value=Math.round(v*100)/100};
-  ['#c-sal','#c-pct','#c-yrs'].forEach(k=>$(k).addEventListener('input',()=>{cm.own=false;auto();commShow(id)}));$('#c-amt').addEventListener('input',()=>{cm.own=true;commShow(id)});
-  ['#c-n','#c-due'].forEach(k=>$(k).addEventListener('input',()=>commShow(id)));
-  ['payer','freq'].forEach(k=>$(`#panel [data-lg=${k}]`).addEventListener('click',e=>{const b=e.target.closest('button');if(b){cm[k]=b.dataset.v;commShow(id)}}));
-  commShow(id);
+  ['#c-sal','#c-pct','#c-yrs'].forEach(k=>on(k,()=>{cm.own=false;auto();show()}));on('#c-amt',()=>{cm.own=true;show()});['#c-n','#c-due'].forEach(k=>on(k,show));
+  ['payer','freq'].forEach(k=>$(`#panel [data-lg=${k}]`).addEventListener('click',e=>{const b=e.target.closest('button');if(b){cm[k]=b.dataset.v;show()}}));
+  show();
 }
 // Payments already made never change. What is left is spread over the payments still to come
 function commPlan(id){
-  const old=paysOf(S.pitches.find(x=>x.id===id)).filter(x=>x.paid),tot=Math.round(num($('#c-amt').value)*100),due=$('#c-due').value||today();
-  const want=cm.payer==='parts'?Math.min(60,Math.max(2,Math.round(num($('#c-n').value))||2)):1,n=Math.max(want-old.length,0),left=tot-Math.round(sum(old.map(x=>x.amt))*100);
-  const k=n||(left>0?1:0),each=k?Math.floor(left/k):0;
-  return{old,left,fresh:left>0?[...Array(k)].map((_,i)=>({id:uid()+i,amt:(i===k-1?left-each*(k-1):each)/100,due:cm.payer==='parts'?addMonths(due,(old.length+i)*+cm.freq):due,paid:''})):[]};
+  const all=id?paysOf(holder(id)):[],old=all.filter(x=>x.paid),parts=cm.payer==='parts',due=$('#c-due').value||(cm.ex&&!parts?'':today()),amt=Math.round(num($('#c-amt').value)*100);
+  const want=parts?Math.min(60,Math.max(cm.ex?1:2,Math.round(num($('#c-n').value))||2)):1,left=cm.ex?amt:amt-Math.round(sum(old.map(x=>x.amt))*100);
+  const k=cm.ex?want:Math.max(want-old.length,left>0?1:0),each=k?Math.floor(left/k):0,skip=cm.ex?0:old.length;
+  return{old,left,fresh:left>0?[...Array(k)].map((_,i)=>({id:uid()+i,amt:(i===k-1?left-each*(k-1):each)/100,due:parts?addMonths(due,(skip+i)*+cm.freq):due,paid:''})):[]};
 }
 function commShow(id){
-  $('#c-parts').style.display=cm.payer==='parts'?'':'none';$('#c-dl').textContent=cm.payer==='parts'?'First installment':cm.payer==='club'?'Signing date':'Due';
-  const{old,left,fresh:f}=commPlan(id),e=$('#c-sum');
-  e.textContent=!num($('#c-amt').value)?'':left<0?`He has already paid ${cash(sum(old.map(x=>x.amt)))}, more than this total.`:!f.length?'All paid.':(old.length?old.length+' paid, then ':'')+(f.length>1?`${f.length} installments of ${cash(f[0].amt)}, ${fmtY(f[0].due)} to ${fmtY(f[f.length-1].due)}`:`${cash(f[0].amt)} on ${fmtY(f[0].due)}`);
+  const parts=cm.payer==='parts';$('#c-parts').style.display=parts?'':'none';$('#c-dl').textContent=parts?(cm.ex?'Next installment':'First installment'):cm.ex?'Due, if you know it':cm.payer==='club'?'Signing date':'Due';
+  const{old,left,fresh:f}=commPlan(id),e=$('#c-sum'),on=x=>x.due?' on '+fmtY(x.due):'';
+  e.textContent=!num($('#c-amt').value)?'':left<0?`He has already paid ${cash(sum(old.map(x=>x.amt)))}, more than this total.`:!f.length?'All paid.':(old.length&&!cm.ex?old.length+' paid, then ':'')+(f.length>1?`${f.length} installments of ${cash(f[0].amt)}, ${fmtY(f[0].due)} to ${fmtY(f[f.length-1].due)}`:cash(f[0].amt)+on(f[0]));
 }
 function saveComm(id){
-  const d=S.pitches.find(x=>x.id===id);if(!num($('#c-amt').value)){toast('Add the commission');return}
+  const had=num(($('#c-had')||{}).value);if(!num($('#c-amt').value)&&!had){toast('Add the amount');return}
   const{old,left,fresh}=commPlan(id);if(left<0){toast('Total is less than what is paid');return}
+  if(cm.ex){
+    const d=id?holder(id):{id:uid(),player:cm.pid,club:'',stage:'signed',touches:[]},was=had?[{id:uid()+'h',amt:had,due:'',paid:cm.y}]:old;
+    put('comms',{...d,deal:{...d.deal,payer:cm.payer,freq:cm.freq,pays:[...was,...fresh]}});close();toast('Commission saved');return;
+  }
+  const d=holder(id);
   put('pitches',{...d,deal:{...d.deal,salary:$('#c-sal').value.trim(),years:num($('#c-yrs').value)||1,pct:$('#c-pct').value.trim(),payer:cm.payer,freq:cm.freq,pays:[...old,...fresh]}});
   close();toast(d.stage==='signed'?'Commission saved':'Saved. It counts once he signs');
 }
@@ -1117,7 +1135,7 @@ function homeView(){
   ${card('targets','Targets',tg.length,td?few(td,'follow-up')+' due':tg.length?few(tg.filter(x=>['Talking','Meeting'].includes(tst(x))).length,'in talks','in talks'):'Add your first target',td,tg.slice(0,6).map(headshot).join(''))}
   ${card('clubs','Network',S.clubs.length,fit?few(fit,'club needs','clubs need')+' your players':S.clubs.length?few(S.clubs.length,'club'):'Add your first club',0,clubs.slice(0,6).map(c=>`<span class="hs cb">${clubAv(c)}</span>`).join(''))}
   ${card('tracker','Tracker',act,dd?few(dd,'follow-up')+' due':act?[at('offer')&&few(at('offer'),'offer'),at('trial')&&few(at('trial'),'trial'),at('interested')&&at('interested')+' interested'].filter(Boolean).slice(0,2).join(', ')||act+' talking':at('signed')?at('signed')+' signed':'Log your first conversation',dd,top?headshot(P(top.player))+bar(top.stage)+`<span class="hs cb">${clubAv(C(top.club)||{name:'Club'})}</span>`:'')}
-  ${card('money','Money',m.earned||m.due?cash(m.earned):'',nx?`${payLate(nx)?'Late':'Next'}: ${cash(nx.amt)} from ${P(nx.d.player).name}${nx.due?', '+fmtY(nx.due):''}`:m.earned?'Nothing owed right now':'Set up your first commission',nx&&payLate(nx),'')}</div>`;
+  ${card('money','Money',m.earned||m.due?cash(m.earned):'',nx?`${payLate(nx)?'Late':'Next'}: ${cash(nx.amt)} from ${P(nx.d.player).name}${nx.due?', '+fmtY(nx.due):''}`:m.earned?'Nothing owed right now':'Add what you are owed',nx&&payLate(nx),'')}</div>`;
 }
 function settingsForm(){
   const s=S.settings;draft={...s};
@@ -1172,7 +1190,7 @@ document.addEventListener('click',async e=>{
     delContact:()=>sure(t,()=>{const[cid,pid]=id.split('|');const c=C(cid);const n={...c,contacts:contactsOf(c).filter(x=>x.id!==pid)};delete n.contact;delete n.phone;put('clubs',n);clubDetail(cid)}),
     newLog:()=>logForm(),newPitch:()=>logForm(),pitchOne:()=>logForm({player:id}),pitchClub:()=>logForm({club:id}),saveLog,
     addTouch:()=>{const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,touches:[{date:today(),type:lg.what||'Call',note:$('#dv-note').value.trim()},...(cur.touches||[])],next:lg.fup?plus(+lg.fup):''});dealView(id);toast('Logged')},
-    comm:()=>commForm(id),saveComm:()=>saveComm(id),mAdd:()=>moneyAdd(),newCost:()=>costForm(),saveCost:()=>saveCost(id),delCost:()=>sure(t,()=>{del('costs',id);close();toast('Deleted')}),savePay:()=>savePay(id),openDeal:()=>dealView(id),moreDeals:()=>go('tracker'),
+    comm:()=>commForm(id),commP:()=>commForm('',id),delComm:()=>sure(t,()=>{del('comms',id);close();toast('Deleted')}),saveComm:()=>saveComm(id),mAdd:()=>moneyAdd(),newCost:()=>costForm(),saveCost:()=>saveCost(id),delCost:()=>sure(t,()=>{del('costs',id);close();toast('Deleted')}),savePay:()=>savePay(id),openDeal:()=>dealView(id),moreDeals:()=>go('tracker'),
     delDeal:()=>sure(t,()=>{del('pitches',id);close()}),
     saveSet:()=>{S.settings={...S.settings,me:$('#s-me').value.trim(),share:Math.min(100,num($('#s-share').value))||'',agency:$('#s-agency').value.trim(),logo:draft.logo||S.settings.logo||''};saveSettings();close();toast('Saved')},
     wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close()},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
