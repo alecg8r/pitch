@@ -271,6 +271,8 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 #home .mk{width:86px;margin:0 0 auto;padding-top:calc(64px + env(safe-area-inset-top));box-sizing:content-box}#home .mk svg{display:block;width:100%}
 #home .wm{font-size:clamp(48px,15vw,64px);font-weight:540;letter-spacing:-.045em}
 #home p{font-size:20px;line-height:1.4;margin:14px 0 32px}
+/* club crests: no circle, no background. The faint light edge keeps dark crests visible on black */
+.av.crest{border-radius:0;background:none;object-fit:contain;object-position:center;padding:0;filter:drop-shadow(0 0 .6px #ffffffb3)}
 /* bars and sheets */
 nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
 nav button{flex:1 1 auto;padding:0 6px;border-radius:var(--r);font-size:13px!important;font-weight:600}
@@ -452,7 +454,7 @@ function needCard(n){
 let openP=new Set(),deadP=new Set();
 const bar=st=>{const i=STG.indexOf(st);return`<div class="sbar">${STG.map((x,k)=>`<i style="${st!=='dead'&&k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
 const stChip=st=>`<span class="st ${st==='talking'?'':st==='dead'?'passed':st}">${esc(st)}</span>`;
-function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:30px;height:30px;padding:3px')}<span class="dn">${esc(c.name)}</span>${bar(d.stage)}${stChip(d.stage)}</button>`}
+function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:30px;height:30px')}<span class="dn">${esc(c.name)}</span>${bar(d.stage)}${stChip(d.stage)}</button>`}
 function trackerView(){
   if(!S.pitches.length)return emptyV('Log your calls, texts and meetings with clubs, and see where every player stands.','Log your first conversation','newLog');
   const t=today();
@@ -690,7 +692,7 @@ function clubMsg(id){
 const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',110,'mx'],['Spain',157,'es'],['Germany',40,'de'],['Italy',75,'it'],['France',50,'fr'],['Portugal',136,'pt'],['Netherlands',122,'nl'],['Belgium',19,'be'],['Scotland',190,'gb'],['Turkey',174,'tr'],['Sweden',147,'se'],['Denmark',39,'dk'],['Norway',125,'no'],['Brazil',26,'br'],['Argentina',9,'ar'],['Colombia',83,'co'],['Australia',12,'au'],['Japan',77,'jp'],['South Korea',87,'kr'],['Romania',140,'ro'],['Jamaica',76,'jm'],['Panama',130,'pa']];
 const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
 const have=id=>S.clubs.some(c=>c.tmId===id);
-const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av" src="${esc(c.logo)}" alt="" style="object-fit:contain;background:#fff;padding:6px;${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
+const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av crest" src="${esc(c.logo)}" alt="" style="${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
 let dirCache={};
 function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
 const GEO={184:[-98,39,'United States of America'],189:[-1.5,52.6,'United Kingdom'],190:[-4.2,56.8,'United Kingdom'],80:[-100,57,'Canada'],110:[-102,23.5,'Mexico'],157:[-3.7,40.3,'Spain'],40:[10.4,51.1,'Germany'],75:[12.5,42.8,'Italy'],50:[2.4,46.6,'France'],136:[-8,39.6,'Portugal'],122:[5.3,52.2,'Netherlands'],19:[4.5,50.6,'Belgium'],174:[35,39,'Turkey'],147:[16,62,'Sweden'],39:[10,56,'Denmark'],125:[10,62,'Norway'],26:[-52,-10,'Brazil'],9:[-64,-35,'Argentina'],83:[-74,4,'Colombia'],12:[134,-25,'Australia'],77:[138,37,'Japan'],87:[128,36,'South Korea'],140:[25,46,'Romania'],76:[-77.3,18.1,'Jamaica'],130:[-80,8.5,'Panama']};
