@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Pitch</title>
-<meta name="description" content="A phone app for football agents to keep their player roster, club contacts and pitch history in one place. Add players with headshots, positions and links, then build a clean pitch sheet for a club and log who has seen which player. Black, minimal mobile layout with a bottom tab bar, like a lightweight agent CRM.">
+<title>Agentside</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="agentside-icon.png">
+<link rel="manifest" href="manifest.json?v=2">
+<meta name="apple-mobile-web-app-title" content="Agentside">
+<meta name="description" content="The app for football agents. Keep your roster, targets, club contacts and every conversation in one place, and see where each player stands with every club.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -19,12 +23,9 @@ a{color:var(--acc);text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Pitch">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png">
 </head>
 <body>
 <style>
@@ -74,10 +75,9 @@ nav button.on{background:var(--ink);color:#000}
 #home .mini b{flex:1}
 #home .dot{width:36px;height:36px;border-radius:50%;background:#1d1d20}
 </style>
-<section id="home"><div class="glow"></div>
-<div class="cards"><div class="mini"><span class="dot"></span><b>Sent 3 players</b><span class="st">sent</span></div><div class="mini" style="margin-left:18px"><span class="dot"></span><b>Trial booked</b><span class="st trial">trial</span></div><div class="mini" style="margin-left:36px"><span class="dot"></span><b>Offer in</b><span class="st interested">offer</span></div></div>
-<h1 class="wm">pitch<i>.</i></h1><p>Your roster, your clubs, every pitch. In your pocket.</p>
-<button class="btn acc" id="enter" style="position:relative">Enter</button></section>
+<section id="home"><div class="mk"><svg viewBox="10 14 70 72" aria-hidden="true"><path d="M44.5 25A25 25 0 0 0 44.5 75" fill="none" stroke="#f4f4f5" stroke-width="14"/><path d="M44 25A25 25 0 0 1 44 75" fill="none" stroke="#a68bff" stroke-width="14"/><rect x="62" y="18" width="14" height="64" fill="#a68bff"/></svg></div>
+<h1 class="wm">agentside</h1><p>Your roster, your clubs, every deal. In your pocket.</p>
+<button class="btn acc" id="enter">Enter</button></section>
 <div id="app">
 <header><h1 id="ttl">Roster</h1><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <main id="view"><p class="empty">Loading…</p></main>
@@ -265,6 +265,11 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 .drow .av{font-size:11px;color:var(--mute)}.row .nm+.sbar{margin-top:8px}
 /* choices wrap so nothing hides off screen; long player and club lists still swipe */
 #panel .chips{padding:0;flex-wrap:wrap}#panel .chips[data-lg=player],#panel .chips[data-lg=club]{flex-wrap:nowrap;margin-right:-18px;padding-right:18px}
+/* home */
+#home{padding-left:24px;padding-right:24px}
+#home .mk{width:88px;margin:0 0 auto;padding-top:calc(64px + env(safe-area-inset-top));box-sizing:content-box}#home .mk svg{display:block;width:100%}
+#home .wm{font-size:clamp(48px,15vw,64px);font-weight:800;letter-spacing:-.05em}
+#home p{font-size:20px;line-height:1.4;margin:14px 0 32px}
 /* bars and sheets */
 nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
 nav button{flex:1 1 auto;padding:0 6px;border-radius:var(--r);font-size:13px!important;font-weight:600}
