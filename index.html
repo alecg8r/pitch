@@ -122,6 +122,30 @@ select.in{appearance:none}
 .st.interested{color:var(--acc);border-color:#2fe0a866}.st.trial{color:var(--warn);border-color:#ffb54766}.st.signed{background:var(--acc);color:#001a10;border-color:var(--acc)}.st.passed{color:var(--bad);border-color:#ff6b6b55}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:40;display:none}
 </style>
+<style>
+#ex{position:fixed;inset:0;z-index:18;background:#000;display:none;overflow:hidden}
+#ex.open{display:block}
+#ex canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#exTop{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:10px;align-items:center;background:linear-gradient(#000e,#0000)}
+#exTop input{flex:1;height:46px;border-radius:23px;background:#ffffff10;border:1px solid #ffffff1a;padding:0 18px;font-size:16px;backdrop-filter:blur(10px)}
+#exRes{position:absolute;left:16px;right:16px;top:calc(74px + env(safe-area-inset-top));max-height:60%;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+#exPanel{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));max-height:40%;overflow-y:auto;padding:0 16px;transition:opacity .25s}
+#exPanel .row{background:#0c0c0ddd;backdrop-filter:blur(12px)}
+#exName{position:absolute;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:26px;letter-spacing:-.02em;pointer-events:none;transition:opacity .3s}
+#dial{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 30px);scrollbar-width:none}
+#dial::-webkit-scrollbar{display:none}
+#dial button{flex:none;width:60px;height:60px;border-radius:50%;scroll-snap-align:center;padding:0;overflow:hidden;border:2px solid transparent;opacity:.45;transform:scale(.82);transition:transform .25s,opacity .25s,border-color .25s}
+#dial button img{width:100%;height:100%;object-fit:cover;display:block}
+#dial button.on{opacity:1;transform:scale(1);border-color:var(--acc)}
+#exManual{position:absolute;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute);display:none}
+</style>
+<section id="ex"><canvas id="globe"></canvas>
+<div id="exTop"><button class="ib" id="exClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="cs" placeholder="Search any club" autocomplete="off"></div>
+<div id="exRes"></div>
+<div id="exPanel"><div id="dirBody"></div></div>
+<div id="exName"></div>
+<div id="dial"></div>
+</section>
 <div id="sheet"><div id="panel"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -503,10 +527,10 @@ function drawGlobe(){
   const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
-  const r=Math.min(w,h)/2*0.92*G.scale;
-  const proj=d3.geoOrthographic().translate([w/2,h/2]).scale(r).rotate(G.rot).clipAngle(90);
+  const cy=h*0.42,r=Math.min(w*0.46,h*0.34)*G.scale;
+  const proj=d3.geoOrthographic().translate([w/2,cy]).scale(r).rotate(G.rot).clipAngle(90);
   const path=d3.geoPath(proj,x);
-  const gr=Math.min(r*1.12,Math.min(w,h)/2);if(gr>r){const gl=x.createRadialGradient(w/2,h/2,r,w/2,h/2,gr);gl.addColorStop(0,'#2fe0a822');gl.addColorStop(1,'#2fe0a800');x.fillStyle=gl;x.beginPath();x.arc(w/2,h/2,gr,0,7);x.fill()}
+  {const gr=r*1.14;const gl=x.createRadialGradient(w/2,cy,r,w/2,cy,gr);gl.addColorStop(0,'#2fe0a826');gl.addColorStop(1,'#2fe0a800');x.fillStyle=gl;x.beginPath();x.arc(w/2,cy,gr,0,7);x.fill()}
   x.beginPath();path({type:'Sphere'});x.fillStyle='#07090a';x.fill();x.strokeStyle='#1e2a26';x.lineWidth=1;x.stroke();
   x.beginPath();path(d3.geoGraticule10());x.strokeStyle='#ffffff0a';x.lineWidth=.6;x.stroke();
   const selName=G.sel&&GEO[G.sel]?GEO[G.sel][2]:'';
@@ -521,40 +545,44 @@ function drawGlobe(){
 }
 function flyTo(id){
   const g=GEO[id];if(!g)return;G.spin=false;G.sel=id;
-  const from=[...G.rot],to=[-g[0],-g[1],0],s0=G.scale,s1=1.2;
+  const from=[...G.rot],to=[-g[0],-g[1],0],s0=G.scale,s1=1.45;
   let dx=((to[0]-from[0])%360+540)%360-180;const t0=performance.now(),D=1100;
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const step=now=>{const t=Math.min(1,(now-t0)/D),e=ease(t);G.rot=[from[0]+dx*e,from[1]+(to[1]-from[1])*e,0];G.scale=s0+(s1-s0)*e;if(t<1&&$('#globe'))requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
+const FLAGF={184:'us',189:'gb-eng',190:'gb-sct',80:'ca',110:'mx',157:'es',40:'de',75:'it',50:'fr',136:'pt',122:'nl',19:'be',174:'tr',147:'se',39:'dk',125:'no',26:'br',9:'ar',83:'co',12:'au',77:'jp',87:'kr',140:'ro',76:'jm',130:'pa'};
 function addClub(){
-  open(`<div class="ph"><h2>Add a club</h2></div>
-  <input class="search" id="cs" placeholder="Search any club in the world" autocomplete="off">
-  <div id="csr" class="list" style="margin-top:10px"></div>
-  <div id="gwrap"><canvas id="globe" style="width:100%;height:280px;display:block;margin:8px 0 4px"></canvas>
-  <div class="chips" id="flags">${TMC.map(([n,id,f])=>`<button class="chip" data-ctry="${id}">${flagEmoji(f)} ${n}</button>`).join('')}</div>
-  <div id="dirBody"><p class="hint" style="text-align:center">Pick a country to see its leagues</p></div></div>
-  <button class="btn ghost" style="margin-top:18px" data-a="manualClub">Enter manually</button>`);
+  const ex=$('#ex');ex.classList.add('open');
+  $('#cs').value='';$('#exRes').innerHTML='';$('#dirBody').innerHTML='';$('#exName').innerHTML='<span style="font-size:15px;font-weight:500;color:var(--mute)">Swipe to pick a country</span>';$('#exName').style.opacity=1;dialLast=null;
+  $('#dial').innerHTML=TMC.map(([n,id])=>`<button data-dial="${id}" aria-label="${esc(n)}"><img src="https://flagcdn.com/w160/${FLAGF[id]}.png" alt=""></button>`).join('');
   G.spin=true;G.sel=null;G.scale=1;
-  globeLibs().then(()=>{cancelAnimationFrame(G.raf);drawGlobe()}).catch(()=>{const c=$('#globe');if(c)c.style.display='none'});
-  let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();$('#gwrap').style.display=q.length>=2?'none':'';if(q.length<2){$('#csr').innerHTML='';return}$('#csr').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs')&&$('#cs').value.trim()===q)$('#csr').innerHTML=res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>'}catch(err){$('#csr').innerHTML='<p class="sub">Search is down, try again.</p>'}},350)});
+  globeLibs().then(()=>{cancelAnimationFrame(G.raf);drawGlobe()}).catch(()=>{});
+  requestAnimationFrame(()=>{$('#dial').scrollLeft=0});
+}
+function closeEx(){$('#ex').classList.remove('open');cancelAnimationFrame(G.raf)}
+let dialT,dialLast=null;
+function dialPick(){
+  const d=$('#dial'),mid=d.getBoundingClientRect().left+d.clientWidth/2;let best=null,bd=1e9;
+  d.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-mid);if(dd<bd){bd=dd;best=b}});
+  if(!best)return;d.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===best));
+  const id=+best.dataset.dial;if(id!==dialLast){dialLast=id;browseCountry(id)}
 }
 async function browseCountry(id){
   const name=(TMC.find(x=>x[1]==id)||[''])[0];
-  document.querySelectorAll('#flags .chip').forEach(c=>c.classList.toggle('on',c.dataset.ctry==id));
-  flyTo(id);
+  flyTo(id);$('#exName').textContent=name;$('#exName').style.opacity=1;document.querySelectorAll('#dial button').forEach(b=>b.classList.toggle('on',+b.dataset.dial===+id));dialLast=+id;
   const body=$('#dirBody');if(!body)return;
   body.innerHTML='<p class="sub" style="text-align:center">Loading leagues…</p>';
   try{const r=dirCache['c:'+id]||await dir('country='+id);dirCache['c:'+id]=r;if(!$('#dirBody'))return;
-    $('#dirBody').innerHTML=`<div class="sec">${esc(name)}</div><div class="list">${r.leagues.map(l=>`<button class="row" data-lg="${esc(l.code)}" data-cn="${esc(name)}" data-cid="${id}"><div class="rb"><div class="nm" style="font-size:16px">${esc(l.name)}</div></div><span class="yr">›</span></button>`).join('')}</div>`}
+    $('#dirBody').innerHTML=`<div class="list">${r.leagues.map(l=>`<button class="row" data-lg="${esc(l.code)}" data-cn="${esc(name)}" data-cid="${id}"><div class="rb"><div class="nm" style="font-size:16px">${esc(l.name)}</div></div><span class="yr">›</span></button>`).join('')}</div>`}
   catch(e){body.innerHTML='<p class="sub">Could not load leagues. Try again.</p>'}
 }
 async function browseLeague(code,country,cid){
-  const body=$('#dirBody');if(!body)return;
+  const body=$('#dirBody');if(!body)return;$('#exName').style.opacity=0;
   body.innerHTML='<p class="sub" style="text-align:center">Loading clubs…</p>';
   try{const r=dirCache['l:'+code]||await dir('league='+code);dirCache['l:'+code]=r;r.clubs.forEach(c=>{c.country=country;dirCache[c.id]=c});dirCache['lg:'+code]=r.clubs.map(c=>c.id);
     const left=r.clubs.filter(c=>!have(c.id)).length;if(!$('#dirBody'))return;
-    $('#dirBody').innerHTML=`<button class="chip" data-ctry="${cid}" style="margin:14px 0 4px">‹ ${esc(country)} leagues</button><div class="sec">${esc(r.league)}</div>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:10px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`}
+    $('#dirBody').innerHTML=`<button class="chip" data-ctry="${cid}" style="margin:0 0 8px;background:#0c0c0ddd">‹ ${esc(r.league)}</button>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:10px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`}
   catch(e){body.innerHTML='<p class="sub">Could not load clubs. Try again.</p>'}
 }
 function addFromDir(id,quiet){
@@ -673,7 +701,8 @@ document.addEventListener('click',async e=>{
   if(d.dl){const[a,b]=d.dl.split('|');dealPanel(a,b);return}
   if(d.pp){const[cl,pl]=d.pp.split('|');pitchForm({club:cl,player:pl});return}
   if(d.fill){const[cid,nid]=d.fill.split('|');const c=C(cid);put('clubs',{...c,needs:c.needs.map(n=>n.id===nid?{...n,filled:!n.filled}:n)});clubDetail(cid);return}
-  if(d.ctry){browseCountry(d.ctry);return}
+  if(d.dial){t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}
+  if(d.ctry){browseCountry(+d.ctry);return}
   if(d.lg){browseLeague(d.lg,d.cn,d.cid);return}
   if(d.addc){addFromDir(d.addc);t.outerHTML='<span class="st signed">added</span>';return}
   if(d.addall){const ids=(dirCache['lg:'+d.addall]||[]).filter(x=>!have(x));ids.forEach(x=>addFromDir(x,true));toast(ids.length+' clubs added');t.remove();document.querySelectorAll('[data-addc]').forEach(b=>b.outerHTML='<span class="st signed">added</span>');return}
@@ -684,7 +713,7 @@ document.addEventListener('click',async e=>{
     newTarget:()=>targetForm(),editTarget:()=>targetForm(id),saveTarget,delTarget:()=>sure(t,()=>{del('targets',id);close()}),
     logTouch:()=>{const x=T(id);const h={date:today(),type:draft.type||'Call',note:$('#t-note').value.trim()};const st=x.stage==='Watching'?'Contacted':x.stage;put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:$('#t-next').value});targetDetail(id);toast('Logged')},
     signTarget:()=>{const x=T(id);playerForm(null,{name:x.name,pos:x.pos,born:x.born,club:x.club,tm:x.tm,film:x.film,photo:x.photo,notes:x.notes,fromTarget:x.id})},
-    newClub:()=>addClub(),manualClub:()=>clubForm(),editClub:()=>clubForm(id),saveClub,delClub:()=>sure(t,()=>{del('clubs',id);close()}),
+    newClub:()=>addClub(),manualClub:()=>{closeEx();clubForm()},editClub:()=>clubForm(id),saveClub,delClub:()=>sure(t,()=>{del('clubs',id);close()}),
     addNeed:()=>{const pos=$('#n-pos').value.trim().toUpperCase();if(!pos){toast('Add a position');return}const c=C(id);put('clubs',{...c,needs:[{id:uid(),pos,note:$('#n-note').value.trim(),date:today(),filled:false},...(c.needs||[])]});clubDetail(id)},
     newPitch:()=>pitchForm(),pitchOne:()=>pitchForm({player:id}),pitchClub:()=>pitchForm({club:id}),makePitch,
     delPitch:()=>sure(t,()=>{del('pitches',id);close()}),
@@ -697,6 +726,9 @@ document.addEventListener('click',async e=>{
 });
 $('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>addClub(),tracker:()=>pitchForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
+$('#exClose').addEventListener('click',closeEx);
+$('#dial').addEventListener('scroll',()=>{clearTimeout(dialT);dialT=setTimeout(dialPick,140)},{passive:true});
+{let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();const hide=q.length>=2;['#exPanel','#exName','#dial'].forEach(k=>$(k).style.display=hide?'none':'');if(!hide){$('#exRes').innerHTML='';return}$('#exRes').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs').value.trim()===q)$('#exRes').innerHTML=(res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>')+'<button class="btn ghost" data-a="manualClub">Enter manually</button>'}catch(err){$('#exRes').innerHTML='<p class="sub">Search is down, try again.</p>'}},350)})}
 $('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');window.scrollTo(0,0)});
 let authMode='in';
 function drawAuth(){
@@ -716,7 +748,7 @@ async function authGo(){
   if(authMode==='up'&&!data.session){msg('Check your email and tap the link to confirm, then log in here.');authMode='in';setTimeout(drawAuth,3500)}
 }
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeEx()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const tmp=document.createElement('div');tmp.innerHTML=rosterView();const nl=tmp.querySelector('#rl'),ol=$('#rl');if(nl&&ol)ol.replaceWith(nl)}});
 boot();
 }
