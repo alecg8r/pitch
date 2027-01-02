@@ -311,6 +311,11 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 .wk{display:flex;gap:9px;align-items:center;min-height:30px;margin-top:13px}
 .wa{display:grid;gap:8px;margin-top:13px}.wa button{height:44px;border-radius:13px;background:#ffffff24;font-size:15px;font-weight:600;color:inherit}
 .wh:active{opacity:.85}
+.wp span,.drow .st{text-transform:none;display:inline-block}.wp span::first-letter,.drow .st::first-letter{text-transform:uppercase}
+.wk .hs,.op .wk .hs{height:44px;border-radius:8px;font-size:11px}
+.due,.st.due{color:var(--warn)!important}.wl{white-space:normal}.wk .av{flex:none}
+.hs.cb{width:62px;aspect-ratio:auto;background:none;border-radius:0;transition:height .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}.hs.cb .av{width:100%;height:100%;min-height:0;mix-blend-mode:normal;object-fit:contain}.hs.cb div.av{border-radius:16px;background:#ffffff14;font-size:18px}.op .hs.cb{width:96px;height:96px}
+.wr{padding-top:12px}.wr .drow{padding:9px 4px}.wr .drow .sbar i{background:#ffffff24}.wr .more{padding:12px 4px 4px;min-height:44px}
 @media (prefers-reduced-motion:reduce){.hs,.wx,.wm{transition:none}}
 /* bars and sheets */
 nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
@@ -442,20 +447,24 @@ function rosterView(){
   const ql=q.trim().toLowerCase();
   const list=S.players.filter(p=>(filt==='All'||p.status===filt||p.grp===filt)&&(!ql||[p.name,p.pos,p.club].join(' ').toLowerCase().includes(ql)))
     .sort((a,b)=>STG.indexOf(bestDeal(b.id))-STG.indexOf(bestDeal(a.id))||a.name.localeCompare(b.name));
-  if(openCard===null&&list[0])openCard=list[0].id;
+  wOpen(list);
   return`<input class="search" id="q" placeholder="Search ${S.players.length} player${S.players.length>1?'s':''}" autocomplete="off">
   <div class="chips">${F.map(f=>`<button class="chip ${f===filt?'on':''}" data-f="${f}">${GROUPS.includes(f)?f+'s':f}</button>`).join('')}</div>
-  <div class="wal" id="rl">${list.map(playerCard).join('')||'<p class="empty">No matches.</p>'}</div>`;
+  ${wal('rl',list.map(playerCard).join(''))}`;
 }
 // Wallet: cards stack, tap one to open it. Furthest live deal sorts first
-let openCard=null;
+const openW={};
+const wOpen=(list)=>{if(openW[tab]===undefined&&list[0])openW[tab]=list[0].id};
+const wcard=c=>{const on=openW[tab]===c.id;return`<div class="wc ${on?'op':''}" data-card="${esc(c.id)}"><button class="wh" data-wc="${esc(c.id)}" aria-expanded="${on}">${c.pic}<span class="wb"><span class="wn">${esc(c.name)}</span><span class="wsub ${c.subDue?'due':''}">${c.sub}</span><span class="wx"><span>${(c.more||[]).filter(Boolean).map(m=>`<span class="wsub">${esc(m)}</span>`).join('')}</span></span></span><span class="wp">${c.pos?`<b>${esc(c.pos)}</b>`:''}<span class="${c.due?'due':''}">${esc(c.due?'Due':c.label||'')}</span></span></button><div class="wm"><div>${c.body}${c.btn?`<div class="wa">${c.btn}</div>`:''}</div></div></div>`};
+const wal=(id,cards)=>`<div class="wal" id="${id}">${cards||'<p class="empty">No matches.</p>'}</div>`;
+const pos1=p=>(p.pos||'').split('/')[0];
 const liveDeals=pid=>pitchesFor(pid).filter(d=>d.stage!=='dead').sort((a,b)=>STG.indexOf(b.stage)-STG.indexOf(a.stage));
 const bestDeal=pid=>(liveDeals(pid)[0]||{}).stage||'';
 const headshot=p=>{const s=photoSrc(p);return`<div class="hs ${s?'p':''}">${s?`<img src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini(p.name))}</span>`}</div>`};
 function playerCard(p){
-  const ds=liveDeals(p.id),st=bestDeal(p.id),on=p.id===openCard,cl=ds.map(d=>C(d.club)).filter(Boolean);
-  return`<div class="wc ${on?'op':''}" data-card="${esc(p.id)}"><button class="wh" data-wc="${esc(p.id)}" aria-expanded="${on}">${headshot(p)}<span class="wb"><span class="wn">${esc(p.name)}</span><span class="wsub">${flags(p.flags)} ${esc(p.club||p.status)}</span><span class="wx"><span><span class="wsub">${esc([p.status,p.nat].filter(Boolean).join(', '))}</span>${p.born?`<span class="wsub">Born ${esc(p.born)}</span>`:''}</span></span></span><span class="wp"><b>${esc((p.pos||'').split('/')[0])}</b><span>${esc(st||'New')}</span></span></button>
-  <div class="wm"><div><div class="wd">${bar(st)}<div class="wk">${cl.length?cl.slice(0,6).map(c=>clubAv(c,'width:30px;height:30px;font-size:11px')).join(''):'<span class="wsub">Not pitched yet</span>'}</div></div><div class="wa"><button data-p="${esc(p.id)}">Profile</button></div></div></div></div>`;
+  const ds=liveDeals(p.id),st=bestDeal(p.id),cl=ds.map(d=>C(d.club)).filter(Boolean);
+  return wcard({id:p.id,pic:headshot(p),name:p.name,sub:`${flags(p.flags)} ${esc(p.club||p.status)}`,more:[[p.status,p.nat].filter(Boolean).join(', '),p.born&&'Born '+p.born],pos:pos1(p),label:st||'New',
+    body:`<div class="wd">${bar(st)}<div class="wk">${cl.length?cl.slice(0,6).map(c=>clubAv(c,'width:30px;height:30px;font-size:11px')).join(''):'<span class="wsub">Not pitched yet</span>'}</div></div>`,btn:`<button data-p="${esc(p.id)}">Profile</button>`});
 }
 
 const tbar=st=>{const i=TBAR.indexOf(st);return`<div class="sbar" style="max-width:150px;margin-top:6px">${TBAR.map((x,k)=>`<i style="${k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
@@ -464,17 +473,21 @@ const daysAgo=d=>{if(!d)return 999;const[y,m,dd]=d.split('-').map(Number);return
 const warm=n=>n<=7?'#a68bff':n<=21?'#a68bff80':'#55555e';
 const ageOf=b=>{const y=+b;return y>1900?new Date().getFullYear()-y:''};
 let showClosed=false;
-function targetRow(x){const st=tst(x),l=(x.touches||[])[0],n=daysAgo(l&&l.date);return`<button class="row" data-t2="${esc(x.id)}">${av(x)}<div class="rb"><div class="nm">${esc(x.name)}</div><div class="sub">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(', '))}</div>${tbar(st)}</div><div style="text-align:right;flex:none">${tchip(st)}<div class="sub" style="margin-top:6px;display:flex;gap:5px;align-items:center;justify-content:flex-end">${l?`<i style="width:8px;height:8px;border-radius:50%;background:${warm(n)};display:inline-block"></i>${fmtD(l.date)}`:'No touch yet'}</div></div></button>`}
+function targetCard(x){
+  const st=tst(x),l=(x.touches||[])[0],i=TBAR.indexOf(st),due=x.next&&x.next<=today()&&i>=0&&st!=='Signed';
+  return wcard({id:x.id,pic:headshot(x),name:x.name,sub:`${flags(x.flags)} ${esc([ageOf(x.born),x.club].filter(Boolean).join(', '))}`,more:[x.agency?'Agent: '+x.agency:'No agent',l?'Last touch '+fmtD(l.date):'No touch yet'],pos:pos1(x),label:st,due,
+    body:`<div class="wd"><div class="sbar">${TBAR.map((_,k)=>`<i style="${k<=i?'background:'+BAR:''}"></i>`).join('')}</div><div class="wk"><span class="wsub wl">${esc(l?l.type+(l.note?': '+l.note:''):'Nothing logged yet')}</span></div></div>`,btn:`<button data-t2="${esc(x.id)}">Profile</button>`});
+}
 function targetsView(){
   if(!S.targets.length)return emptyV('Players you want to sign. Log every call, text and game you watch, and never lose track of a touchpoint.','Add your first target','newTarget');
   const t=today();
   const live=S.targets.filter(x=>!['Signed','Lost'].includes(tst(x)));
   const closed=S.targets.filter(x=>['Signed','Lost'].includes(tst(x)));
-  const due=live.filter(x=>x.next&&x.next<=t).sort((a,b)=>a.next.localeCompare(b.next));
-  live.sort((a,b)=>TBAR.indexOf(tst(b))-TBAR.indexOf(tst(a))||((b.touches||[])[0]?.date||'').localeCompare((a.touches||[])[0]?.date||''));
-  return`${due.length?`<div class="sec">Reach out today</div><div class="today">${due.map(x=>{const l=(x.touches||[])[0];return`<button data-t2="${esc(x.id)}"><b>${esc(x.name)}</b><span class="sub">${esc(l?(l.type+(l.note?': '+l.note:'')):'No touch yet')}</span></button>`}).join('')}</div>`:''}
-  <div class="sec">All targets (${live.length})</div><div class="list">${live.map(targetRow).join('')||'<p class="sub">None in progress.</p>'}</div>
-  ${closed.length?`<button class="chip" data-a="toggleClosed" style="margin-top:12px">${showClosed?'Hide':'Show'} ${closed.length} closed</button>${showClosed?`<div class="list" style="margin-top:8px">${closed.map(targetRow).join('')}</div>`:''}`:''}`;
+  const isDue=x=>!!(x.next&&x.next<=t);
+  live.sort((a,b)=>isDue(b)-isDue(a)||TBAR.indexOf(tst(b))-TBAR.indexOf(tst(a))||((b.touches||[])[0]?.date||'').localeCompare((a.touches||[])[0]?.date||''));
+  wOpen(live);
+  return`${live.length?wal('tl',live.map(targetCard).join('')):'<p class="empty">None in progress.</p>'}
+  ${closed.length?`<button class="chip" data-a="toggleClosed">${showClosed?'Hide':'Show'} ${closed.length} closed</button>${showClosed?wal('tc',closed.map(targetCard).join('')):''}`:''}`;
 }
 
 let cq='',cf='All';
@@ -483,14 +496,20 @@ const contactsOf=c=>c.contacts||(c.contact?[{id:'c0',name:c.contact,role:'',phon
 const waNum=v=>{const t=String(v||'').trim();let d=t.replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(!t.startsWith('+')&&d.length===10)d='1'+d;return d};
 const waBtn=(v,cls='btn acc')=>{const n=waNum(v);return n?`<a class="${cls}" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a>`:''};
 const openOf=c=>(c.needs||[]).filter(n=>!n.filled);
+function clubCard(c){
+  const o=openOf(c),pp=contactsOf(c),tk=S.pitches.filter(d=>d.club===c.id&&d.stage!=='dead'&&P(d.player));
+  return wcard({id:c.id,pic:`<div class="hs cb">${clubAv(c)}</div>`,name:c.name,sub:esc(c.league||c.country||''),more:pp.length?pp.slice(0,2).map(x=>[x.name,x.role].filter(Boolean).join(', ')):['No contacts yet'],pos:o.length?o[0].pos.split('/')[0]:'',label:o.length?(o.length>1?`Needed, +${o.length-1}`:'Needed'):tk.length?tk.length+' in talks':'',
+    body:`<div class="wk">${tk.length?tk.slice(0,6).map(d=>headshot(P(d.player))).join('')+`<span class="wsub">${tk.length} in talks</span>`:'<span class="wsub">No players in talks</span>'}</div>`,btn:`<button data-c="${esc(c.id)}">Open club</button>`});
+}
 function clubsView(){
   if(!S.clubs.length)return emptyV('Add the clubs you pitch to, your people there, and what they need.','Add your first club','newClub');
   const lgs=[...new Set(S.clubs.map(c=>c.league).filter(Boolean))].slice(0,6);
   const ql=cq.trim().toLowerCase();
   const list=S.clubs.filter(c=>(cf==='All'||(cf==='Has needs'?openOf(c).length:c.league===cf))&&(!ql||[c.name,c.league,...contactsOf(c).map(x=>x.name)].join(' ').toLowerCase().includes(ql))).sort((x,y)=>x.name.localeCompare(y.name));
+  wOpen(list);
   return`<input class="search" id="cq" placeholder="Search your clubs" autocomplete="off" value="${esc(cq)}">
   <div class="chips">${['All','Has needs',...lgs].map(f=>`<button class="chip ${f===cf?'on':''}" data-cf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
-  <div class="list" id="cl2" style="margin-top:12px">${list.map(c=>{const o=openOf(c);return`<button class="row" data-c="${esc(c.id)}">${clubAv(c)}<div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.league||c.country||'')}</div></div>${o.length?`<span class="st trial">${esc(o.map(n=>n.pos).join(', '))}</span>`:''}</button>`}).join('')||'<p class="empty">No matches.</p>'}</div>`;
+  ${wal('cl2',list.map(clubCard).join(''))}`;
 }
 function needCard(n){
   const m=S.players.filter(p=>posFits(p.pos,n.pos));
@@ -502,28 +521,24 @@ function needCard(n){
 const optRow=(key,opts,val)=>`<div class="opts lgc" data-lg="${key}">${opts.map(([n,v])=>`<button type="button" class="${v===val?'on':''}" data-v="${esc(v)}">${esc(n)}</button>`).join('')}</div>`;
 // The progress bar is the stage picker: tap a step to move there. end = the way out (dead, Lost)
 const stagePick=(attrs,steps,val,end)=>`<div ${attrs}><div class="lrow"><span>Stage</span><button type="button" class="endb ${val===end?'on':''}" data-v="${end}">${end}</button></div><div class="trk">${steps.map(x=>`<button type="button" class="${x===val?'on':''}" data-v="${x}"><i></i>${x}</button>`).join('')}</div></div>`;
-let openP=new Set(),deadP=new Set();
+let deadP=new Set();
 const bar=st=>{const i=STG.indexOf(st);return`<div class="sbar">${STG.map((x,k)=>`<i style="${st!=='dead'&&k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
 const stChip=st=>`<span class="st ${st==='talking'?'':st==='dead'?'passed':st}">${esc(st)}</span>`;
-function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:34px;height:34px')}<span class="db"><span class="dt"><span class="dn">${esc(c.name)}</span>${stChip(d.stage)}</span>${bar(d.stage)}</span></button>`}
+const dealDue=d=>!!(d.next&&d.next<=today()&&!['signed','dead'].includes(d.stage));
+function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:34px;height:34px')}<span class="db"><span class="dt"><span class="dn">${esc(c.name)}</span>${dealDue(d)?`<span class="st due">${esc(d.stage)}, due</span>`:stChip(d.stage)}</span>${bar(d.stage)}</span></button>`}
 function trackerView(){
   if(!S.pitches.length)return emptyV('Log your calls, texts and meetings with clubs, and see where every player stands.','Log your first conversation','newLog');
-  const t=today();
-  const due=S.pitches.filter(d=>d.next&&d.next<=t&&!['signed','dead'].includes(d.stage)).sort((x,y)=>x.next.localeCompare(y.next));
   const ids=[...new Set(S.pitches.map(d=>d.player))].map(P).filter(Boolean);
-  const rank=d=>d.stage==='dead'?-1:STG.indexOf(d.stage);
-  ids.sort((x,y)=>Math.max(...pitchesFor(y.id).map(rank))-Math.max(...pitchesFor(x.id).map(rank))||x.name.localeCompare(y.name));
-  return`${due.length?`<div class="sec">Follow up today</div><div class="today">${due.map(d=>{const p=P(d.player)||{name:''},c=C(d.club)||{name:''},l=(d.touches||[])[0];return`<button data-dv="${esc(d.id)}"><b>${esc(p.name.split(' ').slice(-1)[0])}, ${esc(c.name)}</b><span class="sub">${esc(l?(l.type+(l.note?': '+l.note:'')):'')}</span></button>`}).join('')}</div>`:''}
-  <div class="sec">Players</div><div class="list">${ids.map(p=>{
-    const all=pitchesFor(p.id).sort((x,y)=>rank(y)-rank(x)||(y.updated||0)-(x.updated||0));
-    const live=all.filter(d=>d.stage!=='dead'),dead=all.filter(d=>d.stage==='dead');
-    const cnt=k=>live.filter(d=>d.stage===k).length;
-    const sum=[`${all.length} club${all.length>1?'s':''}`,...['signed','offer','trial','interested'].filter(cnt).map(k=>`${cnt(k)} ${k==='offer'?'offer':k==='trial'?'trial':k}${cnt(k)>1&&k!=='interested'&&k!=='signed'?'s':''}`)].join(', ');
-    const shown=openP.has(p.id)?live:live.slice(0,3);
-    return`<div class="pcard"><button class="ptop" data-p="${esc(p.id)}">${av(p,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:16px">${esc(p.name)}</div><div class="sub">${esc(sum)}</div></div></button>
-    ${shown.map(dealRow).join('')}
-    ${live.length>3?`<button class="more" data-morep="${esc(p.id)}">${openP.has(p.id)?'Show less':'+'+(live.length-3)+' more'}</button>`:''}
-    ${dead.length?(deadP.has(p.id)?dead.map(dealRow).join('')+`<button class="more" data-deadp="${esc(p.id)}">Hide dead</button>`:`<button class="more" data-deadp="${esc(p.id)}">${dead.length} dead</button>`):''}</div>`}).join('')}</div>`;
+  const rank=d=>d.stage==='dead'?-1:STG.indexOf(d.stage),dueOf=p=>pitchesFor(p.id).filter(dealDue);
+  ids.sort((x,y)=>(dueOf(y).length>0)-(dueOf(x).length>0)||Math.max(...pitchesFor(y.id).map(rank))-Math.max(...pitchesFor(x.id).map(rank))||x.name.localeCompare(y.name));
+  wOpen(ids);
+  return wal('tk',ids.map(p=>{
+    const all=pitchesFor(p.id).sort((x,y)=>dealDue(y)-dealDue(x)||rank(y)-rank(x)||(y.updated||0)-(x.updated||0));
+    const live=all.filter(d=>d.stage!=='dead'),dead=all.filter(d=>d.stage==='dead'),due=dueOf(p),n=live.length;
+    const who=due.map(d=>(C(d.club)||{}).name).filter(Boolean);
+    return wcard({id:p.id,pic:headshot(p),name:p.name,sub:esc(due.length?'Follow up '+who[0]+(who.length>1?` +${who.length-1}`:''):`${n} club${n===1?'':'s'}`),subDue:!!due.length,more:[due.length&&`${n} club${n===1?'':'s'} in talks`,p.club],pos:pos1(p),label:bestDeal(p.id)||'dead',due:!!due.length,
+      body:`<div class="wr">${live.map(dealRow).join('')}${dead.length?(deadP.has(p.id)?dead.map(dealRow).join(''):'')+`<button class="more" data-deadp="${esc(p.id)}">${deadP.has(p.id)?'Hide':'Show'} ${dead.length} dead</button>`:''}</div>`});
+  }).join(''));
 }
 
 /* ---------- panels ---------- */
@@ -939,12 +954,11 @@ document.addEventListener('click',async e=>{
   if(d.f){filt=d.f;render();return}
   if(d.cf){cf=d.cf;render();return}
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
-  if(d.wc){openCard=openCard===d.wc?'':d.wc;document.querySelectorAll('.wc').forEach(x=>{const on=x.dataset.card===openCard;x.classList.toggle('op',on);x.firstElementChild.setAttribute('aria-expanded',on)});return}
+  if(d.wc){openW[tab]=openW[tab]===d.wc?'':d.wc;document.querySelectorAll('.wc').forEach(x=>{const on=x.dataset.card===openW[tab];x.classList.toggle('op',on);x.firstElementChild.setAttribute('aria-expanded',on)});return}
   if(d.p){playerDetail(d.p);return}
   if(d.t2){targetDetail(d.t2);return}
   if(d.c){clubDetail(d.c);return}
   if(d.dv){dealView(d.dv);return}
-  if(d.morep){openP.has(d.morep)?openP.delete(d.morep):openP.add(d.morep);render();return}
   if(d.deadp){deadP.has(d.deadp)?deadP.delete(d.deadp):deadP.add(d.deadp);render();return}
   {const g=t.closest('.lgc');if(g&&t.dataset.v!==undefined){const k=g.dataset.lg,v=t.dataset.v;if(k==='club'&&v==='__new'){lg.newClub=true;lg.club='';$('#lg-new').style.display='block'}else{lg[k]=k==='fup'?+v:v;if(k==='club'){lg.newClub=false;const nw=$('#lg-new');if(nw)nw.style.display='none'}if(k==='player'||k==='club'){const ex=lg.player&&lg.club?dealOf(lg.player,lg.club):null;if(ex){lg.stage=ex.stage;document.querySelectorAll('[data-lg=stage] button').forEach(b=>b.classList.toggle('on',b.dataset.v===ex.stage))}}}g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}}
   if(d.pp){const[cl,pl]=d.pp.split('|');logForm({club:cl,player:pl});return}
