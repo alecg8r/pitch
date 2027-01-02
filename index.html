@@ -223,8 +223,11 @@ const ini=n=>(n||'?').split(' ').map(w=>w[0]).slice(0,2).join('');
 const GROUPS=['Forward','Midfielder','Defender','Goalkeeper'];
 const STATUS=['Free Agent','College','Pro','Academy'];
 const PSTAT=['sent','interested','trial','offer','signed','passed'];
-const TSTAGE=['Watching','Contacted','Talking','Meeting set','Signed','Lost'];
-const TOUCH=['Call','Text','DM','Meeting','Watched a game','Email'];
+const TSTAGE=['Watching','Contacted','Talking','Meeting','Signed','Lost'];
+const TBAR=['Watching','Contacted','Talking','Meeting','Signed'];
+const TCOL={Watching:'#d4d4d8',Contacted:'#7cc4ff',Talking:'#2fe0a8',Meeting:'#ffb547',Signed:'#2fe0a8'};
+const tst=x=>x.stage==='Meeting set'?'Meeting':(x.stage||'Watching');
+const TOUCH=['Call','Text','DM','Watched a game','Meeting','Email'];
 const COUNTRIES={us:'USA',ca:'Canada',mx:'Mexico',gb:'England',fr:'France',de:'Germany',es:'Spain',it:'Italy',pt:'Portugal',nl:'Netherlands',be:'Belgium',dk:'Denmark',se:'Sweden',no:'Norway',ie:'Ireland',pl:'Poland',hr:'Croatia',rs:'Serbia',ch:'Switzerland',at:'Austria',br:'Brazil',ar:'Argentina',co:'Colombia',uy:'Uruguay',cl:'Chile',pe:'Peru',ec:'Ecuador',ve:'Venezuela',jm:'Jamaica',ht:'Haiti',cr:'Costa Rica',hn:'Honduras',sv:'El Salvador',gt:'Guatemala',pa:'Panama',tt:'Trinidad and Tobago',gh:'Ghana',ng:'Nigeria',cm:'Cameroon',ci:'Ivory Coast',sn:'Senegal',za:'South Africa',ma:'Morocco',eg:'Egypt',ke:'Kenya',jp:'Japan',kr:'South Korea',cn:'China',au:'Australia',nz:'New Zealand',tr:'Turkey',gr:'Greece',ua:'Ukraine',mq:'Martinique',bz:'Belize'};
 const flagEmoji=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt())):'';
 const flags=s=>(s||'').split(/\s+/).filter(Boolean).map(flagEmoji).join(' ');
@@ -335,16 +338,23 @@ function playerRow(p){
   return`<button class="row" data-p="${esc(p.id)}">${av(p)}<div class="rb"><div class="nm">${esc(p.name)} <span>${flags(p.flags)}</span></div><div class="sub">${esc(p.club)}</div><div><span class="tag ${p.status==='Free Agent'?'w':''}">${esc(p.status)}</span><span class="tag">${esc(p.nat)}</span>${n?`<span class="tag g">Pitched ${n}x</span>`:''}</div></div><div><div class="pos">${esc(p.pos)}</div><div class="yr">${esc(p.born)}</div></div></button>`;
 }
 
+const tbar=st=>{const i=TBAR.indexOf(st);return`<div class="sbar" style="max-width:150px;margin-top:6px">${TBAR.map((x,k)=>`<i style="${k<=i?'background:'+TCOL[st]:''}"></i>`).join('')}</div>`};
+const tchip=st=>`<span class="st ${st==='Talking'?'interested':st==='Meeting'?'trial':st==='Contacted'?'offer':st==='Signed'?'signed':st==='Lost'?'passed':''}">${esc(st)}</span>`;
+const daysAgo=d=>{if(!d)return 999;const[y,m,dd]=d.split('-').map(Number);return Math.round((new Date().setHours(0,0,0,0)-new Date(y,m-1,dd))/864e5)};
+const warm=n=>n<=7?'#2fe0a8':n<=21?'#ffb547':'#4a6fa5';
+const ageOf=b=>{const y=+b;return y>1900?new Date().getFullYear()-y:''};
+let showClosed=false;
+function targetRow(x){const st=tst(x),l=(x.touches||[])[0],n=daysAgo(l&&l.date);return`<button class="row" data-t2="${esc(x.id)}">${av(x)}<div class="rb"><div class="nm">${esc(x.name)}</div><div class="sub">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(' · '))}</div>${tbar(st)}</div><div style="text-align:right;flex:none">${tchip(st)}<div class="sub" style="margin-top:6px;display:flex;gap:5px;align-items:center;justify-content:flex-end">${l?`<i style="width:8px;height:8px;border-radius:50%;background:${warm(n)};display:inline-block"></i>${fmtD(l.date)}`:'No touch yet'}</div></div></button>`}
 function targetsView(){
-  if(!S.targets.length)return emptyV('Players you want to sign. Log every call, text and game you watch, and never lose track of a touchpoint.','Add a target','newTarget');
+  if(!S.targets.length)return emptyV('Players you want to sign. Log every call, text and game you watch, and never lose track of a touchpoint.','Add your first target','newTarget');
   const t=today();
-  const due=S.targets.filter(x=>x.next&&x.next<=t&&!['Signed','Lost'].includes(x.stage));
-  const live=S.targets.filter(x=>!['Signed','Lost'].includes(x.stage));
-  const gone=S.targets.filter(x=>['Signed','Lost'].includes(x.stage));
-  const row=x=>{const last=(x.touches||[])[0];return`<button class="row" data-t2="${esc(x.id)}">${av(x)}<div class="rb"><div class="nm">${esc(x.name)}</div><div class="sub">${esc([x.pos,x.club].filter(Boolean).join(' · '))}</div><div><span class="tag g">${esc(x.stage)}</span>${last?`<span class="tag">${esc(last.type)} ${fmtD(last.date)}</span>`:''}${x.next?`<span class="tag ${x.next<=t?'w':''}">Next ${fmtD(x.next)}</span>`:''}</div></div><div class="yr">${(x.touches||[]).length} touch${(x.touches||[]).length===1?'':'es'}</div></button>`};
-  return`${due.length?`<div class="sec">Reach out today</div><div class="list">${due.map(row).join('')}</div>`:''}
-  <div class="sec">In progress (${live.length})</div><div class="list">${live.map(row).join('')||'<p class="sub">None.</p>'}</div>
-  ${gone.length?`<div class="sec">Closed</div><div class="list">${gone.map(row).join('')}</div>`:''}`;
+  const live=S.targets.filter(x=>!['Signed','Lost'].includes(tst(x)));
+  const closed=S.targets.filter(x=>['Signed','Lost'].includes(tst(x)));
+  const due=live.filter(x=>x.next&&x.next<=t).sort((a,b)=>a.next.localeCompare(b.next));
+  live.sort((a,b)=>TBAR.indexOf(tst(b))-TBAR.indexOf(tst(a))||((b.touches||[])[0]?.date||'').localeCompare((a.touches||[])[0]?.date||''));
+  return`${due.length?`<div class="sec">Reach out today</div><div class="today">${due.map(x=>{const l=(x.touches||[])[0];return`<button data-t2="${esc(x.id)}"><b>${esc(x.name)}</b><span class="sub">${esc(l?(l.type+(l.note?': '+l.note:'')):'No touch yet')}</span></button>`}).join('')}</div>`:''}
+  <div class="sec">All targets · ${live.length}</div><div class="list">${live.map(targetRow).join('')||'<p class="sub">None in progress.</p>'}</div>
+  ${closed.length?`<button class="chip" data-a="toggleClosed" style="margin-top:12px">${showClosed?'Hide':'Show'} ${closed.length} closed</button>${showClosed?`<div class="list" style="margin-top:8px">${closed.map(targetRow).join('')}</div>`:''}`:''}`;
 }
 
 let cq='',cf='All';
@@ -497,36 +507,60 @@ function savePlayer(){
 
 /* targets */
 function targetDetail(id){
-  const x=T(id);if(!x)return;
-  open(`<div class="hero">${av(x)}<div><h2>${esc(x.name)}</h2><div class="sub" style="white-space:normal">${esc([x.pos,x.born,x.club].filter(Boolean).join(' · '))}</div></div></div>
-  <label>Stage</label>${seg('t-stage',TSTAGE,x.stage)}
-  <div class="kv">${x.agency?`<div><span>Current agent</span><span>${esc(x.agency)}</span></div>`:''}${x.phone?`<div><span>Phone</span><span>${esc(x.phone)}</span></div>`:''}${x.source?`<div><span>Found via</span><span>${esc(x.source)}</span></div>`:''}${x.notes?`<div><span>Notes</span><span>${esc(x.notes)}</span></div>`:''}</div>
-  ${[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1])).length?`<div class="links">${[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1])).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>`:''}
+  const x=T(id);if(!x)return;const st=tst(x);
+  const links=[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1]));const wa=(x.phone||'').replace(/\D/g,'');
+  open(`<div class="hero">${av(x,'width:64px;height:64px')}<div><h2>${esc(x.name)}</h2><div class="sub" style="white-space:normal">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(' · '))}</div></div></div>
+  ${tbar(st).replace('max-width:150px;','')}
+  <label>Stage</label><div class="chips" id="t-stage">${TSTAGE.map(s=>`<button class="chip ${s===st?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
+  <div class="kv"><div><span>Current agent</span><span>${esc(x.agency||'None')}</span></div><div><span>Next touch</span><span>${x.next?fmtD(x.next):'Not set'}</span></div>${x.phone?`<div><span>Phone</span><span>${esc(x.phone)}</span></div>`:''}${x.source?`<div><span>Found via</span><span>${esc(x.source)}</span></div>`:''}${x.notes?`<div><span>Notes</span><span>${esc(x.notes)}</span></div>`:''}</div>
+  ${links.length||wa?`<div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ↗</a>`:''}${links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>`:''}
   <div class="sec">Log a touchpoint</div>
-  ${seg('t-type',TOUCH,'Call')}
+  <div class="chips lgc" data-lg="what">${TOUCH.map(w=>`<button class="chip ${w==='Call'?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
   <input class="in" id="t-note" placeholder="What happened" style="margin-top:8px">
-  <div class="two" style="margin-top:8px"><div><label for="t-next" style="margin-top:0">Next touch</label><input class="in" id="t-next" type="date" value="${esc(x.next||plus(7))}"></div><div style="display:flex;align-items:flex-end"><button class="btn acc" data-a="logTouch" data-id="${esc(id)}">Log it</button></div></div>
-  <div class="sec">History (${(x.touches||[]).length})</div>
-  ${(x.touches||[]).length?`<div class="tl">${x.touches.map(h=>`<div>${esc(h.type)}${h.note?': '+esc(h.note):''}<small>${fmtD(h.date)}</small></div>`).join('')}</div>`:'<p class="sub">No touchpoints yet.</p>'}
-  <div class="acts">${x.stage!=='Signed'?`<button class="btn" data-a="signTarget" data-id="${esc(id)}">Signed him, move to roster</button>`:''}<button class="btn ghost" data-a="editTarget" data-id="${esc(id)}">Edit</button></div>`);
-  draft={type:'Call'};bindSeg('t-type',draft,'type');
-  $('#t-stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('targets',{...T(id),stage:b.dataset.v});$('#t-stage').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b))});
+  <div class="chips lgc" data-lg="fup" style="margin-top:8px">${FUP.map(([n,v])=>`<button class="chip ${v===7?'on':''}" data-v="${v}">${n}</button>`).join('')}</div>
+  <button class="btn acc" style="margin-top:10px" data-a="logTouch" data-id="${esc(id)}">Log it</button>
+  <div class="sec">Timeline</div>${(x.touches||[]).length?`<div class="tl">${x.touches.map(h=>`<div>${esc(h.type)}${h.note?': '+esc(h.note):''}<small>${fmtD(h.date)}</small></div>`).join('')}</div>`:'<p class="sub">Nothing logged yet.</p>'}
+  <div class="acts">${st!=='Signed'?`<button class="btn" data-a="signTarget" data-id="${esc(id)}">Signed him, move to Roster</button>`:''}<button class="btn ghost" data-a="editTarget" data-id="${esc(id)}">Edit</button></div>`);
+  lg={what:'Call',fup:7};
+  $('#t-stage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;put('targets',{...T(id),stage:b.dataset.v});targetDetail(id)});
 }
-function targetForm(id){
-  const x=id?{...T(id)}:{id:'',name:'',pos:'',born:'',club:'',agency:'',phone:'',source:'',tm:'',film:'',notes:'',photo:'',stage:'Watching',touches:[],next:plus(3)};
+function addTarget(){
+  open(`<div class="ph"><h2>Add a target</h2></div>
+  <label for="a-tm">Transfermarkt link</label><input class="in" id="a-tm" inputmode="url" placeholder="transfermarkt.com/.../profil/spieler/..." autocomplete="off">
+  <div class="acts"><button class="btn acc" data-a="tFromTm" disabled>Continue</button></div>
+  <div style="text-align:center;color:var(--mute);margin:18px 0 4px;font-size:14px">or</div>
+  <button class="btn ghost" data-a="tManual">Enter manually</button>`);
+  $('#a-tm').addEventListener('input',e=>{$('[data-a=tFromTm]').disabled=!tmName(e.target.value)});
+  setTimeout(()=>$('#a-tm').focus(),50);
+}
+async function fillTarget(url){
+  const say=t=>{const b=$('#f-fill');if(b)b.textContent=t};
+  try{const res=await fetch(SB_URL+'/functions/v1/tm?url='+encodeURIComponent(url),{headers:{apikey:SB_KEY}});const r=await res.json();
+    if(!res.ok||r.error){say('Could not reach Transfermarkt. Fill in the rest below.');return}
+    if(!$('#f-name')||draft.tm!==url)return;
+    const setIf=(k,v)=>{const e=$('#f-'+k);if(e&&!e.value&&v)e.value=String(v)};
+    if(r.name)$('#f-name').value=r.name;setIf('pos',r.pos);setIf('born',r.born);setIf('club',r.club);setIf('agency',r.agent);
+    if(r.photo&&!draft.photo){draft.photo=r.photo;draft.photoTm=true;$('#f-av').innerHTML=av(draft)}
+    if(r.tm)draft.tm=r.tm;draft.flags=(Array.isArray(r.citizenship)?r.citizenship:[]).map(codeFor).filter(Boolean).join(' ');draft.contract=r.contract||'';
+    say('Filled from Transfermarkt.');
+  }catch(e){say('Could not reach Transfermarkt. Fill in the rest below.')}
+}
+function targetForm(id,pre){
+  const x=id?{...T(id)}:{id:'',name:'',pos:'',born:'',club:'',agency:'',phone:'',source:'',tm:'',film:'',notes:'',photo:'',stage:'Watching',touches:[],next:plus(3),...(pre||{})};
   draft=x;
   open(`<div class="ph"><h2>${id?'Edit target':'New target'}</h2></div>
-  <label for="f-tm">Transfermarkt link</label><input class="in" id="f-tm" value="${esc(x.tm)}" inputmode="url" placeholder="Paste a link to fill the name">
+  ${!id&&x.tm?'<div id="f-fill" class="hint" style="color:var(--acc);margin:-6px 0 6px">Pulling info from Transfermarkt…</div>':''}
   ${photoField(x)}
   <label for="f-name">Name</label><input class="in" id="f-name" value="${esc(x.name)}">
   <div class="two"><div><label for="f-pos">Positions</label><input class="in" id="f-pos" value="${esc(x.pos)}"></div><div><label for="f-born">Born</label><input class="in" id="f-born" value="${esc(x.born)}" inputmode="numeric"></div></div>
   <label for="f-club">Club or school</label><input class="in" id="f-club" value="${esc(x.club)}">
   <div class="two"><div><label for="f-agency">Current agent</label><input class="in" id="f-agency" value="${esc(x.agency)}" placeholder="None"></div><div><label for="f-phone">Phone</label><input class="in" id="f-phone" value="${esc(x.phone)}" inputmode="tel"></div></div>
   <label for="f-source">Found via</label><input class="in" id="f-source" value="${esc(x.source)}" placeholder="Coach intro, watched vs Akron">
+  <label for="f-tm">Transfermarkt link</label><input class="in" id="f-tm" value="${esc(x.tm)}" inputmode="url">
   <label for="f-film">Film link</label><input class="in" id="f-film" value="${esc(x.film)}" inputmode="url">
   <label for="f-notes">Notes</label><textarea class="in" id="f-notes">${esc(x.notes)}</textarea>
   <div class="acts"><button class="btn acc" data-a="saveTarget">Save target</button>${id?delBtn('delTarget',id,'Delete target'):''}</div>`);
-  $('#f-tm').addEventListener('input',e=>{const n=tmName(e.target.value);if(n&&!$('#f-name').value)$('#f-name').value=n});bindPhoto();
+  bindPhoto();
 }
 function saveTarget(){
   const v=k=>$('#f-'+k).value.trim();const name=v('name')||tmName(v('tm'));if(!name){toast('Add a name');return}
@@ -776,9 +810,9 @@ document.addEventListener('click',async e=>{
   const a=d.a,id=d.id;if(!a)return;
   ({
     newPlayer:()=>addPlayer(),refresh:()=>refreshPlayer(id,t),fromTm:()=>{const u=$('#a-tm').value.trim();playerForm(null,{tm:u,name:tmName(u)});fillFromTm(u)},manual:()=>playerForm(),editPlayer:()=>playerForm(id),savePlayer,delPlayer:()=>sure(t,()=>{del('players',id);close()}),
-    newTarget:()=>targetForm(),editTarget:()=>targetForm(id),saveTarget,delTarget:()=>sure(t,()=>{del('targets',id);close()}),
-    logTouch:()=>{const x=T(id);const h={date:today(),type:draft.type||'Call',note:$('#t-note').value.trim()};const st=x.stage==='Watching'?'Contacted':x.stage;put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:$('#t-next').value});targetDetail(id);toast('Logged')},
-    signTarget:()=>{const x=T(id);playerForm(null,{name:x.name,pos:x.pos,born:x.born,club:x.club,tm:x.tm,film:x.film,photo:x.photo,notes:x.notes,fromTarget:x.id})},
+    newTarget:()=>addTarget(),tManual:()=>targetForm(),tFromTm:()=>{const u=$('#a-tm').value.trim();targetForm(null,{tm:u,name:tmName(u)});fillTarget(u)},toggleClosed:()=>{showClosed=!showClosed;render()},editTarget:()=>targetForm(id),saveTarget,delTarget:()=>sure(t,()=>{del('targets',id);close()}),
+    logTouch:()=>{const x=T(id);const h={date:today(),type:lg.what||'Call',note:$('#t-note').value.trim()};const st=tst(x)==='Watching'&&lg.what!=='Watched a game'?'Contacted':tst(x);put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:lg.fup?plus(+lg.fup):''});targetDetail(id);toast('Logged')},
+    signTarget:()=>{const x=T(id);playerForm(null,{name:x.name,pos:x.pos,born:x.born,club:x.club,tm:x.tm,film:x.film,photo:x.photo,photoTm:x.photoTm,flags:x.flags||'',contract:x.contract||'',notes:x.notes,fromTarget:x.id})},
     newClub:()=>addClub(),manualClub:()=>{closeEx();clubForm()},editClub:()=>clubForm(id),saveClub,delClub:()=>sure(t,()=>{del('clubs',id);close()}),
     needPanel:()=>needPanel(id),clubMsg:()=>clubMsg(id),addContact:()=>contactForm(id),
     saveNeed:()=>{if(!draft.pos.length){toast('Pick a position');return}const c=C(id);put('clubs',{...c,needs:[{id:uid(),pos:POSN.filter(p=>draft.pos.includes(p)).join('/'),note:$('#n-note').value.trim(),date:today(),filled:false},...(c.needs||[])]});clubDetail(id);toast('Need added')},
@@ -793,7 +827,7 @@ document.addEventListener('click',async e=>{
     wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close()},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
   }[a]||(()=>{}))();
 });
-$('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>addClub(),tracker:()=>logForm()}[tab]||(()=>{}))());
+$('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>addTarget(),clubs:()=>addClub(),tracker:()=>logForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
 $('#exClose').addEventListener('click',closeEx);
 $('#drum').addEventListener('scroll',()=>wheelHi(),{passive:true});

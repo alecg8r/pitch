@@ -68,6 +68,8 @@ function parse(html: string) {
     out.status = /university|college|\bU\b|state\b/i.test(club) ? "College" : "Pro";
   }
   if (contract && contract !== "-") out.contract = contract;
+  const agent = strip(field(html, "Player agent"));
+  if (agent && agent !== "-") out.agent = agent.replace(/\s*\?\s*$/, "");
   // photo
   const tag = (html.match(/<img[^>]*data-header__profile-image[^>]*>/i) || [])[0] || "";
   const src = (tag.match(/\ssrc="([^"]+)"/i) || [])[1] || "";
