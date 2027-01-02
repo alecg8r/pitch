@@ -77,7 +77,7 @@ nav button.on{background:var(--ink);color:#000}
 <section id="home"><h1 class="lk"><svg class="lm" viewBox="0 0 100 67.54" aria-hidden="true"><use href="#lg-m"/></svg><svg class="lw" viewBox="0 0 100 20.70" role="img" aria-label="agentside"><use href="#lg-w"/></svg></h1><p>Every deal, in your pocket.</p>
 <button class="btn acc" id="enter">Enter</button></section>
 <div id="app">
-<header><button class="ib" id="backBtn" aria-label="Back to home" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ttl">Home</h1><button class="ib" id="setBtn" aria-label="Edit you and your agency"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg></button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<header><button class="ib" id="backBtn" aria-label="Back to home" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ttl">Home</h1><button class="ib" id="setBtn" aria-label="Edit you and your agency"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg></button><button id="aiNew">New chat</button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <main id="view"><p class="empty">Loading…</p></main>
 </div>
 <nav id="nav"><button data-t="ai" aria-label="AI assistant"><svg class="lm" viewBox="0 0 100 67.54" aria-hidden="true"><use href="#lg-m"/></svg></button></nav>
@@ -365,6 +365,33 @@ nav button{width:62px;height:62px;padding:0;border-radius:50%;background:#2a2a2e
 #exSheet{border:0;border-radius:24px 24px 0 0}#band{border-radius:var(--r)}
 .toast{border-radius:var(--r);font-size:15px;white-space:nowrap}
 </style>
+<style>
+/* assistant */
+#ask{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:8;display:none;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000 22px)}
+#ask form{max-width:488px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#1b1b1e;border-radius:26px;padding:5px 5px 5px 18px}
+#ask textarea{flex:1;border:0;background:none;outline:0;resize:none;height:44px;max-height:150px;padding:10px 0;font-size:16px;line-height:24px}
+#ask form:focus-within{box-shadow:0 0 0 2px #a68bff80}
+#askGo{width:44px;height:44px;flex:none;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;padding:0}#askGo:disabled{background:var(--fill);color:var(--mute)}#askGo svg{width:20px;height:20px}
+.ai{display:flex;flex-direction:column;gap:12px;padding:6px 0 20px}
+.ai .me{align-self:flex-end;max-width:84%;background:#2a2a2e;border-radius:20px 20px 6px 20px;padding:10px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai .it{font-size:17px;line-height:1.45;padding:2px;white-space:pre-wrap;overflow-wrap:anywhere}.ai .it+.it{margin-top:0}
+.ai .ac .pw{min-height:64px}.ai .pw .hs.cb{width:42px;height:46px}.ai .pw .hs.cb div.av{border-radius:11px;font-size:13px}
+.ae{display:flex;gap:12px;padding:11px 8px 11px 12px;align-items:flex-start}.ae+.ae{border-top:1px solid var(--line)}.ae .hs{height:50px;border-radius:9px;font-size:12px}.ae .hs.cb{width:42px;height:46px}.ae .hs.cb div.av{border-radius:11px;font-size:13px}
+.ae .ab{padding-top:3px}.ae .ab b,.ae .ab span{white-space:normal;overflow:visible;overflow-wrap:anywhere}.ae .ab span{font-size:15px;line-height:1.4;margin-top:2px}.ae .ab em{font-style:normal;color:var(--ink)}
+.ax{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--mute);margin:-4px -2px 0 0}.ax svg{width:16px}
+.af{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:6px 12px 9px}.af .btn{height:46px}
+.as{display:flex;justify-content:space-between;align-items:center;padding:0 8px 0 16px;min-height:46px;font-size:15px;color:var(--mute);border-top:1px solid var(--line)}.as b{color:#c9b9ff;font-weight:600}.as button{height:44px;padding:0 12px;color:var(--ink);font-weight:600;font-size:15px}
+.ac.off{opacity:.5}
+.bad{color:var(--warn);font-size:15px;padding:10px 16px;border-top:1px solid var(--line)}.bad:first-child{border:0}
+.ad{background:#1b1b1e;border-radius:22px;padding:6px 12px 12px}.ad .pw{padding:7px 0 9px}.ad .pw .hs,.ad .pw .av{height:42px}.ad .pw .av{width:42px;font-size:13px}
+.ad textarea{width:100%;border:0;border-radius:14px;background:#ffffff0f;padding:12px 14px;font-size:16px;line-height:1.45;resize:none;display:block;overflow:hidden}
+.ad .pair{margin-top:8px}.ad .btn{height:46px}
+.ao{display:flex;flex-wrap:wrap;gap:7px}.ao .chip{height:auto;min-height:44px;padding:9px 15px;color:var(--ink);text-align:left}
+.a0{padding-top:7vh}.a0 h2{font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1.08;margin:0 2px 20px}.a0 .ac button{min-height:56px;padding:12px 16px;width:100%;text-align:left;font-size:16px}.a0 .ac button+button{border-top:1px solid var(--line)}.a0 p{font-size:13px;color:var(--mute);margin:14px 2px 0}
+.dots{display:flex;gap:5px;padding:10px 2px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:dot 1.1s infinite}.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+#aiNew{height:44px;padding:0 4px 0 14px;color:var(--mute);font-size:15px;font-weight:600;display:none}
+</style>
+<div id="ask"><form id="askF"><textarea id="askT" rows="1" placeholder="Say what happened, or ask" aria-label="Message the assistant" enterkeyhint="send" maxlength="6000"></textarea><button id="askGo" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -481,8 +508,9 @@ function render(){
   if(home&&!S.settings.agency)$('#ttl').innerHTML=WORDMARK;else $('#ttl').textContent=home?S.settings.agency:{roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',money:'Money',ai:'Assistant'}[tab];
   $('#ttl').classList.toggle('sm',home);$('#backBtn').style.display=home?'none':'';$('#setBtn').style.display=home?'':'none';$('#nav').style.display=tab==='ai'?'none':'';
   $('#addBtn').style.display=tab==='money'?'':!LISTOF[tab]||!S[LISTOF[tab]].length?'none':'';
-  $('#view').innerHTML={home:homeView,roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,money:moneyView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
+  $('#view').innerHTML={home:homeView,roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,money:moneyView,ai:aiView}[tab]();
   const s=$('#q');if(s){s.value=q}const sc=$('#cq');if(sc){sc.value=cq}
+  aiChrome();
 }
 // Home is the base. Sections open over it, and the phone's own back gesture returns to it
 let homeY=0;
@@ -1189,7 +1217,351 @@ function settingsForm(){
   <div class="acts"><button class="btn acc" data-a="saveSet">Save</button>${OPEN?'':'<button class="btn ghost" data-a="signOut">Sign out</button>'}<button class="btn red" data-a="wipe">Delete all data</button></div>`);
   $('#s-logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});const w=Math.min(360,img.width),h=img.height*w/img.width,cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);draft.logo=cv.toDataURL('image/png');$('#s-pic').innerHTML=`<img src="${draft.logo}" alt="" style="display:block;max-width:90px;max-height:60px">`});
 }
-async function wipe(){LISTS.forEach(n=>[...S[n]].forEach(x=>del(n,x.id)));S.settings={agency:'',logo:''};saveSettings();close();toast('Everything deleted')}
+async function wipe(){AI.log=[];saveChat();LISTS.forEach(n=>[...S[n]].forEach(x=>del(n,x.id)));S.settings={agency:'',logo:''};saveSettings();close();toast('Everything deleted')}
+
+/* ---------- assistant ----------
+   The agent types, the AI answers with one JSON object (the rules are in supabase/functions/assistant/rules.ts).
+   Entries wait on a card. Only the card's Save button writes to the app, and it writes through put(), like every form. */
+const AK='pitch.chat',AIP='pitch.ai';
+const AI={log:[],ids:{},refs:{},n:{},busy:false,pass:''};
+const saveChat=()=>{try{localStorage.setItem(AK,JSON.stringify({log:AI.log.slice(-40),refs:AI.refs,n:AI.n}))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(AK)||'null');if(d&&Array.isArray(d.log)){Object.assign(AI,{log:d.log,refs:d.refs||{},n:d.n||{}});Object.entries(AI.refs).forEach(([r,k])=>AI.ids[k]=r)}AI.pass=localStorage.getItem(AIP)||''}catch(e){}
+// Short refs (p1, c2...) stand in for the app's own ids. One item keeps its ref for the whole chat
+const ref=(k,id)=>{const key=k+':'+id;if(!AI.ids[key]){AI.n[k]=(AI.n[k]||0)+1;AI.ids[key]=k+AI.n[k];AI.refs[k+AI.n[k]]=key}return AI.ids[key]};
+const unref=r=>{const v=AI.refs[String(r||'').trim()];return v?[v[0],v.slice(2)]:null};
+const isD=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);return!!m&&ymd(new Date(+m[1],m[2]-1,+m[3]))===v};
+const dayD=s=>{const[y,m,d]=s.split('-').map(Number),x=new Date(y,m-1,d);return x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+(y!==new Date().getFullYear()?', '+y:'')};
+const agoT=d=>{const n=daysAgo(d);return n===0?'today':n===1?'yesterday':n<0?'in '+-n+' days':n+' days ago'};
+const clip=(s,n)=>{const t=String(s||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'...':t};
+const nameKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const clubKey=s=>nameKey(s).replace(/\b(fc|sc|cf|afc|ac|cd|sv|club|the)\b/g,' ').replace(/\s+/g,' ').trim()||nameKey(s);
+
+// Everything the AI may know, as plain lines. Phone numbers, emails, links and photos are left out on purpose: the book only says that they exist
+function book(){
+  const t=today(),touch=(h,n)=>`${h.date} (${agoT(h.date)}) ${h.type}${h.note?': '+clip(h.note,n):''}`;
+  const full=S.players.length+S.targets.length+S.clubs.length<400,K=full?5:2,L=full?240:90,o=[];
+  const next=x=>x?`, follow up ${x}${x<t?' LATE':x===t?' DUE TODAY':''}`:', no follow-up';
+  o.push('THE BOOK',`Today is ${new Date().toLocaleDateString('en-US',{weekday:'long'})} ${t}.`,'Calendar: '+[...Array(15)].map((_,i)=>{const d=plus(i);return dayD(d).split(',')[0]+' '+d}).join(', '));
+  o.push(`The agent: ${S.settings.me||'name not set'}${S.settings.agency?', agency '+S.settings.agency:''}`);
+  const names={};[...S.players.map(x=>['p',x,'roster']),...S.targets.map(x=>['t',x,'target'])].forEach(([k,x,w])=>new Set(nameKey(x.name).split(' ')).forEach(w1=>{if(w1.length>2)(names[w1]=names[w1]||[]).push(`${ref(k,x.id)} ${x.name} (${w}, ${x.club||'no club'})`)}));
+  const twin=Object.entries(names).filter(([,a])=>a.length>1);
+  if(twin.length)o.push('Shared names: '+twin.slice(0,60).map(([w,a])=>`"${w}" fits ${a.join(' or ')}`).join('; '));
+  const cw={};S.clubs.forEach(c=>new Set(clubKey(c.name).split(' ')).forEach(w=>{if(w.length>2&&!/^(united|city|town|real|sporting|athletic|football|soccer|academy|sport|sports|county|state)$/.test(w))(cw[w]=cw[w]||[]).push(ref('c',c.id)+' '+c.name)}));
+  const ct=Object.entries(cw).filter(([,a])=>a.length>1);if(ct.length)o.push('Clubs that share a name: '+ct.slice(0,40).map(([w,a])=>`"${w}" fits ${a.join(' or ')}`).join('; '));
+  o.push('','ROSTER'+(S.players.length?'':': empty'));
+  S.players.forEach(p=>{
+    o.push(`${ref('p',p.id)} ${p.name} | ${p.pos||'no position'} | ${ageOf(p.born)?`born ${p.born}, turns ${ageOf(p.born)} this year`:'age not set'} | ${p.club||'no club'} | ${[p.status,p.nat&&p.nat+' roster slot',(p.flags||'').split(' ').filter(Boolean).map(c=>COUNTRIES[c]||c).join('/')].filter(Boolean).join(', ')} | contract ${niceEnd(p.contract)||'not set'} | labels: ${labelsOf(p).join(', ')||'none'} | film ${safeUrl(p.film)?'yes':'no'}, transfermarkt ${safeUrl(p.tm)?'yes':'no'}${p.notes?' | notes: '+clip(p.notes,L*2):''}`);
+    pitchesFor(p.id).filter(d=>C(d.club)).sort((a,b)=>STG.indexOf(b.stage)-STG.indexOf(a.stage)).forEach(d=>{const h=d.touches||[];o.push(`  with ${ref('c',d.club)} ${C(d.club).name}: ${d.stage}${['signed','dead'].includes(d.stage)?'':next(d.next)}${h.length?' | '+h.slice(0,K).map(x=>touch(x,L)).join(' | ')+(h.length>K?` | ${h.length-K} older not shown`:''):' | nothing logged'}`)});
+    const w=owedBy(p.id);if(w)o.push(`  owes ${cash(w)} in total`);
+  });
+  o.push('','TARGETS'+(S.targets.length?'':': empty'));
+  S.targets.forEach(x=>{const h=x.touches||[];o.push(`${ref('t',x.id)} ${x.name} | ${x.pos||'no position'} | ${ageOf(x.born)?`born ${x.born}, turns ${ageOf(x.born)} this year`:'age not set'} | ${x.club||'no club'} | ${tst(x)}${next(x.next)} | agent: ${x.agency||'none'} | phone ${waNum(x.phone)?'yes':'no'}, film ${safeUrl(x.film)?'yes':'no'}${x.source?' | found via '+clip(x.source,80):''}${x.notes?' | notes: '+clip(x.notes,L*2):''}${h.length?' | '+h.slice(0,K).map(y=>touch(y,L)).join(' | '):' | nothing logged'}`)});
+  o.push('','CLUBS'+(S.clubs.length?'':': empty'));
+  S.clubs.forEach(c=>{
+    const pp=contactsOf(c),nn=openOf(c);o.push(`${ref('c',c.id)} ${c.name}${c.league?' | '+c.league:''}${c.country?' | '+c.country:''}${c.notes?' | notes: '+clip(c.notes,L):''}`);
+    pp.forEach(k=>o.push(`  contact ${ref('k',c.id+'|'+k.id)} ${k.name}${k.role?', '+k.role:''} | phone ${waNum(k.phone)?'yes':'no'}, email ${k.email?'yes':'no'}`));
+    nn.forEach(n=>o.push(`  need ${ref('n',c.id+'|'+n.id)} ${n.pos} since ${n.date}${n.note?', '+clip(n.note,L):''} | fits: ${S.players.filter(p=>posFits(p.pos,n.pos)).map(p=>ref('p',p.id)+' '+p.name).join(', ')||'nobody on the roster'}`));
+  });
+  const m=moneyNow();
+  if(m.paid.length||m.owed.length||m.maybe||S.costs.length){
+    o.push('','MONEY, in dollars',`Earned this year ${cash(m.earned)}. Still owed ${cash(m.due)}. Costs this year ${cash(m.spent)}. The agent keeps ${m.share}% of commission, so ${cash(m.kept)} is theirs so far. If the offers sign ${cash(m.maybe)} more.`);
+    m.owed.slice(0,60).forEach(x=>o.push(`${ref('y',x.d.id+'|'+x.id)} ${P(x.d.player).name} owes ${cash(x.amt)}, ${x.due?'due '+x.due+(payLate(x)?' LATE':x.due===t?' TODAY':''):'no due date'}, ${howPaid(x).toLowerCase()}${x.d.club&&C(x.d.club)?', from '+C(x.d.club).name:''}`));
+    [...m.paid].sort((a,b)=>b.paid.localeCompare(a.paid)).slice(0,15).forEach(x=>o.push(`paid: ${P(x.d.player).name} ${cash(x.amt)}, ${x.paid==='1'?'date not set':x.paid}`));
+    [...S.costs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).forEach(c=>o.push(`cost: ${clip(c.what,60)} ${cash(c.amt)}, ${c.date}${P(c.player)?', for '+P(c.player).name:''}`));
+  }
+  return o.join('\n');
+}
+
+/* entries: read one, show it, and write it, all from the same place so the card can't differ from what is saved */
+const AKIND={p:'players',t:'targets',c:'clubs'};
+// A ref, or the full name of something in the app or on this same card
+function pick(k,v,x){
+  const r=unref(v);if(r)return r[0]===k?S[AKIND[k]].find(i=>i.id===r[1])||null:null;
+  const key=(k==='c'?clubKey:nameKey)(v);if(!key)return null;
+  const a=[...x.pend.filter(i=>i.k===k).map(i=>i.item),...S[AKIND[k]]].filter((i,j,l)=>(k==='c'?clubKey:nameKey)(i.name)===key&&l.findIndex(z=>z.id===i.id)===j);
+  return a.length===1?a[0]:a.length?{many:true}:null;
+}
+const sub2=(k,v)=>{const r=unref(v);return r&&r[0]===k?r[1].split('|'):null};
+const str=(v,n=300)=>typeof v==='string'||typeof v==='number'?String(v).trim().slice(0,n):'';
+const oneOf=(v,a)=>a.find(x=>x.toLowerCase()===str(v).toLowerCase())||'';
+const amount=v=>{const n=typeof v==='number'?v:num(v);return n>0&&n<1e9?Math.round(n*100)/100:0};
+const grpOf=pos=>{const p=(pos||'').toUpperCase();return/GK/.test(p)?'Goalkeeper':/^(L|R)?CB|^LB|^RB|^LWB|^RWB|^FB|^DF/.test(p)?'Defender':/^(C|CD|CA|D|A|L|R)M|^MF/.test(p)?'Midfielder':/^(LW|RW|ST|CF|W|SS|FW)/.test(p)?'Forward':''};
+const cap1=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const quote=s=>`<em>${esc(s)}</em>`;
+const PLAYF={name:'Name',pos:'Position',club:'Club',born:'Born',status:'Status',contract:'Contract',film:'Film',tm:'Transfermarkt',link:'Link'};
+function playerSet(s,base){
+  const o={},l=[];
+  Object.keys(PLAYF).forEach(f=>{let v=str(s[f]);if(!v)return;if(f==='pos')v=v.toUpperCase();if(f==='status'&&!(v=oneOf(v,STATUS)))return;if(['film','tm','link'].includes(f)&&!safeUrl(v))return;if(f==='born'&&!(v=(v.match(/(19|20)\d\d/)||[''])[0]))return;if(v===str(base[f]))return;o[f]=v;if(f!=='name'||base.name)l.push(`${PLAYF[f]}: ${quote(f==='film'||f==='tm'||f==='link'?'link added':v)}`)});
+  if(o.pos&&!s.grp){const g=grpOf(o.pos);if(g)o.grp=g}
+  if(Array.isArray(s.labels)){const a=s.labels.map(x=>oneOf(x,LABELS)).filter(Boolean);if(a.join()!==(base.id?labelsOf(base):[]).join()){o.labels=a;l.push('Labels: '+quote(a.join(', ')||'none'))}}
+  const nat=[].concat(s.nationality||[]).map(x=>codeFor(str(x))).filter(Boolean);if(nat.length){o.flags=nat.join(' ');l.push('Nationality: '+quote(nat.map(c=>COUNTRIES[c]).join(', ')));if(!s.slot)o.nat=nat.includes('us')?'Domestic':'International'}
+  if(oneOf(s.slot,['Domestic','International'])){o.nat=oneOf(s.slot,['Domestic','International']);l.push('Roster slot: '+quote(o.nat))}
+  return[o,l];
+}
+const addNote=(old,n)=>[str(old,5000),str(n,1000)].filter(Boolean).join('\n');
+// When to get back in touch: what the agent said, or what is set already, or the same default the form uses
+const nextOf=(v,old,days)=>v==='none'?'':isD(v)&&v>=today()?v:old&&old>today()?old:plus(days);
+const nextT=n=>n?'Follow up '+quote(dayD(n)):'No follow-up';
+const whenOf=v=>isD(v)&&v<=today()?v:today();
+const addTouch=(list,h)=>[h,...(list||[])].map((x,i)=>[x,i]).sort((a,b)=>(b[0].date||'').localeCompare(a[0].date||'')||a[1]-b[1]).map(x=>x[0]);
+const clubPic=c=>`<span class="hs cb">${clubAv(c)}</span>`;
+const noOne=(what,v)=>({bad:`Couldn't tell which ${what}${str(v)&&!unref(v)?' "'+str(v,60)+'" is':' this is'}. Left out.`});
+function clubFor(a,x){
+  const v=a.club,c=pick('c',v,x);if(c&&c.many)return{bad:`More than one club is called "${str(v,60)}". Left out.`};
+  if(c)return{c};
+  if(!str(v)||/^[a-z]\d+$/.test(str(v)))return{bad:'Couldn\'t tell which club this is. Left out.'};
+  const f=a._dir,n=f?{id:a._id+'c',name:f.name,league:f.league||'',country:f.country||'',logo:f.logo,tm:f.tm,tmId:f.id,contact:'',phone:'',notes:'',needs:[]}:{id:a._id+'c',name:str(v,80),league:str(a.league,80),notes:'',needs:[],contacts:[]};
+  x.pend.push({k:'c',item:n});return{c:n,fresh:true};
+}
+const payPlan=(a,left,skip=0)=>{
+  const parts=a.payer==='parts'||+a.parts>1,f={month:1,quarter:3,year:12}[a.every]||1,k=parts?Math.min(60,Math.max(1,(Math.round(+a.parts)||4)-skip)):1,due=isD(a.due)?a.due:parts?today():'',c=Math.round(left*100),each=Math.floor(c/k);
+  return{payer:parts?'parts':a.payer==='club'?'club':'player',freq:String(f),pays:c>0?[...Array(k)].map((_,i)=>({id:a._id+'y'+i,amt:(i===k-1?c-each*(k-1):each)/100,due:parts?addMonths(due,(skip+i)*f):due,paid:''})):[]};
+};
+const payText=d=>{const p=d.pays;return p.length>1?`${p.length} payments of ${quote(cash(p[0].amt))}, ${fmtY(p[0].due)} to ${fmtY(p[p.length-1].due)}`:(d.payer==='club'?'Paid by the club':'Paid by the player')+(p[0]&&p[0].due?', due '+quote(fmtY(p[0].due)):', no due date')};
+// -> {pic,title,lines,write} or {bad}. write(w) is only ever called from saveCard
+const ENTRY={
+  log(a,x){
+    const p=pick('p',a.player,x);if(!p||p.many)return noOne('player',a.player);
+    const r=clubFor(a,x);if(r.bad)return r;
+    const c=r.c,ex=dealOf(p.id,c.id);x.mk.add(p.id+c.id);const st=oneOf(a.stage,[...STG,'dead'])||(ex?ex.stage:'talking'),via={film:'Sent film','sent film':'Sent film'}[str(a.via).toLowerCase()]||oneOf(a.via,['Call','Text','Meeting','Email'])||'Call',note=str(a.note,1000),end=['signed','dead'].includes(st),date=whenOf(a.date),next=end?'':nextOf(a.follow_up,ex&&ex.next,3);
+    return{pic:headshot(p),title:`${p.name}, ${c.name}`,lines:[`${esc(via)}${date!==today()?' '+dayD(date):''}${note?': '+quote(note):''}`,`Stage ${quote(cap1(st))}${ex&&ex.stage!==st?', was '+cap1(ex.stage):''}`,end?'':nextT(next),r.fresh?`New club${a._dir&&a._dir.league?', '+esc(a._dir.league):''}, joins your network`:''],
+      write:w=>{if(r.fresh&&!C(c.id))w('clubs',c);const cur=dealOf(p.id,c.id),h={date,type:via,note};w('pitches',cur?{...cur,stage:st,touches:addTouch(cur.touches,h),next}:{id:a._id,player:p.id,club:c.id,stage:st,touches:[h],next})}};
+  },
+  deal(a,x){
+    const p=pick('p',a.player,x);if(!p||p.many)return noOne('player',a.player);const c=pick('c',a.club,x);if(!c||c.many)return noOne('club',a.club);
+    x.mk.add(p.id+c.id);const ex=dealOf(p.id,c.id),st=oneOf(a.stage,[...STG,'dead'])||(ex?ex.stage:'talking'),end=['signed','dead'].includes(st),next=end||a.follow_up==='none'?'':isD(a.follow_up)&&a.follow_up>=today()?a.follow_up:ex?ex.next||'':plus(3);
+    if(ex&&st===ex.stage&&next===(ex.next||''))return{bad:`${p.name} and ${c.name} are already set that way.`};
+    return{pic:headshot(p),title:`${p.name}, ${c.name}`,lines:[!ex||ex.stage!==st?`Stage ${quote(cap1(st))}${ex?', was '+cap1(ex.stage):''}`:'',!ex||next!==(ex.next||'')?(end?'':nextT(next)):''],
+      write:w=>{const cur=dealOf(p.id,c.id);w('pitches',cur?{...cur,stage:st,next}:{id:a._id,player:p.id,club:c.id,stage:st,touches:[],next})}};
+  },
+  touch(a,x){
+    const t=pick('t',a.target,x);if(!t||t.many)return noOne('target',a.target);
+    const via=/game|watch/i.test(str(a.via))?'Watched a game':oneOf(a.via,['Call','Text','DM','Meeting','Email'])||'Call',was=tst(t),st=oneOf(a.stage,TSTAGE.map(s=>s==='Meeting set'?'Meeting':s))||(was==='Watching'&&via!=='Watched a game'?'Contacted':was),note=str(a.note,1000),date=whenOf(a.date),end=['Signed','Lost'].includes(st),next=end?'':nextOf(a.follow_up,t.next,7);
+    return{pic:headshot(t),title:t.name,lines:[`${esc(via)}${date!==today()?' '+dayD(date):''}${note?': '+quote(note):''}`,`Target, ${quote(st)}${st!==was?', was '+was:''}`,end?'':nextT(next)],
+      write:w=>{const cur=T(t.id)||t;w('targets',{...cur,stage:st,touches:addTouch(cur.touches,{date,type:via,note}),next})}};
+  },
+  add_player(a,x){
+    const name=str(a.name,80);if(!name)return{bad:'A player needs a name. Left out.'};
+    const twin=S.players.find(p=>nameKey(p.name)===nameKey(name));if(twin)return{bad:`${twin.name} is already on your roster.`};
+    const[o,l]=playerSet(a,{}),p={id:a._id,name,pos:'',club:'',born:'',status:'Free Agent',nat:'Domestic',grp:'Forward',flags:'',tm:'',link:'',film:'',contract:'',notes:str(a.notes,2000),photo:'',...o};
+    if(!o.status){const lb=o.labels||[];p.status=lb.includes('free agent')?'Free Agent':p.club?'Pro':'Free Agent'}
+    x.pend.push({k:'p',item:p});return{pic:headshot(p),title:name,lines:['New on your roster',...l,p.notes?'Note: '+quote(p.notes):''],write:w=>w('players',p)};
+  },
+  edit_player(a,x){
+    const p=pick('p',a.player,x);if(!p||p.many)return noOne('player',a.player);
+    const[o,l]=playerSet(a.set||{},p),n=str(a.add_note,1000)||str((a.set||{}).notes,1000);if(!l.length&&!n)return{bad:`Nothing new to change for ${p.name}.`};
+    return{pic:headshot(p),title:p.name,lines:[...l,n?'Note: '+quote(n):''],write:w=>{const cur=P(p.id)||p;w('players',{...cur,...o,...(n?{notes:addNote(cur.notes,n)}:{})})}};
+  },
+  add_target(a,x){
+    const name=str(a.name,80);if(!name)return{bad:'A target needs a name. Left out.'};
+    const twin=S.targets.find(p=>nameKey(p.name)===nameKey(name));if(twin)return{bad:`${twin.name} is already in your targets.`};
+    const st=oneOf(a.stage,TBAR)||'Watching',nat=[].concat(a.nationality||[]).map(c=>codeFor(str(c))).filter(Boolean).join(' '),t={id:a._id,name,pos:str(a.pos,30).toUpperCase(),born:(str(a.born).match(/(19|20)\d\d/)||[''])[0],club:str(a.club,80),agency:str(a.agency,80),phone:str(a.phone,40),source:str(a.source,200),tm:safeUrl(str(a.tm)),film:safeUrl(str(a.film)),notes:str(a.notes,2000),photo:'',flags:nat,stage:st,touches:[],next:nextOf(a.follow_up,'',3)};
+    x.pend.push({k:'t',item:t});return{pic:headshot(t),title:name,lines:['New target, '+quote(st),[t.pos,t.born&&'born '+t.born,t.club].filter(Boolean).map(esc).join(', '),t.agency?'Agent: '+quote(t.agency):'',t.phone?'Phone: '+quote(t.phone):'',t.source?'Found via '+quote(t.source):'',t.notes?'Note: '+quote(t.notes):'',nextT(t.next)],write:w=>w('targets',t)};
+  },
+  edit_target(a,x){
+    const t=pick('t',a.target,x);if(!t||t.many)return noOne('target',a.target);const s=a.set||{},o={},l=[];
+    [['name','Name'],['pos','Position'],['club','Club'],['born','Born'],['agency','Agent'],['phone','Phone'],['source','Found via'],['film','Film'],['tm','Transfermarkt']].forEach(([f,n])=>{let v=str(s[f]);if(!v)return;if(f==='pos')v=v.toUpperCase();if(['film','tm'].includes(f)&&!safeUrl(v))return;if(v!==str(t[f])){o[f]=v;l.push(`${n}: ${quote(['film','tm'].includes(f)?'link added':v)}`)}});
+    const st=oneOf(s.stage,[...TBAR,'Lost']);if(st&&st!==tst(t)){o.stage=st;l.push(`Stage ${quote(st)}, was ${tst(t)}`)}
+    if(s.follow_up==='none'&&t.next){o.next='';l.push('No follow-up')}else if(isD(s.follow_up)&&s.follow_up>=today()&&s.follow_up!==t.next){o.next=s.follow_up;l.push(nextT(o.next))}
+    const n=str(a.add_note,1000)||str(s.notes,1000);if(!l.length&&!n)return{bad:`Nothing new to change for ${t.name}.`};
+    return{pic:headshot(t),title:t.name,lines:[...l,n?'Note: '+quote(n):''],write:w=>{const cur=T(t.id)||t;w('targets',{...cur,...o,...(n?{notes:addNote(cur.notes,n)}:{})})}};
+  },
+  sign_target(a,x){
+    const t=pick('t',a.target,x);if(!t||t.many)return noOne('target',a.target);
+    if(S.players.some(p=>nameKey(p.name)===nameKey(t.name)))return{bad:`${t.name} is already on your roster.`};
+    const p={id:a._id,name:t.name,pos:t.pos||'',club:t.club||'',born:t.born||'',status:t.club?'Pro':'Free Agent',nat:!t.flags||/\bus\b/.test(t.flags)?'Domestic':'International',grp:grpOf(t.pos)||'Forward',flags:t.flags||'',tm:t.tm||'',link:'',film:t.film||'',contract:t.contract||'',notes:t.notes||'',photo:t.photo||'',...(t.photoTm?{photoTm:true}:{})};
+    x.pend.push({k:'p',item:p});return{pic:headshot(t),title:t.name,lines:['Signed with you','Moves from Targets to Roster'],write:w=>{w('players',p);w('targets',{...(T(t.id)||t),stage:'Signed',next:''})}};
+  },
+  add_club(a,x){const v=str(a.name,80),c=pick('c',v,x);if(c&&!c.many)return{bad:`${c.name} is already in your network.`};const r=clubFor({...a,club:v},x);if(r.bad)return r;const n=str(a.notes,1000);if(n)r.c.notes=n;if(a.country&&!r.c.country)r.c.country=str(a.country,60);return{pic:clubPic(r.c),title:r.c.name,lines:['New club in your network',esc([r.c.league,r.c.country].filter(Boolean).join(', ')),n?'Note: '+quote(n):''],write:w=>w('clubs',r.c)}},
+  edit_club(a,x){const c=pick('c',a.club,x);if(!c||c.many)return noOne('club',a.club);const s=a.set||{},o={},l=[];[['name','Name'],['league','League'],['country','Country']].forEach(([f,n])=>{const v=str(s[f],80);if(v&&v!==str(c[f])){o[f]=v;l.push(`${n}: ${quote(v)}`)}});const n=str(a.add_note,1000)||str(s.notes,1000);if(!l.length&&!n)return{bad:`Nothing new to change for ${c.name}.`};return{pic:clubPic(c),title:c.name,lines:[...l,n?'Note: '+quote(n):''],write:w=>{const cur=C(c.id)||c;w('clubs',{...cur,...o,...(n?{notes:addNote(cur.notes,n)}:{})})}}},
+  add_contact(a,x){
+    const r=clubFor(a,x);if(r.bad)return r;const c=r.c,name=str(a.name,80);if(!name)return{bad:'A contact needs a name. Left out.'};
+    if(contactsOf(c).some(k=>nameKey(k.name)===nameKey(name)))return{bad:`${name} is already at ${c.name}.`};
+    const k={id:a._id,name,role:str(a.role,80),phone:str(a.phone,40),email:str(a.email,120)};
+    return{pic:clubPic(c),title:name,lines:[`New contact, ${esc([k.role,c.name].filter(Boolean).join(', '))}`,k.phone?'Phone: '+quote(k.phone):'',k.email?'Email: '+quote(k.email):'',r.fresh?'New club, joins your network':''],write:w=>{const cur=C(c.id)||c,n={...cur,contacts:[...contactsOf(cur),k]};delete n.contact;delete n.phone;w('clubs',n)}};
+  },
+  edit_contact(a){
+    const r=sub2('k',a.contact),c=r&&C(r[0]),k=c&&contactsOf(c).find(z=>z.id===r[1]);if(!k)return noOne('contact',a.contact);const s=a.set||{},o={},l=[];
+    [['name','Name'],['role','Role'],['phone','Phone'],['email','Email']].forEach(([f,n])=>{const v=str(s[f],120);if(v&&v!==str(k[f])){o[f]=v;l.push(`${n}: ${quote(v)}`)}});if(!l.length)return{bad:`Nothing new to change for ${k.name}.`};
+    return{pic:clubPic(c),title:`${k.name}, ${c.name}`,lines:l,write:w=>{const cur=C(c.id),n={...cur,contacts:contactsOf(cur).map(z=>z.id===k.id?{...z,...o}:z)};delete n.contact;delete n.phone;w('clubs',n)}};
+  },
+  add_need(a,x){const r=clubFor(a,x);if(r.bad)return r;const want=[].concat(a.pos||[]).map(v=>str(v).toUpperCase()),pos=POSN.filter(p=>want.includes(p)).join('/');if(!pos)return{bad:`Couldn't tell which position ${r.c.name} needs. Left out.`};const n={id:a._id,pos,note:str(a.note,300),date:today(),filled:false},fit=S.players.filter(p=>posFits(p.pos,pos)).map(p=>p.name);return{pic:clubPic(r.c),title:`${r.c.name} needs ${pos}`,lines:[n.note?quote(n.note):'',fit.length?'Fits '+esc(fit.slice(0,3).join(', ')):'',r.fresh?'New club, joins your network':''],write:w=>{const cur=C(r.c.id)||r.c;w('clubs',{...cur,needs:[n,...(cur.needs||[])]})}}},
+  fill_need(a){const r=sub2('n',a.need),c=r&&C(r[0]),n=c&&(c.needs||[]).find(z=>z.id===r[1]);if(!n)return noOne('need',a.need);if(n.filled)return{bad:'That need is already filled.'};return{pic:clubPic(c),title:`${c.name}, ${n.pos}`,lines:['Need filled'],write:w=>{const cur=C(c.id);w('clubs',{...cur,needs:cur.needs.map(z=>z.id===n.id?{...z,filled:true}:z)})}}},
+  owed(a,x){
+    const p=pick('p',a.player,x);if(!p||p.many)return noOne('player',a.player);const left=amount(a.amount),had=amount(a.paid_this_year);if(!left&&!had)return{bad:`How much does ${p.name} owe? Left out.`};
+    const d=payPlan(a,left),y=today().slice(0,4);if(had)d.pays=[{id:a._id+'h',amt:had,due:'',paid:y},...d.pays];const un={...d,pays:d.pays.filter(z=>!z.paid)},now=owedBy(p.id);
+    return{pic:headshot(p),title:`${p.name} owes you ${cash(left)}`,lines:[left?payText(un):'',had?`Already paid in ${y}: ${quote(cash(had))}`:'',now?`On top of the ${cash(now)} he already owes`:''],write:w=>w('comms',{id:a._id,player:p.id,club:'',stage:'signed',touches:[],deal:d})};
+  },
+  deal_money(a,x){
+    const p=pick('p',a.player,x);if(!p||p.many)return noOne('player',a.player);const c=pick('c',a.club,x);if(!c||c.many)return noOne('club',a.club);
+    const ex=dealOf(p.id,c.id),sal=amount(a.salary),yrs=Math.min(10,Math.max(1,Math.round(+a.years)||1)),pct=amount(a.pct),tot=amount(a.total)||Math.round(sal*yrs*pct)/100;
+    if(!tot)return{bad:`Need the salary and your %, or the total, for ${p.name}. Left out.`};
+    if(!ex&&!x.mk.has(p.id+c.id))return{bad:`There is no deal between ${p.name} and ${c.name} yet. Left out.`};
+    const old=ex?paysOf(ex).filter(z=>z.paid):[],left=tot-sum(old.map(z=>z.amt));if(left<0)return{bad:`${p.name} has already paid more than ${cash(tot)}.`};
+    const d=payPlan({...a,due:a.due||today()},left,+a.parts>1?old.length:0);
+    return{pic:headshot(p),title:`${cash(tot)} from ${p.name}, ${c.name}`,lines:[sal&&pct?`${quote(cash(sal))} a year, ${yrs} year${yrs>1?'s':''}, your ${pct}%`:'',d.pays.length?payText(d):'All paid',ex&&ex.stage==='signed'||x.sign===p.id+c.id?'':'Counts once he signs'],
+      write:w=>{const cur=dealOf(p.id,c.id)||{id:a._id,player:p.id,club:c.id,stage:'offer',touches:[],next:plus(3)};w('pitches',{...cur,deal:{...(cur.deal||{}),...(sal?{salary:String(sal)}:{}),years:yrs,...(pct?{pct:String(pct)}:{}),payer:d.payer,freq:d.freq,pays:[...old,...d.pays]}})}};
+  },
+  paid(a){
+    const l=[].concat(a.payments||a.payment||[]).map(v=>sub2('y',v)).filter(Boolean).map(([d,y])=>({d:holder(d),y})).filter(z=>z.d&&P(z.d.player)).map(z=>({...z,x:paysOf(z.d).find(q=>q.id===z.y)})).filter(z=>z.x&&!z.x.paid);if(!l.length)return{bad:'Couldn\'t find an open payment for that. Left out.'};
+    const date=whenOf(a.date),p=P(l[0].d.player),part=l.length===1?amount(a.amount):0;
+    if(part&&part>l[0].x.amt)return{bad:`${p.name} owes ${cash(l[0].x.amt)} on that one, less than ${cash(part)}. Left out.`};
+    if(part&&part<l[0].x.amt){
+      const z=l[0],rest=Math.round((z.x.amt-part)*100)/100,due=isD(a.rest_due)?a.rest_due:z.x.due;
+      return{pic:headshot(p),title:`${p.name} paid ${cash(part)}`,lines:['Part of '+cash(z.x.amt)+', marked paid '+quote(dayD(date)),`Still owes ${quote(cash(rest))} of it${due?', due '+quote(fmtY(due)):''}`],write:w=>{const cur=holder(z.d.id);w(isOwn(cur.id)?'comms':'pitches',{...cur,deal:{...cur.deal,pays:paysOf(cur).flatMap(q=>q.id===z.y?[{...q,amt:part,paid:date},{id:a._id+'r',amt:rest,due,paid:''}]:[q])}})}};
+    }
+    return{pic:headshot(p),title:`${[...new Set(l.map(z=>P(z.d.player).name))].join(', ')} paid ${cash(sum(l.map(z=>z.x.amt)))}`,lines:[(l.length>1?l.length+' payments, ':'')+'marked paid '+quote(dayD(date))],write:w=>l.forEach(z=>{const cur=holder(z.d.id);w(isOwn(cur.id)?'comms':'pitches',{...cur,deal:{...cur.deal,pays:paysOf(cur).map(q=>q.id===z.y?{...q,paid:date}:q)}})})};
+  },
+  edit_payment(a){
+    const r=sub2('y',a.payment),d=r&&holder(r[0]),y=d&&P(d.player)&&paysOf(d).find(z=>z.id===r[1]);if(!y)return noOne('payment',a.payment);const amt=amount(a.amount)||y.amt,due=isD(a.due)?a.due:y.due;if(amt===y.amt&&due===y.due)return{bad:'Nothing new to change on that payment.'};
+    return{pic:headshot(P(d.player)),title:`${P(d.player).name}, ${cash(amt)}`,lines:[amt!==y.amt?`Was ${cash(y.amt)}`:'',due!==y.due?'Due '+quote(fmtY(due)):''],write:w=>{const cur=holder(d.id);w(isOwn(cur.id)?'comms':'pitches',{...cur,deal:{...cur.deal,pays:paysOf(cur).map(q=>q.id===y.id?{...q,amt,due}:q)}})}};
+  },
+  cost(a,x){const what=str(a.what,120),amt=amount(a.amount),p=a.player?pick('p',a.player,x):null;if(!what||!amt)return{bad:'A cost needs what it was and the amount. Left out.'};const date=whenOf(a.date);return{pic:p&&!p.many?headshot(p):'',title:`${what}, ${cash(amt)}`,lines:['Cost, '+quote(dayD(date))+(p&&!p.many?', '+esc(p.name):'')],write:w=>w('costs',{id:a._id,what,amt,date,player:p&&!p.many?p.id:''})}},
+  undo(a,x){const m=x.last;if(!m)return{bad:'There is no saved card to take back.'};return{pic:'',title:'Take back the last save',lines:m.undo.map(u=>esc(u.t)),first:true,write:()=>undoCard(m,true)}}
+};
+const savedCard=()=>[...AI.log].reverse().find(m=>m.state==='saved'&&m.undo);
+function readCard(m){
+  const x={pend:[],mk:new Set(),last:savedCard()};
+  return(m.entries||[]).map((a,i)=>{if(a.stage==='signed'&&a.player&&a.club){const p=pick('p',a.player,x),c=pick('c',a.club,x);if(p&&c)x.sign=p.id+c.id}let r;try{r=ENTRY[a.type](a,x)}catch(e){r={bad:'One entry didn\'t make sense. Left out.'}}return{...r,a,i}});
+}
+function saveCard(m){
+  if(m.state!=='open')return;
+  const un=[];let n=0;
+  // Read again one by one, so each entry sees what the one before it wrote
+  const x={pend:[],mk:new Set(),last:savedCard()};
+  for(const a of m.entries){
+    let r;try{r=ENTRY[a.type](a,x)}catch(e){continue}if(r.bad)continue;
+    r.write((list,item)=>{const old=S[list].find(z=>z.id===item.id);un.push({list,id:item.id,old:old?JSON.parse(JSON.stringify(old)):null,t:r.title});put(list,item);un[un.length-1].at=item.updated});n++;
+  }
+  if(!n){toast('Nothing to save');return}
+  m.state='saved';m.undo=un.length?un:null;saveChat();render();toast('Saved');
+}
+// Puts back exactly what was there, newest first. An item changed since then is left alone
+function undoCard(m,quiet){
+  let kept=0;const last={};m.undo.forEach(u=>last[u.list+u.id]=u.at);
+  const okay=u=>{const now=S[u.list].find(z=>z.id===u.id);return now&&now.updated===last[u.list+u.id]},can=new Set(m.undo.filter(okay).map(u=>u.list+u.id));
+  [...m.undo].reverse().forEach(u=>{if(!can.has(u.list+u.id)){kept++;return}u.old?put(u.list,u.old):del(u.list,u.id)});
+  m.state='undone';m.undo=null;saveChat();if(!quiet){render();toast(kept?'Taken back, except what you changed since':'Taken back')}
+}
+
+/* talking to the AI */
+function parseAnswer(t){
+  const s=String(t||''),a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a<0){if(!s.trim())throw{code:'bad'};return{reply:s.trim()}}
+  let j;try{j=JSON.parse(s.slice(a,b+1))}catch(e){throw{code:'bad'}}
+  if(!j||typeof j!=='object'||Array.isArray(j))throw{code:'bad'};return j;
+}
+function readAnswer(j){
+  const m={text:str(j.reply,4000)},list=v=>Array.isArray(v)?v:[];
+  m.entries=list(j.entries).filter(a=>a&&typeof a==='object'&&Object.hasOwn(ENTRY,a.type)).slice(0,25).map(a=>({...a,_id:uid(),_dir:undefined}));
+  // Taking something back always comes first
+  m.entries.sort((a,b)=>(b.type==='undo')-(a.type==='undo'));
+  if(m.entries.length)m.state='open';
+  m.options=list(j.options).map(o=>str(o,80)).filter(Boolean).slice(0,5);
+  m.show=list(j.show).map(r=>str(r)).filter(r=>unref(r)).slice(0,6);
+  m.drafts=list(j.drafts).filter(d=>d&&str(d.text)).slice(0,6).map(d=>{
+    const p=(unref(d.player)||[])[0]==='p'&&P(unref(d.player)[1]),links={film:p&&safeUrl(p.film),tm:p&&safeUrl(p.tm)};
+    return{to:unref(d.to)?str(d.to):'',text:str(d.text,4000).replace(/\s*\{(film|tm)\}/g,(z,k)=>links[k]?' '+links[k]:'').trim(),gone:/\{(film|tm)\}/.test(d.text)&&!['film','tm'].every(k=>!String(d.text).includes('{'+k+'}')||links[k])}});
+  if(!m.text)m.text=m.entries.length?'Here\'s what I got.':m.drafts.length?'Here\'s a draft.':'I didn\'t get that. Can you say it another way?';
+  m.raw=JSON.stringify(j);return m;
+}
+// The chat as the AI sees it. A note tells it what became of its last card
+function aiTurns(){
+  const o=[];let note='';
+  AI.log.slice(-24).forEach(m=>{
+    if(m.me){o.push({role:'user',content:note+m.text});note=''}
+    else if(m.raw){if(!o.length)return;o.push({role:'assistant',content:m.raw});if(m.state)note=`[App] ${{open:'Your last card is still waiting. The agent has not tapped Save.',saved:'The agent tapped Save. Your last card is saved.',off:'The agent cancelled your last card. Nothing was saved.',undone:'The agent took your last save back.'}[m.state]}\n`}
+  });
+  while(o.length&&o[0].role!=='user')o.shift();
+  return o;
+}
+const askLive=async body=>{
+  let r;try{r=await fetch(SB_URL+'/functions/v1/assistant',{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json','x-ai-pass':AI.pass},body:JSON.stringify(body)})}catch(e){throw{code:'net'}}
+  const j=await r.json().catch(()=>({}));if(r.ok&&typeof j.text==='string')return j.text;throw{code:j.code||(r.status===404?'off':'down')};
+};
+const AIERR={off:'The assistant isn\'t switched on yet.',pass:'Enter your assistant code to use this.',day:'You\'ve hit today\'s AI limit. It starts again tomorrow.',month:'You\'ve hit this month\'s AI limit.',long:'That\'s too long for one message. Try it in two.',net:'No connection. Nothing was lost, try again.',bad:'That answer came through garbled. Try again.',down:'The AI didn\'t answer. Try again in a moment.'};
+async function aiSend(text){
+  text=text.trim();if(!text||AI.busy)return;
+  AI.log=AI.log.filter(m=>!m.err);AI.log.forEach(m=>m.options=null);
+  AI.log.push({me:true,text});await aiRun();
+}
+async function aiRun(){
+  AI.busy=true;saveChat();render();aiEnd();
+  try{
+    const j=parseAnswer(await(window.AGENTSIDE_ASK||askLive)({book:book(),turns:aiTurns()})),m=readAnswer(j);
+    if(j.replace===true){const o=[...AI.log].reverse().find(z=>z.state==='open');if(o)o.state='swap'}
+    AI.log.push(m);aiClubs(m);
+  }catch(e){const c=e&&AIERR[e.code]?e.code:'down';AI.log.push({err:c,text:(e&&e.say)||AIERR[c]})}
+  AI.busy=false;saveChat();render();aiEnd();
+}
+// A club that is new to the network gets its crest and league from the same search Network uses. No exact match, no guess
+async function aiClubs(m){
+  for(const a of m.entries||[]){
+    const v=a.type==='add_club'?a.name:a.club;if(!['log','add_club','add_contact','add_need'].includes(a.type)||!str(v)||unref(v)||pick('c',v,{pend:[]}))continue;
+    try{const res=await dir('q='+encodeURIComponent(str(v,60))),hit=res.filter(c=>clubKey(c.name)===clubKey(v));if(hit.length===1&&!have(hit[0].id)&&m.state==='open'){a._dir=hit[0];saveChat();if(tab==='ai')render()}}catch(e){}
+  }
+}
+const aiEnd=()=>{if(tab==='ai')requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight}))};
+function aiStart(){
+  if(window.AGENTSIDE_EXAMPLES)return window.AGENTSIDE_EXAMPLES;
+  const d=S.pitches.find(z=>!['dead','signed'].includes(z.stage)&&P(z.player)&&C(z.club)),n=openNeeds().find(z=>S.players.some(p=>posFits(p.pos,z.pos))),f=s=>s.split(' ')[0];
+  return[d?`Spoke to ${C(d.club).name} about ${f(P(d.player).name)}, they want film, call back Monday`:'Had a call with a club today',n?`Write ${n.club.name} a message about ${f(S.players.find(p=>posFits(p.pos,n.pos)).name)}`:d?`Write ${C(d.club).name} a message about ${f(P(d.player).name)}`:'Write a message to a club','Who should I get back to today?'];
+}
+const toOf=d=>{const r=unref(d.to);if(!r)return null;if(r[0]==='k'){const[c,k]=r[1].split('|'),cl=C(c),p=cl&&contactsOf(cl).find(z=>z.id===k);return p?{name:p.name,sub:[p.role,cl.name].filter(Boolean).join(', '),phone:p.phone,pic:clubPic(cl)}:null}const p=r[0]==='t'?T(r[1]):r[0]==='p'?P(r[1]):null;return p?{name:p.name,sub:p.club||'',phone:p.phone||'',pic:headshot(p)}:null};
+const waUrl=d=>{const t=toOf(d);return`https://wa.me/${t?waNum(t.phone):''}?text=${encodeURIComponent(d.text)}`};
+const BIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function aiCard(m,i){
+  if(!m.entries||!m.entries.length)return'';
+  if(m.state==='swap')return'';
+  if(m.state!=='open')return`<div class="ac ${m.state==='saved'?'':'off'}">${(m.done||[]).map(t=>`<div class="ae"><div class="ab"><b>${esc(t)}</b></div></div>`).join('')}<div class="as"><b>${{saved:'Saved',off:'Cancelled',undone:'Taken back'}[m.state]}</b>${m.state==='saved'&&m.undo&&savedCard()===m?`<button data-ai="undo" data-i="${i}">Undo</button>`:''}</div></div>`;
+  const rs=readCard(m),good=rs.filter(r=>!r.bad);
+  return`<div class="ac">${good.map(r=>`<div class="ae">${r.pic||''}<div class="ab"><b>${esc(r.title)}</b>${r.lines.filter(Boolean).map(l=>`<span>${l}</span>`).join('')}</div>${good.length>1?`<button class="ax" data-ai="drop" data-i="${i}" data-n="${r.i}" aria-label="Leave out ${esc(r.title)}">${BIN}</button>`:''}</div>`).join('')}${rs.filter(r=>r.bad).map(r=>`<div class="bad">${esc(r.bad)}</div>`).join('')}
+  ${good.length?`<div class="af"><button class="btn ghost" data-ai="off" data-i="${i}">Cancel</button><button class="btn acc" data-ai="save" data-i="${i}">Save${good.length>1?' all '+good.length:''}</button></div>`:''}</div>`;
+}
+function aiDraft(d,i,n){
+  const t=toOf(d);
+  return`<div class="ad"><div class="pw">${t?`${t.pic}<span class="ab"><b>To ${esc(t.name)}</b><span>${esc(t.sub)}${waNum(t.phone)?'':(t.sub?', ':'')+'no number saved'}</span></span>`:'<span class="ab"><b>Message</b><span>Pick who gets it in WhatsApp</span></span>'}</div>
+  <textarea data-dr="${i}|${n}" aria-label="Message to ${esc(t?t.name:'send')}" rows="3">${esc(d.text)}</textarea>${d.gone?'<p class="hint">There is no link saved for him, so I left it out.</p>':''}
+  <div class="pair"><button class="btn ghost" data-ai="copy" data-i="${i}" data-n="${n}">Copy</button><a class="btn acc" data-wa="${i}|${n}" href="${esc(waUrl(d))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
+}
+function aiShow(r){
+  const u=unref(r);if(!u)return'';const[k,id]=u,row=(at,pic,a,b,c='')=>`<button class="pw" ${at}>${pic}<span class="ab"><b>${esc(a)}</b><span>${esc(b)}</span></span>${c}</button>`;
+  if(k==='p'&&P(id)){const p=P(id),s=bestDeal(id);return row(`data-p="${esc(id)}"`,headshot(p),p.name,[pos1(p),p.club].filter(Boolean).join(', '),s?`<span class="pa"><span>${cap1(s)}</span></span>`:'')}
+  if(k==='t'&&T(id))return row(`data-t2="${esc(id)}"`,headshot(T(id)),T(id).name,[pos1(T(id)),T(id).club].filter(Boolean).join(', '),`<span class="pa"><span>${esc(tst(T(id)))}</span></span>`);
+  if(k==='c'&&C(id))return row(`data-c="${esc(id)}"`,clubPic(C(id)),C(id).name,C(id).league||'');
+  if(k==='k'||k==='n'){const[c,x]=id.split('|'),cl=C(c);if(!cl)return'';if(k==='n')return row(`data-c="${esc(c)}"`,clubPic(cl),cl.name,'Needs '+((cl.needs||[]).find(z=>z.id===x)||{}).pos);const p=contactsOf(cl).find(z=>z.id===x);return p?row(`data-ct="${esc(id)}"`,clubPic(cl),p.name,[p.role,cl.name].filter(Boolean).join(', '),waNum(p.phone)?`<span class="pa"><span>${esc(p.phone)}</span></span>`:''):''}
+  if(k==='y'){const[h,x]=id.split('|'),d=holder(h),y=d&&P(d.player)&&paysOf(d).find(z=>z.id===x);return y?row(`data-pay="${esc(id)}"`,headshot(P(d.player)),P(d.player).name,y.paid?'Paid':y.due?'Due '+fmtY(y.due):'No due date',`<span class="pa"><b>${cash(y.amt)}</b></span>`):''}
+  return'';
+}
+function aiView(){
+  if(!AI.log.length)return`<div class="a0"><h2>What happened?</h2><div class="ac">${aiStart().map(t=>`<button data-ai="say">${esc(t)}</button>`).join('')}</div><p>${window.AGENTSIDE_NOTE||'Your message and your player and club info go to Claude, made by Anthropic, to answer. Saved phone numbers and photos stay on your phone.'}</p></div>`;
+  const end=AI.log.length-1;
+  return`<div class="ai">${AI.log.map((m,i)=>m.me?`<div class="me">${esc(m.text)}</div>`:m.err?`<div class="it">${esc(m.text)}</div>${m.err==='pass'?'<form id="aiPass" style="display:flex;gap:8px"><input class="in" id="aiCode" type="password" autocomplete="off" aria-label="Assistant code" placeholder="Assistant code"><button class="btn acc" style="width:auto">Use</button></form>':m.err==='off'||m.err==='day'||m.err==='month'?'':'<div class="ao"><button class="chip" data-ai="again">Try again</button></div>'}`:
+    `<div class="it">${esc(m.text)}</div>${(()=>{const s=(m.show||[]).map(aiShow).join('');return s?`<div class="ac">${s}</div>`:''})()}${aiCard(m,i)}${(m.drafts||[]).map((d,n)=>aiDraft(d,i,n)).join('')}${i===end&&(m.options||[]).length?`<div class="ao">${m.options.map(o=>`<button class="chip" data-ai="say">${esc(o)}</button>`).join('')}</div>`:''}`).join('')}${AI.busy?'<div class="dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></div>':''}</div>`;
+}
+const fitT=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
+// Runs after every render: the message bar belongs to this screen only
+function aiChrome(){
+  const on=tab==='ai';$('#ask').style.display=on?'block':'none';$('#aiNew').style.display=on&&AI.log.length?'block':'none';$('#askGo').disabled=AI.busy||!$('#askT').value.trim();
+  if(on)document.querySelectorAll('.ad textarea').forEach(fitT);
+}
+$('#askF').addEventListener('submit',e=>{e.preventDefault();const t=$('#askT'),v=t.value;if(!v.trim()||AI.busy)return;t.value='';t.style.height='';aiSend(v)});
+$('#askT').addEventListener('input',e=>{const t=e.target;t.style.height='44px';if(t.scrollHeight>46)t.style.height=Math.min(150,t.scrollHeight)+'px';$('#askGo').disabled=AI.busy||!t.value.trim()});
+$('#askT').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#askF').requestSubmit()}});
+$('#aiNew').addEventListener('click',()=>{if(AI.busy)return;AI.log=[];saveChat();render();window.scrollTo(0,0)});
+if(window.visualViewport){const k=()=>{const v=visualViewport;document.documentElement.style.setProperty('--kb',(v.scale>1.05?0:Math.max(0,innerHeight-v.height-v.offsetTop))+'px')};visualViewport.addEventListener('resize',k);visualViewport.addEventListener('scroll',k)}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.dr;if(!k)return;const[i,n]=k.split('|'),d=AI.log[i].drafts[n];d.text=e.target.value;fitT(e.target);document.querySelector(`[data-wa="${k}"]`).href=waUrl(d);saveChat()});
+document.addEventListener('submit',e=>{if(e.target.id!=='aiPass')return;e.preventDefault();AI.pass=$('#aiCode').value.trim();try{localStorage.setItem(AIP,AI.pass)}catch(x){}AI.log=AI.log.filter(m=>!m.err);aiRun()});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-ai]');if(!t)return;const m=AI.log[t.dataset.i],a=t.dataset.ai;
+  if(a==='say'){aiSend(t.textContent);return}
+  if(a==='again'){if(AI.busy)return;AI.log=AI.log.filter(z=>!z.err);aiRun();return}
+  if(a==='copy'){const v=m.drafts[t.dataset.n].text;try{await navigator.clipboard.writeText(v);toast('Copied')}catch(x){const b=document.querySelector(`[data-dr="${t.dataset.i}|${t.dataset.n}"]`);b.focus();b.select();toast('Press and hold to copy')}return}
+  if(a==='drop'){m.entries=m.entries.filter((_,i)=>i!==+t.dataset.n);saveChat();render();return}
+  if(a==='off'){m.done=readCard(m).filter(r=>!r.bad).map(r=>r.title);m.state='off';saveChat();render();return}
+  if(a==='save'){if(m.state!=='open')return;m.done=readCard(m).filter(r=>!r.bad).map(r=>r.title);saveCard(m);return}
+  if(a==='undo'&&m.undo){undoCard(m);return}
+});
 
 /* ---------- events ---------- */
 const sure=(t,fn)=>{if(t.dataset.sure)fn();else{t.dataset.sure=1;t.textContent='Tap again to confirm'}};
