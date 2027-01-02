@@ -296,7 +296,19 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 /* home: greeting, then the four sections as big wallet cards */
 header h1.sm{font-size:17px;letter-spacing:-.015em}
 .gr{font-size:38px;font-weight:700;letter-spacing:-.045em;line-height:1.04;margin:14px 2px 0;overflow-wrap:anywhere}.gs{font-size:16px;color:var(--mute);margin:10px 2px 24px}
-.mn{display:flex;gap:36px;margin:0 2px 22px}.mn span{display:block;font-size:13px;color:var(--mute)}.mn b{font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.25}
+.hn em{white-space:nowrap}
+/* money */
+.mh{margin:10px 2px 0}.mh>span{font-size:15px;color:var(--mute)}.mh b{display:block;font-size:52px;font-weight:700;letter-spacing:-.05em;line-height:1.05}.mh p{margin:8px 0 0;font-size:15px;color:#ffffffc4}
+.mc{display:flex;gap:7px;margin:26px 2px 0}.mc>div{flex:1;text-align:center;font-size:12px;color:var(--mute)}.mc span{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:112px;margin-bottom:7px;border-radius:7px;background:#ffffff0a;overflow:hidden}.mc i{display:block;background:var(--acc);border-radius:5px}.mc i.w,.mk2 i.w{background:#a68bff4d}
+.mk2{display:flex;gap:18px;margin:12px 2px 0;font-size:13px;color:var(--mute)}.mk2 span{display:flex;align-items:center;gap:7px}.mk2 i{width:10px;height:10px;border-radius:3px;background:var(--acc)}
+.ms{display:grid;grid-template-columns:1fr 1fr;background:#1b1b1e;border-radius:22px;padding:15px 0;margin-top:22px}.ms div{padding:0 18px;min-width:0}.ms div+div{border-left:1px solid var(--line)}.ms span{display:block;font-size:13px;color:#ffffffa8}.ms b{font-size:22px;font-weight:700;letter-spacing:-.035em}
+#view h3{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:700;letter-spacing:-.02em;margin:28px 2px 10px}#view h3 span{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+.ac{background:#1b1b1e;border-radius:22px;overflow:hidden;padding:5px 0}.pr{display:flex;align-items:center}
+.pw{display:flex;align-items:center;gap:12px;flex:1;min-width:0;width:100%;text-align:left;padding:9px 0 9px 12px}.pr+.pr{border-top:0}#panel .pw,.pw.ct{padding-right:16px}.pw.ct{padding-left:18px}.pw .hs{height:50px;border-radius:9px;font-size:12px}
+.ab{flex:1;min-width:0}.ab b,.ab span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ab b{font-size:16px;font-weight:650;letter-spacing:-.01em}.ab span{font-size:13px;color:#ffffffa8}
+.pa{text-align:right;flex:none}.pa b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}.pa span{font-size:13px;color:#ffffffa8}
+.pt{width:56px;height:60px;padding:0;display:grid;place-items:center;flex:none}.pt i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff47}.pt.on i{box-shadow:none;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0626' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+.cs{font-size:15px;color:#c9b9ff;margin:14px 2px 0;min-height:21px}#view{padding-bottom:110px}input[type=date].in{appearance:none;-webkit-appearance:none;display:flex;align-items:center}
 .hw{padding-bottom:20px}
 .hc{display:block;width:100%;text-align:left;border-radius:26px;background:#1b1b1e;box-shadow:0 0 0 2px #000;padding:16px 18px 44px;min-height:116px;position:relative;transition:transform .16s}.hc+.hc{margin-top:-28px}.hc:last-child{padding-bottom:20px;min-height:90px}.hc:active{transform:translateY(-6px)}
 .hn{display:flex;justify-content:space-between;align-items:baseline}.hn b,.hn em{font-size:26px;font-weight:700;letter-spacing:-.035em;line-height:1.15;font-style:normal}.hn em{color:#8f8f99}
@@ -377,12 +389,12 @@ const posFits=(pos,need)=>{const P=(pos||'').toUpperCase().split(/[\/,\s]+/),N=(
 /* ---------- storage (Supabase) ---------- */
 const SB_URL='https://mlacwrmygejbisapgfug.supabase.co',SB_KEY='sb_publishable_Q7mmtqWT3WsxhmyMfwlhgg_sDbdKcex';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-const LISTS=['players','clubs','pitches','targets'];
-const S={players:[],clubs:[],pitches:[],targets:[],settings:{agency:'',logo:''}};
+const LISTS=['players','clubs','pitches','targets','costs'];
+const S={players:[],clubs:[],pitches:[],targets:[],costs:[],settings:{agency:'',logo:''}};
 let ME=null;
 const OPEN=true; // building phase: no login, data stays on this device
 const LK='pitch.dev';
-const saveLocal=()=>{try{const {players,clubs,pitches,targets,settings}=S;localStorage.setItem(LK,JSON.stringify({players,clubs,pitches,targets,settings}))}catch(e){toast('Phone storage is full')}};
+const saveLocal=()=>{try{const {players,clubs,pitches,targets,costs,settings}=S;localStorage.setItem(LK,JSON.stringify({players,clubs,pitches,targets,costs,settings}))}catch(e){toast('Phone storage is full')}};
 async function put(n,item){
   item.updated=Date.now();
   const arr=S[n],i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.unshift(item);
@@ -458,10 +470,10 @@ const WORDMARK='<svg class="lw" viewBox="0 0 100 20.70" role="img" aria-label="a
 const LISTOF={roster:'players',targets:'targets',clubs:'clubs',tracker:'pitches'};
 function render(){
   const home=tab==='home';
-  if(home&&!S.settings.agency)$('#ttl').innerHTML=WORDMARK;else $('#ttl').textContent=home?S.settings.agency:{roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',ai:'Assistant'}[tab];
+  if(home&&!S.settings.agency)$('#ttl').innerHTML=WORDMARK;else $('#ttl').textContent=home?S.settings.agency:{roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',money:'Money',ai:'Assistant'}[tab];
   $('#ttl').classList.toggle('sm',home);$('#backBtn').style.display=home?'none':'';$('#setBtn').style.display=home?'':'none';$('#nav').style.display=tab==='ai'?'none':'';
-  $('#addBtn').style.display=!LISTOF[tab]||!S[LISTOF[tab]].length?'none':'';
-  $('#view').innerHTML={home:homeView,roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
+  $('#addBtn').style.display=tab==='money'?'':!LISTOF[tab]||!S[LISTOF[tab]].length?'none':'';
+  $('#view').innerHTML={home:homeView,roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,money:moneyView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
   const s=$('#q');if(s){s.value=q}const sc=$('#cq');if(sc){sc.value=cq}
 }
 // Home is the base. Sections open over it, and the phone's own back gesture returns to it
@@ -981,23 +993,118 @@ function dealView(id){
   <label>Follow up</label>${optRow('fup',FUP,3)}
   <button class="btn acc" style="margin-top:10px" data-a="addTouch" data-id="${esc(id)}">Add to timeline</button>
   <div class="sec">Timeline</div>${(d.touches||[]).length?`<div class="tl">${d.touches.map(h=>`<div>${esc(h.type)}${h.note?': '+esc(h.note):''}<small>${fmtD(h.date)}</small></div>`).join('')}</div>`:'<p class="sub">Nothing logged yet.</p>'}
-  ${dealOn?`<div class="sec">Deal</div>
-  <div class="two"><div><label for="d-salary" style="margin-top:0">Salary / yr</label><input class="in" id="d-salary" inputmode="decimal" value="${esc(draft.salary||'')}"></div><div><label for="d-length" style="margin-top:0">Length</label><input class="in" id="d-length" value="${esc(draft.length||'')}" placeholder="1+1"></div></div>
-  <div class="two"><div><label for="d-pct">Your %</label><input class="in" id="d-pct" inputmode="decimal" value="${esc(draft.pct||'')}"></div><div><label for="d-comm">Commission $</label><input class="in" id="d-comm" inputmode="decimal" value="${esc(draft.commAmt||'')}" placeholder="auto"></div></div>
-  <label><input type="checkbox" id="d-paid" ${draft.paid?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">Commission paid</label>
-  <button class="btn ghost" style="margin-top:10px" data-a="saveDeal" data-id="${esc(id)}">Save deal</button>`:''}
+  ${dealOn?commPanel(d):''}
   <div class="acts">${delBtn('delDeal',id,'Delete')}</div>`);
   $('#dv-st').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,stage:b.dataset.v,next:['signed','dead'].includes(b.dataset.v)?'':cur.next});dealView(id)});
-  if(dealOn){const auto=()=>{const sa=+$('#d-salary').value||0,pc=+$('#d-pct').value||0;if(sa&&pc&&!$('#d-comm').dataset.touched)$('#d-comm').value=Math.round(sa*pc/100)};['#d-salary','#d-pct'].forEach(k=>$(k).addEventListener('input',auto));$('#d-comm').addEventListener('input',e=>e.target.dataset.touched=1)}
 }
 const num=v=>+String(v||'').replace(/[^\d.]/g,'')||0;
+// ---------- money. A deal holds its payments: deal.pays=[{id,amt,due,paid}]. Older deals had one amount and a paid tick
+const PAYER=[['Club, once','club'],['Player, once','player'],['Installments','parts']],FREQ=[['Monthly','1'],['Quarterly','3'],['Yearly','12']];
+const paysOf=d=>{const x=d.deal||{};return Array.isArray(x.pays)?x.pays:num(x.commAmt)?[{id:'one',amt:num(x.commAmt),due:'',paid:x.paid?'1':''}]:[]};
+const cash=n=>{const v=Math.round((+n||0)*100)/100;return(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
+const sum=a=>a.reduce((n,x)=>n+(+x||0),0);
+const addMonths=(iso,n)=>{const[y,m,d]=iso.split('-').map(Number),last=new Date(y,m+n,0).getDate();return ymd(new Date(y,m-1+n,Math.min(d,last)))};
+const fmtY=s=>{if(!s)return'No date';const y=+s.slice(0,4);return fmtD(s)+(y!==new Date().getFullYear()?', '+y:'')};
+const payLate=x=>!x.paid&&x.due&&x.due<today();
+const allPays=()=>S.pitches.filter(d=>d.stage==='signed'&&P(d.player)).flatMap(d=>{const a=paysOf(d);return a.map((x,i)=>({...x,d,i,n:a.length}))});
+const moneyNow=()=>{const y=today().slice(0,4),a=allPays(),paid=a.filter(x=>x.paid),yr=paid.filter(x=>x.paid==='1'||x.paid.startsWith(y)),owed=a.filter(x=>!x.paid).sort((p,q)=>(p.due||'9').localeCompare(q.due||'9'));
+  const costs=S.costs.filter(c=>c.date.startsWith(y)),share=num(S.settings.share)||100,earned=sum(yr.map(x=>x.amt)),spent=sum(costs.map(c=>c.amt));
+  return{paid,owed,earned,spent,share,kept:earned*share/100-spent,due:sum(owed.map(x=>x.amt)),maybe:sum(S.pitches.filter(d=>d.stage==='offer'&&P(d.player)).flatMap(paysOf).map(x=>x.amt))}};
+const howPaid=x=>x.n>1?`Installment ${x.i+1} of ${x.n}`:(x.d.deal.payer==='club'?'Paid by the club':x.d.deal.payer==='player'?'Paid by the player':'One payment');
+function commPanel(d){
+  const a=paysOf(d),t=sum(a.map(x=>x.amt)),p=sum(a.filter(x=>x.paid).map(x=>x.amt));
+  return`<div class="sec">Commission</div>${a.length?`<div class="kv"><div><span>Total</span><span>${cash(t)}</span></div><div><span>${d.stage==='signed'?'Paid so far':'Counts once he signs'}</span><span>${d.stage==='signed'?cash(p):a.length>1?a.length+' installments':'One payment'}</span></div></div>`:''}<button class="btn ghost" style="margin-top:10px" data-a="comm" data-id="${esc(d.id)}">${a.length?'Edit commission':'Set up commission'}</button>`;
+}
+function moneyView(){
+  const m=moneyNow(),y=today().slice(0,4),t=today();
+  if(!m.paid.length&&!m.owed.length&&!S.costs.length&&!m.maybe)return emptyV('Set up the commission on a deal at offer or signed, and every payment shows up here.','Add money','mAdd');
+  const mon=[...Array(12)].map((_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0');return{g:sum(m.paid.filter(x=>x.paid.startsWith(k)).map(x=>x.amt)),w:sum(m.owed.filter(x=>x.due.startsWith(k)).map(x=>x.amt))}}),top=Math.max(1,...mon.map(x=>x.g+x.w));
+  const row=x=>`<div class="pr"><button class="pw" data-pay="${esc(x.d.id)}|${esc(x.id)}">${headshot(P(x.d.player))}<span class="ab"><b>${esc(P(x.d.player).name)}</b><span>${esc(howPaid(x))}</span></span><span class="pa"><b>${cash(x.amt)}</b><span class="${payLate(x)||(!x.paid&&x.due===t)?'due':''}">${x.paid?(x.paid==='1'?'Paid':'Paid '+fmtY(x.paid)):payLate(x)?'Late, '+fmtY(x.due):x.due===t?'Today':fmtY(x.due)}</span></span></button><button class="pt ${x.paid?'on':''}" data-tick="${esc(x.d.id)}|${esc(x.id)}" aria-pressed="${!!x.paid}" aria-label="${x.paid?'Mark not paid':'Mark paid'}"><i></i></button></div>`;
+  const nx=m.owed.slice(0,8),done=[...m.paid].sort((a,b)=>b.paid.localeCompare(a.paid)).slice(0,8),cs=[...S.costs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  return`<div class="mh"><span>Earned in ${y}</span><b>${cash(m.earned)}</b>${m.share<100||m.spent?`<p>${cash(m.kept)} yours${m.share<100?` after the agency's ${100-m.share}%`:''}${m.spent?(m.share<100?' and ':' after ')+cash(m.spent)+' in costs':''}</p>`:''}</div>
+  <div class="mc" role="img" aria-label="Commission by month in ${y}">${mon.map((x,i)=>`<div><span><i class="w" style="height:${x.w/top*100}%"></i><i style="height:${x.g/top*100}%"></i></span>${'JFMAMJJASOND'[i]}</div>`).join('')}</div>
+  <div class="mk2"><span><i></i>Paid</span><span><i class="w"></i>Coming</span></div>
+  <div class="ms"><div><span>Still owed</span><b>${cash(m.due)}</b></div><div><span>If your offers sign</span><b>${cash(m.maybe)}</b></div></div>
+  ${nx.length?`<h3>Coming up</h3><div class="ac">${nx.map(row).join('')}</div>`:''}
+  ${done.length?`<h3>Paid</h3><div class="ac">${done.map(row).join('')}</div>`:''}
+  ${cs.length?`<h3>Costs<span>${cash(m.spent)}</span></h3><div class="ac">${cs.map(c=>`<button class="pw ct" data-cost="${esc(c.id)}"><span class="ab"><b>${esc(c.what)}</b><span>${fmtY(c.date)}${c.player&&P(c.player)?', '+esc(P(c.player).name):''}</span></span><span class="pa"><b>${cash(c.amt)}</b></span></button>`).join('')}</div>`:''}`;
+}
+function togglePay(did,pid){
+  const d=S.pitches.find(x=>x.id===did);if(!d)return;const a=paysOf(d).map(x=>x.id===pid?{...x,paid:x.paid?'':today()}:x),x=a.find(x=>x.id===pid);
+  put('pitches',{...d,deal:{...d.deal,pays:a}});toast(x.paid?cash(x.amt)+' paid':'Marked not paid');
+}
+function payForm(did,pid){
+  const d=S.pitches.find(x=>x.id===did),a=paysOf(d),x=a.find(x=>x.id===pid),i=a.indexOf(x);
+  open(`<div class="hero">${headshot(P(d.player))}<div><h2 style="font-size:22px">${esc(P(d.player).name)}</h2><div class="sub">${esc(howPaid({...x,i,n:a.length,d}))}</div></div></div>
+  <div class="two"><div><label for="y-amt">Amount</label><input class="in" id="y-amt" inputmode="decimal" value="${esc(x.amt)}"></div><div><label for="y-due">Due</label><input class="in" id="y-due" type="date" value="${esc(x.due)}"></div></div>
+  ${x.paid?`<label for="y-paid">Paid on</label><input class="in" id="y-paid" type="date" value="${esc(x.paid==='1'?'':x.paid)}">`:''}
+  <div class="acts"><button class="btn acc" data-a="savePay" data-id="${esc(did)}|${esc(pid)}">Save</button><button class="btn ghost" data-a="openDeal" data-id="${esc(did)}">Open deal</button></div>`);
+}
+function savePay(k){
+  const[did,pid]=k.split('|'),d=S.pitches.find(x=>x.id===did),amt=num($('#y-amt').value);if(!amt){toast('Add an amount');return}
+  const pays=paysOf(d).map(x=>x.id===pid?{...x,amt,due:$('#y-due').value,paid:x.paid?($('#y-paid').value||x.paid):''}:x);
+  put('pitches',{...d,deal:{...d.deal,pays}});close();toast('Saved');
+}
+function moneyAdd(){
+  const ds=S.pitches.filter(d=>['signed','offer'].includes(d.stage)&&P(d.player)).sort((a,b)=>paysOf(a).length-paysOf(b).length);
+  open(`<div class="ph"><h2>Add money</h2></div>${ds.length?`<div class="sec">Commission from</div><div class="ac">${ds.map(d=>`<button class="pw" data-a="comm" data-id="${esc(d.id)}">${headshot(P(d.player))}<span class="ab"><b>${esc(P(d.player).name)}</b><span>${esc((C(d.club)||{}).name||'')}, ${d.stage}</span></span><span class="pa"><span>${paysOf(d).length?cash(sum(paysOf(d).map(x=>x.amt))):'Not set up'}</span></span></button>`).join('')}</div>`:`<p class="sub" style="white-space:normal">Commission comes from deals at offer or signed. You have none yet.</p>`}
+  <div class="acts"><button class="btn ghost" data-a="newCost">Add a cost</button></div>`);
+}
+// Working copy while the commission sheet is open
+let cm={};
+function commForm(id){
+  const d=S.pitches.find(x=>x.id===id),x=d.deal||{},a=paysOf(d);
+  cm={payer:x.payer||'club',freq:x.freq||'1',own:!!a.length};
+  open(`<div class="ph" style="margin-bottom:2px"><h2>Commission</h2></div><div class="sub">${esc(P(d.player).name)}, ${esc((C(d.club)||{}).name||'')}</div>
+  <div class="two"><div><label for="c-sal">Salary a year</label><input class="in" id="c-sal" inputmode="decimal" value="${esc(x.salary||'')}" placeholder="52000"></div><div><label for="c-yrs">Years</label><input class="in" id="c-yrs" inputmode="numeric" value="${esc(x.years||parseInt(x.length)||1)}"></div></div>
+  <div class="two"><div><label for="c-pct">Your %</label><input class="in" id="c-pct" inputmode="decimal" value="${esc(x.pct||'')}" placeholder="5"></div><div><label for="c-amt">Total commission</label><input class="in" id="c-amt" inputmode="decimal" value="${esc(a.length?sum(a.map(p=>p.amt)):'')}"></div></div>
+  <label>Who pays, and how</label>${optRow('payer',PAYER,cm.payer)}
+  <div id="c-parts"><label>How often</label>${optRow('freq',FREQ,cm.freq)}<label for="c-n">Number of installments</label><input class="in" id="c-n" inputmode="numeric" value="${esc(a.length>1?a.length:4)}"></div>
+  <label for="c-due" id="c-dl">Due</label><input class="in" id="c-due" type="date" value="${esc((a[0]||{}).due||today())}">
+  <p class="cs" id="c-sum"></p>
+  <div class="acts"><button class="btn acc" data-a="saveComm" data-id="${esc(id)}">Save</button></div>`);
+  const auto=()=>{const v=num($('#c-sal').value)*num($('#c-pct').value)/100*(num($('#c-yrs').value)||1);if(v&&!cm.own)$('#c-amt').value=Math.round(v*100)/100};
+  ['#c-sal','#c-pct','#c-yrs'].forEach(k=>$(k).addEventListener('input',()=>{cm.own=false;auto();commShow(id)}));$('#c-amt').addEventListener('input',()=>{cm.own=true;commShow(id)});
+  ['#c-n','#c-due'].forEach(k=>$(k).addEventListener('input',()=>commShow(id)));
+  ['payer','freq'].forEach(k=>$(`#panel [data-lg=${k}]`).addEventListener('click',e=>{const b=e.target.closest('button');if(b){cm[k]=b.dataset.v;commShow(id)}}));
+  commShow(id);
+}
+// Payments already made never change. What is left is spread over the payments still to come
+function commPlan(id){
+  const old=paysOf(S.pitches.find(x=>x.id===id)).filter(x=>x.paid),tot=Math.round(num($('#c-amt').value)*100),due=$('#c-due').value||today();
+  const want=cm.payer==='parts'?Math.min(60,Math.max(2,Math.round(num($('#c-n').value))||2)):1,n=Math.max(want-old.length,0),left=tot-Math.round(sum(old.map(x=>x.amt))*100);
+  const k=n||(left>0?1:0),each=k?Math.floor(left/k):0;
+  return{old,left,fresh:left>0?[...Array(k)].map((_,i)=>({id:uid()+i,amt:(i===k-1?left-each*(k-1):each)/100,due:cm.payer==='parts'?addMonths(due,(old.length+i)*+cm.freq):due,paid:''})):[]};
+}
+function commShow(id){
+  $('#c-parts').style.display=cm.payer==='parts'?'':'none';$('#c-dl').textContent=cm.payer==='parts'?'First installment':cm.payer==='club'?'Signing date':'Due';
+  const{old,left,fresh:f}=commPlan(id),e=$('#c-sum');
+  e.textContent=!num($('#c-amt').value)?'':left<0?`He has already paid ${cash(sum(old.map(x=>x.amt)))}, more than this total.`:!f.length?'All paid.':(old.length?old.length+' paid, then ':'')+(f.length>1?`${f.length} installments of ${cash(f[0].amt)}, ${fmtY(f[0].due)} to ${fmtY(f[f.length-1].due)}`:`${cash(f[0].amt)} on ${fmtY(f[0].due)}`);
+}
+function saveComm(id){
+  const d=S.pitches.find(x=>x.id===id);if(!num($('#c-amt').value)){toast('Add the commission');return}
+  const{old,left,fresh}=commPlan(id);if(left<0){toast('Total is less than what is paid');return}
+  put('pitches',{...d,deal:{...d.deal,salary:$('#c-sal').value.trim(),years:num($('#c-yrs').value)||1,pct:$('#c-pct').value.trim(),payer:cm.payer,freq:cm.freq,pays:[...old,...fresh]}});
+  close();toast(d.stage==='signed'?'Commission saved':'Saved. It counts once he signs');
+}
+function costForm(id){
+  const c=S.costs.find(x=>x.id===id)||{what:'',amt:'',date:today(),player:''};
+  open(`<div class="ph"><h2>${id?'Cost':'Add a cost'}</h2></div><label for="k-what">What for</label><input class="in" id="k-what" value="${esc(c.what)}" placeholder="Flight to trial">
+  <div class="two"><div><label for="k-amt">Amount</label><input class="in" id="k-amt" inputmode="decimal" value="${esc(c.amt)}"></div><div><label for="k-date">Date</label><input class="in" id="k-date" type="date" value="${esc(c.date)}"></div></div>
+  <label for="k-pl">Player</label><select class="in" id="k-pl"><option value="">No one</option>${S.players.map(p=>`<option value="${esc(p.id)}" ${p.id===c.player?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+  <div class="acts"><button class="btn acc" data-a="saveCost" data-id="${esc(id||'')}">Save</button>${id?delBtn('delCost',id,'Delete'):''}</div>`);
+}
+function saveCost(id){
+  const what=$('#k-what').value.trim(),amt=num($('#k-amt').value);if(!what||!amt){toast('Add what it was and the amount');return}
+  put('costs',{id:id||uid(),what,amt,date:$('#k-date').value||today(),player:$('#k-pl').value});close();toast('Cost saved');
+}
 const greet=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening'};
 const fitsOf=c=>openOf(c).some(n=>S.players.some(p=>posFits(p.pos,n.pos)&&!dealOf(p.id,c.id)));
 const few=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
 function homeView(){
   const t=today(),live=S.pitches.filter(d=>d.stage!=='dead'&&P(d.player)),tg=S.targets.filter(x=>!['Signed','Lost'].includes(tst(x)));
   const dd=live.filter(dealDue).length,td=tg.filter(x=>x.next&&x.next<=t).length,due=dd+td;
-  const paid=S.pitches.reduce((n,d)=>n+(d.deal&&d.deal.paid?num(d.deal.commAmt):0),0),exp=live.reduce((n,d)=>n+(d.deal&&!d.deal.paid?num(d.deal.commAmt):0),0);
+  const m=moneyNow(),nx=m.owed[0];
   const lab=l=>S.players.filter(p=>labelsOf(p).includes(l)).length,fa=lab('free agent'),ce=lab('contract ending'),fit=S.clubs.filter(fitsOf).length;
   const at=k=>live.filter(d=>d.stage===k).length,act=live.filter(d=>d.stage!=='signed').length;
   const byStage=[...S.players].sort((a,b)=>STG.indexOf(bestDeal(b.id))-STG.indexOf(bestDeal(a.id)));
@@ -1006,17 +1113,18 @@ function homeView(){
   const card=(k,name,n,sub,am,pics)=>`<button class="hc" data-go="${k}"><span class="hn"><b>${name}</b><em>${n||''}</em></span><span class="hs2 ${am?'due':''}">${esc(sub)}</span>${pics?`<span class="hf">${pics}</span>`:''}</button>`;
   return`<h2 class="gr">${greet()}${S.settings.me?',<br>'+esc(S.settings.me):''}</h2>
   <p class="gs ${due?'due':''}">${due?few(due,'follow-up')+' due today':'Nothing due today'}</p>
-  ${paid||exp?`<div class="mn"><div><span>Commission paid</span><b>${money(paid)}</b></div><div><span>To come</span><b>${money(exp)}</b></div></div>`:''}
   <div class="hw">${card('roster','Roster',S.players.length,S.players.length?[fa&&few(fa,'free agent'),ce&&few(ce,'contract')+' ending'].filter(Boolean).join(', ')||few(S.players.length,'player'):'Add your first player',0,byStage.slice(0,6).map(headshot).join(''))}
   ${card('targets','Targets',tg.length,td?few(td,'follow-up')+' due':tg.length?few(tg.filter(x=>['Talking','Meeting'].includes(tst(x))).length,'in talks','in talks'):'Add your first target',td,tg.slice(0,6).map(headshot).join(''))}
   ${card('clubs','Network',S.clubs.length,fit?few(fit,'club needs','clubs need')+' your players':S.clubs.length?few(S.clubs.length,'club'):'Add your first club',0,clubs.slice(0,6).map(c=>`<span class="hs cb">${clubAv(c)}</span>`).join(''))}
-  ${card('tracker','Tracker',act,dd?few(dd,'follow-up')+' due':act?[at('offer')&&few(at('offer'),'offer'),at('trial')&&few(at('trial'),'trial'),at('interested')&&at('interested')+' interested'].filter(Boolean).slice(0,2).join(', ')||act+' talking':at('signed')?at('signed')+' signed':'Log your first conversation',dd,top?headshot(P(top.player))+bar(top.stage)+`<span class="hs cb">${clubAv(C(top.club)||{name:'Club'})}</span>`:'')}</div>`;
+  ${card('tracker','Tracker',act,dd?few(dd,'follow-up')+' due':act?[at('offer')&&few(at('offer'),'offer'),at('trial')&&few(at('trial'),'trial'),at('interested')&&at('interested')+' interested'].filter(Boolean).slice(0,2).join(', ')||act+' talking':at('signed')?at('signed')+' signed':'Log your first conversation',dd,top?headshot(P(top.player))+bar(top.stage)+`<span class="hs cb">${clubAv(C(top.club)||{name:'Club'})}</span>`:'')}
+  ${card('money','Money',m.earned||m.due?cash(m.earned):'',nx?`${payLate(nx)?'Late':'Next'}: ${cash(nx.amt)} from ${P(nx.d.player).name}${nx.due?', '+fmtY(nx.due):''}`:m.earned?'Nothing owed right now':'Set up your first commission',nx&&payLate(nx),'')}</div>`;
 }
 function settingsForm(){
   const s=S.settings;draft={...s};
   open(`<div class="ph"><h2>You and your agency</h2></div>
   <label for="s-me">Your first name</label><input class="in" id="s-me" value="${esc(s.me||'')}" autocomplete="given-name">
   <label for="s-agency">Agency</label><input class="in" id="s-agency" value="${esc(s.agency)}">
+  <label for="s-share">Your cut of each commission, %</label><input class="in" id="s-share" inputmode="decimal" value="${esc(s.share||'')}" placeholder="100">
   <div class="phu" style="margin-top:16px"><span id="s-pic">${s.logo?`<img src="${esc(s.logo)}" alt="" style="display:block;max-width:90px;max-height:60px">`:''}</span><div><label for="s-logo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:44px;padding:0 16px;margin:0;font-size:15px;color:var(--ink)">${s.logo?'Change logo':'Add logo'}</label><input type="file" id="s-logo" accept="image/*" hidden></div></div>
   <div class="acts"><button class="btn acc" data-a="saveSet">Save</button>${OPEN?'':'<button class="btn ghost" data-a="signOut">Sign out</button>'}<button class="btn red" data-a="wipe">Delete all data</button></div>`);
   $('#s-logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});const w=Math.min(360,img.width),h=img.height*w/img.width,cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);draft.logo=cv.toDataURL('image/png');$('#s-pic').innerHTML=`<img src="${draft.logo}" alt="" style="display:block;max-width:90px;max-height:60px">`});
@@ -1031,6 +1139,9 @@ document.addEventListener('click',async e=>{
   if(t.closest('nav')&&d.t){go(d.t);return}
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
   if(d.go){go(d.go);return}
+  if(d.tick){const[a,b]=d.tick.split('|');togglePay(a,b);return}
+  if(d.pay){const[a,b]=d.pay.split('|');payForm(a,b);return}
+  if(d.cost){costForm(d.cost);return}
   if(d.fg){const a=FL[tab][d.fg]||[];FL[tab][d.fg]=a.includes(d.fv)?a.filter(x=>x!==d.fv):[...a,d.fv];render();filterSheet();return}
   if(d.wc){openW[tab]=openW[tab]===d.wc?'':d.wc;document.querySelectorAll('.wc').forEach(x=>{const on=x.dataset.card===openW[tab];x.classList.toggle('op',on);x.firstElementChild.setAttribute('aria-expanded',on)});return}
   if(d.p){playerDetail(d.p);return}
@@ -1061,13 +1172,13 @@ document.addEventListener('click',async e=>{
     delContact:()=>sure(t,()=>{const[cid,pid]=id.split('|');const c=C(cid);const n={...c,contacts:contactsOf(c).filter(x=>x.id!==pid)};delete n.contact;delete n.phone;put('clubs',n);clubDetail(cid)}),
     newLog:()=>logForm(),newPitch:()=>logForm(),pitchOne:()=>logForm({player:id}),pitchClub:()=>logForm({club:id}),saveLog,
     addTouch:()=>{const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,touches:[{date:today(),type:lg.what||'Call',note:$('#dv-note').value.trim()},...(cur.touches||[])],next:lg.fup?plus(+lg.fup):''});dealView(id);toast('Logged')},
-    saveDeal:()=>{const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,deal:{salary:$('#d-salary').value.trim(),length:$('#d-length').value.trim(),pct:$('#d-pct').value.trim(),commAmt:$('#d-comm').value.trim(),paid:$('#d-paid').checked}});toast('Deal saved')},
+    comm:()=>commForm(id),saveComm:()=>saveComm(id),mAdd:()=>moneyAdd(),newCost:()=>costForm(),saveCost:()=>saveCost(id),delCost:()=>sure(t,()=>{del('costs',id);close();toast('Deleted')}),savePay:()=>savePay(id),openDeal:()=>dealView(id),moreDeals:()=>go('tracker'),
     delDeal:()=>sure(t,()=>{del('pitches',id);close()}),
-    saveSet:()=>{S.settings={...S.settings,me:$('#s-me').value.trim(),agency:$('#s-agency').value.trim(),logo:draft.logo||S.settings.logo||''};saveSettings();close();toast('Saved')},
+    saveSet:()=>{S.settings={...S.settings,me:$('#s-me').value.trim(),share:Math.min(100,num($('#s-share').value))||'',agency:$('#s-agency').value.trim(),logo:draft.logo||S.settings.logo||''};saveSettings();close();toast('Saved')},
     wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close()},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
   }[a]||(()=>{}))();
 });
-$('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>addTarget(),clubs:()=>addClub(),tracker:()=>logForm()}[tab]||(()=>{}))());
+$('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>addTarget(),clubs:()=>addClub(),tracker:()=>logForm(),money:()=>moneyAdd()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
 $('#backBtn').addEventListener('click',()=>go('home'));
 $('#exClose').addEventListener('click',closeEx);
