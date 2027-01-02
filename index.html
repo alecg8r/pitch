@@ -273,6 +273,7 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 #home p{font-size:20px;line-height:1.4;margin:14px 0 32px}
 /* club crests: no circle, no background. The faint light edge keeps dark crests visible on black */
 .av.crest{border-radius:0;background:none;object-fit:contain;object-position:center;padding:0;filter:drop-shadow(0 0 .6px #ffffffb3)}
+.av.crest.dark{filter:brightness(0) invert(1)}
 /* bars and sheets */
 nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
 nav button{flex:1 1 auto;padding:0 6px;border-radius:var(--r);font-size:13px!important;font-weight:600}
@@ -693,6 +694,22 @@ const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',11
 const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
 const have=id=>S.clubs.some(c=>c.tmId===id);
 const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av crest" src="${esc(c.logo)}" alt="" style="${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
+// All-black crests (Juventus) vanish on a black app, so those show in white. Crests with any color are left alone.
+const darkCrest={};
+async function crestIsDark(url){
+  if(!(url in darkCrest))darkCrest[url]=new Promise(res=>{
+    const i=new Image();i.crossOrigin='anonymous';i.onerror=()=>res(false);
+    i.onload=()=>{try{
+      const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,40,40);
+      const d=x.getImageData(0,0,40,40).data;let n=0,lit=0;
+      for(let k=0;k<d.length;k+=4)if(d[k+3]>200){n++;if(Math.max(d[k],d[k+1],d[k+2])>95)lit++}
+      res(n>40&&lit/n<.04);
+    }catch(e){res(false)}};
+    i.src=url+(url.includes('?')?'&':'?')+'c=1';
+  });
+  return darkCrest[url];
+}
+document.addEventListener('load',async e=>{const t=e.target;if(t.classList&&t.classList.contains('crest')&&await crestIsDark(t.src))t.classList.add('dark')},true);
 let dirCache={};
 function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
 const GEO={184:[-98,39,'United States of America'],189:[-1.5,52.6,'United Kingdom'],190:[-4.2,56.8,'United Kingdom'],80:[-100,57,'Canada'],110:[-102,23.5,'Mexico'],157:[-3.7,40.3,'Spain'],40:[10.4,51.1,'Germany'],75:[12.5,42.8,'Italy'],50:[2.4,46.6,'France'],136:[-8,39.6,'Portugal'],122:[5.3,52.2,'Netherlands'],19:[4.5,50.6,'Belgium'],174:[35,39,'Turkey'],147:[16,62,'Sweden'],39:[10,56,'Denmark'],125:[10,62,'Norway'],26:[-52,-10,'Brazil'],9:[-64,-35,'Argentina'],83:[-74,4,'Colombia'],12:[134,-25,'Australia'],77:[138,37,'Japan'],87:[128,36,'South Korea'],140:[25,46,'Romania'],76:[-77.3,18.1,'Jamaica'],130:[-80,8.5,'Panama']};
