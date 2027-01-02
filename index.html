@@ -120,6 +120,13 @@ select.in{appearance:none}
 .pick.on .tick{background:var(--acc);border-color:var(--acc)}
 .st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .st.interested{color:var(--acc);border-color:#2fe0a866}.st.trial{color:var(--warn);border-color:#ffb54766}.st.signed{background:var(--acc);color:#001a10;border-color:var(--acc)}.st.passed{color:var(--bad);border-color:#ff6b6b55}
+.acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.acts3 button{height:66px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600}
+.acts3 button span{font-size:19px;color:var(--acc)}
+.faces{display:flex;gap:14px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.faces button{flex:none;width:66px;text-align:center;font-size:13px;font-weight:600}
+.faces .av{width:54px;height:54px;margin:0 auto 4px;font-size:16px}
+.faces .sub{font-weight:400;font-size:11px;white-space:normal}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:40;display:none}
 </style>
 <style>
@@ -318,12 +325,17 @@ function targetsView(){
   ${gone.length?`<div class="sec">Closed</div><div class="list">${gone.map(row).join('')}</div>`:''}`;
 }
 
+let cq='',cf='All';
+const contactsOf=c=>c.contacts||(c.contact?[{id:'c0',name:c.contact,role:'',phone:c.phone||''}]:[]);
+const openOf=c=>(c.needs||[]).filter(n=>!n.filled);
 function clubsView(){
-  if(!S.clubs.length)return emptyV('Add the clubs you pitch to, your contact there, and what they need.','Add a club','newClub');
-  const needs=openNeeds();
-  const list=[...S.clubs].sort((a,b)=>a.name.localeCompare(b.name));
-  return`${needs.length?`<div class="sec">Open needs (${needs.length})</div><div class="list">${needs.map(needCard).join('')}</div>`:''}
-  <div class="sec">All clubs</div><div class="list">${list.map(c=>{const n=S.pitches.filter(p=>p.club===c.id).length,o=(c.needs||[]).filter(x=>!x.filled).length;return`<button class="row" data-c="${esc(c.id)}">${clubAv(c)}<div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc([c.contact,c.league].filter(Boolean).join(' · '))}</div>${o?`<div><span class="tag g">${o} open need${o>1?'s':''}</span></div>`:''}</div><div class="yr">${n?n+' pitch'+(n>1?'es':''):''}</div></button>`}).join('')}</div>`;
+  if(!S.clubs.length)return emptyV('Add the clubs you pitch to, your people there, and what they need.','Add your first club','newClub');
+  const lgs=[...new Set(S.clubs.map(c=>c.league).filter(Boolean))].slice(0,6);
+  const ql=cq.trim().toLowerCase();
+  const list=S.clubs.filter(c=>(cf==='All'||(cf==='Has needs'?openOf(c).length:c.league===cf))&&(!ql||[c.name,c.league,...contactsOf(c).map(x=>x.name)].join(' ').toLowerCase().includes(ql))).sort((x,y)=>x.name.localeCompare(y.name));
+  return`<input class="search" id="cq" placeholder="Search your clubs" autocomplete="off" value="${esc(cq)}">
+  <div class="chips">${['All','Has needs',...lgs].map(f=>`<button class="chip ${f===cf?'on':''}" data-cf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+  <div class="list" id="cl2" style="margin-top:12px">${list.map(c=>{const o=openOf(c);return`<button class="row" data-c="${esc(c.id)}">${clubAv(c)}<div class="rb"><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.league||c.country||'')}</div></div>${o.length?`<span class="st trial">${esc(o.map(n=>n.pos).join(' · '))}</span>`:''}</button>`}).join('')||'<p class="empty">No matches.</p>'}</div>`;
 }
 function needCard(n){
   const m=S.players.filter(p=>posFits(p.pos,n.pos));
@@ -491,20 +503,50 @@ function saveTarget(){
 }
 
 /* clubs + needs */
+const POSN=['GK','CB','LB','RB','CDM','CM','CAM','LW','RW','ST'];
 function clubDetail(id){
   const c=C(id);if(!c)return;
+  const ppl=contactsOf(c),needs=c.needs||[];
   const ps=S.pitches.filter(p=>p.club===id);
-  const seen=[...new Set(ps.flatMap(p=>p.players.map(x=>x.id)))].map(P).filter(Boolean);
-  const wa=(c.phone||'').replace(/[^\d]/g,'');
-  const needs=c.needs||[];
-  open(`<div class="hero">${clubAv(c,'width:64px;height:64px')}<div><h2>${esc(c.name)}</h2><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div></div><div class="kv">${c.contact?`<div><span>Contact</span><span>${esc(c.contact)}</span></div>`:''}${c.phone?`<div><span>Phone</span><span>${esc(c.phone)}</span></div>`:''}${c.league?`<div><span>League</span><span>${esc(c.league)}</span></div>`:''}${c.notes?`<div><span>Notes</span><span>${esc(c.notes)}</span></div>`:''}</div>
-  ${wa?`<div class="links"><a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ↗</a></div>`:''}
-  <div class="sec">Needs</div>
-  <div class="list">${needs.map(n=>`<div class="need" style="${n.filled?'opacity:.45':''}"><div style="display:flex;gap:10px;align-items:center"><div class="nm" style="flex:1">${esc(n.pos)} <span class="yr" style="font-weight:400">${fmtD(n.date)}</span></div><button class="st ${n.filled?'signed':''}" data-fill="${esc(id)}|${esc(n.id)}">${n.filled?'filled':'open'}</button></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}${!n.filled?(()=>{const m=S.players.filter(p=>posFits(p.pos,n.pos));return m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(id)}|${esc(p.id)}">${av(p)}${esc(p.name)}</button>`).join('')}</div>`:''})():''}</div>`).join('')}</div>
-  <div class="two" style="margin-top:8px"><input class="in" id="n-pos" placeholder="Position, e.g. LB"><input class="in" id="n-note" placeholder="Details"></div>
-  <button class="btn ghost" style="margin-top:8px" data-a="addNeed" data-id="${esc(id)}">Add need</button>
-  <div class="sec">Players they've seen (${seen.length})</div>${seen.length?`<div class="list">${seen.map(playerRow).join('')}</div>`:'<p class="sub">None yet.</p>'}
-  <div class="acts"><button class="btn acc" data-a="pitchClub" data-id="${esc(id)}">Pitch ${esc(c.name)}</button><button class="btn ghost" data-a="editClub" data-id="${esc(id)}">Edit</button></div>`);
+  const pitched=ps.flatMap(p=>p.players.map(x=>({...x,pid:p.id,date:p.date}))).filter(x=>P(x.id));
+  open(`<div class="hero">${clubAv(c,'width:64px;height:64px')}<div><h2>${esc(c.name)}</h2><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div></div>
+  <div class="acts3"><button data-a="clubMsg" data-id="${esc(id)}"><span>✆</span>Message</button><button data-a="needPanel" data-id="${esc(id)}"><span>＋</span>Add need</button><button data-a="pitchClub" data-id="${esc(id)}"><span>↗</span>Pitch</button></div>
+  <div class="sec">People</div>
+  <div class="faces">${ppl.map(p=>`<button data-ct="${esc(id)}|${esc(p.id)}"><div class="av">${esc(ini(p.name))}</div>${esc(p.name.split(' ')[0])}<div class="sub">${esc(p.role||'')}</div></button>`).join('')}<button data-a="addContact" data-id="${esc(id)}"><div class="av" style="border:1px dashed #333;background:none;color:var(--acc)">＋</div>Add</button></div>
+  ${needs.length?`<div class="sec">Needs</div>${needs.map(n=>{const m=n.filled?[]:S.players.filter(p=>posFits(p.pos,n.pos));return`<div class="need" style="${n.filled?'opacity:.45':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span style="font-weight:800;font-size:18px">${esc(n.pos)}</span> <span class="yr">${fmtD(n.date)}</span></div><button class="st ${n.filled?'signed':'trial'}" data-fill="${esc(id)}|${esc(n.id)}">${n.filled?'filled':'open'}</button></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}${m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(id)}|${esc(p.id)}">${av(p)}${esc(p.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>`:(!n.filled?'<div class="hint">No one on your roster fits yet.</div>':'')}</div>`}).join('')}`:''}
+  ${pitched.length?`<div class="sec">Pitched · ${pitched.length}</div><div class="list">${pitched.map(x=>{const p=P(x.id);return`<button class="row" style="padding:10px 12px" data-dl="${esc(x.pid)}|${esc(x.id)}">${av(p,'width:38px;height:38px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(p.name)}</div><div class="sub">${fmtD(x.date)}</div></div><span class="st ${esc(x.s||'sent')}">${esc(x.s||'sent')}</span></button>`}).join('')}</div>`:''}
+  ${c.notes?`<div class="sec">Notes</div><p class="sub" style="white-space:pre-wrap">${esc(c.notes)}</p>`:''}
+  <div class="acts"><button class="btn ghost" data-a="editClub" data-id="${esc(id)}">Edit club</button></div>`);
+}
+function needPanel(id){
+  const c=C(id);draft={pos:[]};
+  open(`<div class="hero">${clubAv(c,'width:48px;height:48px')}<div><h2>Add a need</h2><div class="sub">${esc(c.name)}</div></div></div>
+  <label>Position</label><div class="seg" id="np">${POSN.map(p=>`<button type="button" data-v="${p}">${p}</button>`).join('')}</div>
+  <label for="n-note">Details</label><input class="in" id="n-note" placeholder="Experienced, starts now">
+  <div class="acts"><button class="btn acc" data-a="saveNeed" data-id="${esc(id)}">Save need</button><button class="btn ghost" data-c="${esc(id)}">Cancel</button></div>`);
+  $('#np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;draft.pos=draft.pos.includes(v)?draft.pos.filter(x=>x!==v):[...draft.pos,v];b.classList.toggle('on')});
+}
+function contactForm(cid,pid){
+  const c=C(cid),p=pid?contactsOf(c).find(x=>x.id===pid):{id:'',name:'',role:'',phone:'',email:''};
+  open(`<div class="ph"><h2>${pid?'Edit contact':'New contact'}</h2></div><div class="sub" style="margin:-8px 0 6px">${esc(c.name)}</div>
+  <label for="p-name">Name</label><input class="in" id="p-name" value="${esc(p.name)}">
+  <label for="p-role">Role</label><input class="in" id="p-role" value="${esc(p.role)}" placeholder="Technical Director">
+  <label for="p-phone">Phone</label><input class="in" id="p-phone" value="${esc(p.phone)}" inputmode="tel" placeholder="+1 555 123 4567">
+  <label for="p-email">Email</label><input class="in" id="p-email" value="${esc(p.email||'')}" inputmode="email">
+  <div class="acts"><button class="btn acc" data-a="saveContact" data-id="${esc(cid)}|${esc(pid||'')}">Save</button>${pid?`<button class="btn red" data-a="delContact" data-id="${esc(cid)}|${esc(pid)}">Delete contact</button>`:''}</div>`);
+}
+function contactView(cid,pid){
+  const c=C(cid),p=contactsOf(c).find(x=>x.id===pid);if(!p)return;const wa=(p.phone||'').replace(/[^\d]/g,'');
+  open(`<div class="hero"><div class="av" style="width:64px;height:64px;font-size:20px">${esc(ini(p.name))}</div><div><h2>${esc(p.name)}</h2><div class="sub">${esc([p.role,c.name].filter(Boolean).join(' · '))}</div></div></div>
+  <div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp ↗</a><a href="tel:${esc(p.phone)}">Call ${esc(p.phone)}</a>`:''}${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''}</div>
+  ${!wa&&!p.email?'<p class="sub">No phone or email yet.</p>':''}
+  <div class="acts"><button class="btn ghost" data-a="editContact" data-id="${esc(cid)}|${esc(pid)}">Edit</button><button class="btn ghost" data-c="${esc(cid)}">Back to ${esc(c.name)}</button></div>`);
+}
+function clubMsg(id){
+  const c=C(id),ppl=contactsOf(c).filter(p=>(p.phone||'').replace(/\D/g,''));
+  if(!ppl.length){toast('Add a contact with a phone first');contactForm(id);return}
+  if(ppl.length===1){window.open('https://wa.me/'+ppl[0].phone.replace(/\D/g,''),'_blank');return}
+  open(`<div class="ph"><h2>Message who?</h2></div><div class="list">${ppl.map(p=>`<a class="row" href="https://wa.me/${p.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:var(--ink)"><div class="av">${esc(ini(p.name))}</div><div class="rb"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.role||'')}</div></div><span class="yr">WhatsApp ↗</span></a>`).join('')}</div>`);
 }
 const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',110,'mx'],['Spain',157,'es'],['Germany',40,'de'],['Italy',75,'it'],['France',50,'fr'],['Portugal',136,'pt'],['Netherlands',122,'nl'],['Belgium',19,'be'],['Scotland',190,'gb'],['Turkey',174,'tr'],['Sweden',147,'se'],['Denmark',39,'dk'],['Norway',125,'no'],['Brazil',26,'br'],['Argentina',9,'ar'],['Colombia',83,'co'],['Australia',12,'au'],['Japan',77,'jp'],['South Korea',87,'kr'],['Romania',140,'ro'],['Jamaica',76,'jm'],['Panama',130,'pa']];
 const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
@@ -596,20 +638,19 @@ function addFromDir(id,quiet){
   if(!quiet)toast(c.name+' added');
 }
 function clubForm(id){
-  const c=id?{...C(id)}:{id:'',name:'',league:'',contact:'',phone:'',notes:'',needs:[]};draft=c;
+  const c=id?{...C(id)}:{id:'',name:'',league:'',notes:'',needs:[],contacts:[]};draft=c;
   open(`<div class="ph"><h2>${id?'Edit club':'New club'}</h2></div>
   <label for="c-name">Club</label><input class="in" id="c-name" value="${esc(c.name)}" placeholder="Sarasota Paradise">
   <label for="c-league">League</label><input class="in" id="c-league" value="${esc(c.league)}" placeholder="USL League One">
-  <div class="two"><div><label for="c-contact">Contact</label><input class="in" id="c-contact" value="${esc(c.contact)}" placeholder="Name, role"></div><div><label for="c-phone">Phone</label><input class="in" id="c-phone" value="${esc(c.phone)}" inputmode="tel"></div></div>
   <label for="c-notes">Notes</label><textarea class="in" id="c-notes">${esc(c.notes)}</textarea>
   <div class="acts"><button class="btn acc" data-a="saveClub">Save club</button>${id?delBtn('delClub',id,'Delete club'):''}</div>`);
 }
 function saveClub(){
   const v=k=>$('#c-'+k).value.trim();if(!v('name')){toast('Add the club name');return}
-  const c={...draft,id:draft.id||uid(),name:v('name'),league:v('league'),contact:v('contact'),phone:v('phone'),notes:v('notes'),needs:draft.needs||[]};
+  const c={...draft,id:draft.id||uid(),name:v('name'),league:v('league'),notes:v('notes'),needs:draft.needs||[],contacts:contactsOf(draft)};
+  delete c.contact;delete c.phone;
   put('clubs',c);clubDetail(c.id);
 }
-
 /* tracker: pitches + deals */
 let pd={club:'',sel:[]};
 function pitchForm(pre){pd={club:pre&&pre.club||'',sel:pre&&pre.player?[pre.player]:[]};drawPitch()}
@@ -676,7 +717,7 @@ function saveDeal(pid,plid){
 }
 function pitchMsg(id){
   const pi=S.pitches.find(p=>p.id===id);const c=C(pi.club)||{name:''};
-  const first=(c.contact||'').split(/[ ,]/)[0];
+  const first=((contactsOf(c)[0]||{}).name||'').split(/[ ,]/)[0];
   const lines=pi.players.map(x=>P(x.id)).filter(Boolean).map(p=>{const l=safeUrl(p.tm)||safeUrl(p.link);return`• ${p.name} (${p.pos}, ${p.born}) ${p.club}${l?'\n  '+l:''}${safeUrl(p.film)?'\n  Film: '+p.film:''}`});
   return`Hey${first?' '+first:''}, a few players for ${c.name} to look at:\n\n${lines.join('\n\n')}\n\nHappy to send more on any of them.`;
 }
@@ -697,8 +738,10 @@ const sure=(t,fn)=>{if(t.dataset.sure)fn();else{t.dataset.sure=1;t.textContent='
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-a]');if(!t)return;
   const d=t.dataset;
-  if(t.closest('nav')&&d.t){tab=d.t;q='';filt='All';render();window.scrollTo(0,0);return}
+  if(t.closest('nav')&&d.t){tab=d.t;q='';filt='All';cq='';cf='All';render();window.scrollTo(0,0);return}
   if(d.f){filt=d.f;render();return}
+  if(d.cf){cf=d.cf;render();return}
+  if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
   if(d.p){playerDetail(d.p);return}
   if(d.t2){targetDetail(d.t2);return}
   if(d.c){clubDetail(d.c);return}
@@ -719,7 +762,11 @@ document.addEventListener('click',async e=>{
     logTouch:()=>{const x=T(id);const h={date:today(),type:draft.type||'Call',note:$('#t-note').value.trim()};const st=x.stage==='Watching'?'Contacted':x.stage;put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:$('#t-next').value});targetDetail(id);toast('Logged')},
     signTarget:()=>{const x=T(id);playerForm(null,{name:x.name,pos:x.pos,born:x.born,club:x.club,tm:x.tm,film:x.film,photo:x.photo,notes:x.notes,fromTarget:x.id})},
     newClub:()=>addClub(),manualClub:()=>{closeEx();clubForm()},editClub:()=>clubForm(id),saveClub,delClub:()=>sure(t,()=>{del('clubs',id);close()}),
-    addNeed:()=>{const pos=$('#n-pos').value.trim().toUpperCase();if(!pos){toast('Add a position');return}const c=C(id);put('clubs',{...c,needs:[{id:uid(),pos,note:$('#n-note').value.trim(),date:today(),filled:false},...(c.needs||[])]});clubDetail(id)},
+    needPanel:()=>needPanel(id),clubMsg:()=>clubMsg(id),addContact:()=>contactForm(id),
+    saveNeed:()=>{if(!draft.pos.length){toast('Pick a position');return}const c=C(id);put('clubs',{...c,needs:[{id:uid(),pos:POSN.filter(p=>draft.pos.includes(p)).join('/'),note:$('#n-note').value.trim(),date:today(),filled:false},...(c.needs||[])]});clubDetail(id);toast('Need added')},
+    saveContact:()=>{const[cid,pid]=id.split('|');const name=$('#p-name').value.trim();if(!name){toast('Add a name');return}const c=C(cid);const ppl=contactsOf(c);const rec={id:pid||uid(),name,role:$('#p-role').value.trim(),phone:$('#p-phone').value.trim(),email:$('#p-email').value.trim()};const contacts=pid?ppl.map(x=>x.id===pid?rec:x):[...ppl,rec];const n={...c,contacts};delete n.contact;delete n.phone;put('clubs',n);clubDetail(cid)},
+    editContact:()=>{const[cid,pid]=id.split('|');contactForm(cid,pid)},
+    delContact:()=>sure(t,()=>{const[cid,pid]=id.split('|');const c=C(cid);const n={...c,contacts:contactsOf(c).filter(x=>x.id!==pid)};delete n.contact;delete n.phone;put('clubs',n);clubDetail(cid)}),
     newPitch:()=>pitchForm(),pitchOne:()=>pitchForm({player:id}),pitchClub:()=>pitchForm({club:id}),makePitch,
     delPitch:()=>sure(t,()=>{del('pitches',id);close()}),
     doneFollow:()=>{put('pitches',{...S.pitches.find(p=>p.id===id),done:true});close();toast('Marked')},
@@ -756,7 +803,7 @@ async function authGo(){
 }
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closeEx()}});
-document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const tmp=document.createElement('div');tmp.innerHTML=rosterView();const nl=tmp.querySelector('#rl'),ol=$('#rl');if(nl&&ol)ol.replaceWith(nl)}});
+document.addEventListener('input',e=>{if(e.target.id==='cq'){cq=e.target.value;const tmp=document.createElement('div');tmp.innerHTML=clubsView();const nl=tmp.querySelector('#cl2'),ol=$('#cl2');if(nl&&ol)ol.replaceWith(nl);return}if(e.target.id==='q'){q=e.target.value;const tmp=document.createElement('div');tmp.innerHTML=rosterView();const nl=tmp.querySelector('#rl'),ol=$('#rl');if(nl&&ol)ol.replaceWith(nl)}});
 boot();
 }
 </script>
