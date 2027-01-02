@@ -354,6 +354,13 @@ nav::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-
 nav{padding:0;border:0;border-radius:50%;background:none;backdrop-filter:none}
 nav button{width:62px;height:62px;padding:0;border-radius:50%;background:#2a2a2e;display:grid;place-items:center}nav svg{width:38px;display:block;color:#fff}#ttl .lw{display:block;width:104px}nav button:active{transform:scale(.94)}
 #panel{background:#0a0a0b;border:0;border-radius:24px 24px 0 0}
+#panel{box-shadow:0 160px 0 #0a0a0b}#panel.tall{height:88%}
+/* logging steps */
+.lt{position:sticky;top:-10px;z-index:3;background:#0a0a0b;margin:0 -18px;padding:10px 18px 12px}.lt .ph{min-height:48px;margin-bottom:12px}.lt .ph h2{font-size:26px}.lb{width:44px;height:44px;flex:none}.lt .hs{height:48px;border-radius:9px;font-size:12px}
+#lg-list .pw{min-height:64px}#lg-list .hs.cb,.lh .hs.cb{width:42px;height:46px}#lg-list .hs.cb div.av,.lh .hs.cb div.av{border-radius:11px;font-size:13px}#lg-list .sec{margin-top:18px}
+.lh{display:flex;align-items:center;gap:11px;margin-bottom:8px}.lh .hs{height:56px;border-radius:10px;font-size:13px}.lh div:last-child{flex:1;min-width:0}.lh b,.lh div>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lh b{font-size:18px;font-weight:700;letter-spacing:-.02em}.lh div:last-child>span{font-size:14px;color:var(--mute)}
+#lg-note{margin-top:8px;height:84px}
+.ll{background:#1b1b1e;border-radius:20px;margin-top:14px;padding:3px 0}.lr2{display:flex;align-items:center;gap:8px;width:100%;height:52px;padding:0 12px 0 16px;font-size:16px;text-align:left}.lr2+*,.lo+*{border-top:1px solid var(--line)}.lr2 span{flex:1;color:#ffffffa8}.lr2 b{font-weight:600}.lr2 svg{width:18px;color:var(--mute)}.lo{padding:0 14px 14px}
 #exSheet{border:0;border-radius:24px 24px 0 0}#band{border-radius:var(--r)}
 .toast{border-radius:var(--r);font-size:15px;white-space:nowrap}
 </style>
@@ -609,7 +616,7 @@ function trackerView(){
 }
 
 /* ---------- panels ---------- */
-const open=h=>{$('#panel').innerHTML='<div class="grab"></div>'+h;$('#sheet').classList.add('open');$('#panel').scrollTop=0};
+const open=h=>{$('#panel').classList.remove('tall');$('#panel').innerHTML='<div class="grab"></div>'+h;$('#sheet').classList.add('open');$('#panel').scrollTop=0};
 const close=()=>{$('#sheet').classList.remove('open');cancelAnimationFrame(G&&G.raf)};
 let draft={};
 
@@ -952,34 +959,50 @@ function saveClub(){
 const WHAT=[['Call','Call'],['Text','Text'],['Meeting','Meeting'],['Film','Sent film'],['Email','Email']];
 const FUP=[['Tomorrow',1],['3 days',3],['1 week',7],['None',0]];
 let lg={};
+// Logging is three quick steps: who, which club, what happened. Steps already known are skipped
 function logForm(pre){
   if(!S.players.length){open(`<div class="ph"><h2>Log</h2></div><p class="sub">Add players to your roster first.</p><div class="acts"><button class="btn acc" data-a="newPlayer">Add a player</button></div>`);return}
-  const ex=pre&&pre.player&&pre.club?dealOf(pre.player,pre.club):null;
-  lg={player:pre&&pre.player||'',club:pre&&pre.club||'',what:'Call',stage:ex?ex.stage:'talking',fup:3,newClub:false};
-  drawLog();
+  lg={player:pre&&pre.player||'',club:pre&&pre.club||'',what:'Call',stage:'talking',fup:3,note:'',newClub:'',more:''};
+  logKnown();drawLog();
+}
+const logKnown=()=>{const ex=lg.player&&lg.club?dealOf(lg.player,lg.club):null;lg.stage=ex?ex.stage:'talking'};
+const lastTouch=p=>Math.max(0,...pitchesFor(p.id).map(d=>d.updated||0));
+function logList(q){
+  const ql=q.trim().toLowerCase(),hit=x=>!ql||x.toLowerCase().includes(ql);
+  const row=(at,pic,a,b,c)=>`<button class="pw" ${at}>${pic}<span class="ab"><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:''}</span>${c?`<span class="pa"><span>${esc(c)}</span></span>`:''}</button>`,box=(t,a)=>a.length?`${t?`<div class="sec">${t}</div>`:''}<div class="ac">${a.join('')}</div>`:'';
+  if(!lg.player){
+    const a=S.players.filter(p=>hit([p.name,p.pos,p.club].join(' '))).sort((x,y)=>lastTouch(y)-lastTouch(x)||x.name.localeCompare(y.name));
+    return box('',a.map(p=>row(`data-lp="${esc(p.id)}"`,headshot(p),p.name,p.club||'No club',pos1(p))))||'<p class="empty">No matches.</p>';
+  }
+  const p=P(lg.player),cr=c=>`<span class="hs cb">${clubAv(c)}</span>`,all=S.clubs.filter(c=>hit(c.name+' '+(c.league||''))).sort((a,b)=>a.name.localeCompare(b.name));
+  const talk=all.filter(c=>dealOf(p.id,c.id)),want=all.filter(c=>!talk.includes(c)&&openOf(c).some(n=>posFits(p.pos,n.pos))),rest=all.filter(c=>!talk.includes(c)&&!want.includes(c));
+  const cap=x=>x[0].toUpperCase()+x.slice(1),at=c=>`data-lc="${esc(c.id)}"`;
+  return box('In talks',talk.map(c=>row(at(c),cr(c),c.name,c.league,cap(dealOf(p.id,c.id).stage))))+box('Need his position',want.map(c=>row(at(c),cr(c),c.name,c.league,'Needs '+openOf(c).find(n=>posFits(p.pos,n.pos)).pos)))+box(talk.length||want.length?'All clubs':'',rest.map(c=>row(at(c),cr(c),c.name,c.league)))
+    +(ql&&!S.clubs.some(c=>c.name.toLowerCase()===ql)?`<button class="btn ghost" style="margin-top:12px" data-ln="${esc(q.trim())}">Add ${esc(q.trim())} as a new club</button>`:'');
 }
 function drawLog(){
-  const pls=[...S.players].sort((a,b)=>(b.id===lg.player)-(a.id===lg.player)||a.name.localeCompare(b.name));
-  const cls=[...S.clubs].sort((a,b)=>{const ua=dealOf(lg.player,a.id)?0:1,ub=dealOf(lg.player,b.id)?0:1;return(b.id===lg.club)-(a.id===lg.club)||ua-ub||a.name.localeCompare(b.name)});
-  open(`<div class="ph"><h2>Log</h2></div>
-  <label>Player</label><div class="chips lgc" data-lg="player">${pls.map(p=>`<button class="chip ${p.id===lg.player?'on':''}" data-v="${esc(p.id)}">${av(p,'width:22px;height:22px;font-size:9px')} ${esc(p.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>
-  <label>Club</label><div class="chips lgc" data-lg="club">${cls.map(c=>`<button class="chip ${c.id===lg.club?'on':''}" data-v="${esc(c.id)}">${clubAv(c,'width:22px;height:22px;font-size:9px')} ${esc(c.name)}</button>`).join('')}<button class="chip ${lg.newClub?'on':''}" data-v="__new">+ New</button></div>
-  <div id="lg-new" style="display:${lg.newClub?'block':'none'}"><input class="in" id="lg-newname" placeholder="Club name" style="margin-top:8px"></div>
-  <label>What happened</label>${optRow('what',WHAT,lg.what)}
-  <input class="in" id="lg-note" aria-label="Note" placeholder="Liked him, wants film" style="margin-top:8px">
-  ${stagePick('class="lgc" data-lg="stage"',STG,lg.stage,'dead')}
-  <label>Follow up</label>${optRow('fup',FUP,lg.fup)}
-  <div class="acts"><button class="btn acc" data-a="saveLog">Save log</button></div>`);
+  const back=`<button class="ib lb" data-lback="1" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  const p=P(lg.player),club=lg.club||lg.newClub;
+  if(!p||!club){
+    const n=p?S.clubs.length:S.players.length;
+    open(`<div class="lt"><div class="ph">${p?back:''}<h2>${p?'Which club?':'Who is it about?'}</h2>${p?headshot(p):''}</div>${n>6||p?`<input class="search" id="lg-q" placeholder="${n?`Search ${n} ${p?'clubs':'players'}`:'Type the club name'}" autocomplete="off">`:''}</div><div id="lg-list">${logList('')}</div>`);
+    $('#panel').classList.add('tall');const q=$('#lg-q');if(q)q.addEventListener('input',()=>{$('#lg-list').innerHTML=logList(q.value);$('#panel').scrollTop=0});return;
+  }
+  const c=C(lg.club)||{name:lg.newClub},fl=(FUP.find(x=>x[1]===lg.fup)||['None'])[0],fv=lg.fup?(lg.fup===1?'Tomorrow':'In '+fl):'None';
+  const line=(k,l,v,ed)=>lg.more===k?`<div class="lo">${ed}</div>`:`<button class="lr2" data-lmore="${k}"><span>${l}</span><b>${esc(v)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  open(`<div class="lh"><button class="ib lb" data-lback="1" aria-label="Back">${back.slice(back.indexOf('<svg'),back.indexOf('</button>'))}</button>${headshot(p)}<span class="hs cb">${clubAv(c)}</span><div><b>${esc(p.name)}</b><span>${esc(c.name)}</span></div></div>
+  <label>What happened?</label>${optRow('what',WHAT,lg.what)}
+  <textarea class="in" id="lg-note" aria-label="Note" placeholder="Liked him, wants film">${esc(lg.note)}</textarea>
+  <div class="ll">${line('stage','Stage',lg.stage[0].toUpperCase()+lg.stage.slice(1),stagePick('class="lgc" data-lg="stage"',STG,lg.stage,'dead'))}${line('fup','Follow up',fv,`<label style="margin-top:12px">Follow up</label>${optRow('fup',FUP,lg.fup)}`)}</div>
+  <div class="acts"><button class="btn acc" data-a="saveLog">Save</button></div>`);
+  $('#panel').classList.remove('tall');$('#lg-note').addEventListener('input',e=>lg.note=e.target.value);
+  ['stage','fup'].forEach(k=>{const e=$(`#panel [data-lg=${k}]`);if(e)e.addEventListener('click',v=>{if(v.target.closest('[data-v]'))setTimeout(()=>{lg.more='';drawLog()},160)})});
 }
 function saveLog(){
   let club=lg.club;
-  if(lg.newClub){const n=$('#lg-newname').value.trim();if(!n){toast('Name the club');return}const c={id:uid(),name:n,league:'',notes:'',needs:[],contacts:[]};put('clubs',c);club=c.id}
-  if(!lg.player){toast('Pick a player');return}if(!club){toast('Pick a club');return}
-  const touch={date:today(),type:lg.what,note:$('#lg-note').value.trim()};
-  const next=lg.fup?plus(+lg.fup):'';
-  const ex=dealOf(lg.player,club);
-  const d=ex?{...ex,stage:lg.stage,touches:[touch,...(ex.touches||[])],next}:{id:uid(),player:lg.player,club,stage:lg.stage,touches:[touch],next};
-  put('pitches',d);close();toast('Logged');
+  if(!club){const c={id:uid(),name:lg.newClub,league:'',notes:'',needs:[],contacts:[]};put('clubs',c);club=c.id}
+  const touch={date:today(),type:lg.what,note:lg.note.trim()},next=lg.fup&&!['signed','dead'].includes(lg.stage)?plus(+lg.fup):'',ex=dealOf(lg.player,club);
+  put('pitches',ex?{...ex,stage:lg.stage,touches:[touch,...(ex.touches||[])],next}:{id:uid(),player:lg.player,club,stage:lg.stage,touches:[touch],next});close();toast('Logged');
 }
 function dealView(id){
   const d=S.pitches.find(x=>x.id===id);if(!d)return;
@@ -1157,6 +1180,11 @@ document.addEventListener('click',async e=>{
   if(t.closest('nav')&&d.t){go(d.t);return}
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
   if(d.go){go(d.go);return}
+  if(d.lp){lg.player=d.lp;logKnown();drawLog();return}
+  if(d.lc){lg.club=d.lc;lg.newClub='';logKnown();drawLog();return}
+  if(d.ln){lg.newClub=d.ln;lg.club='';logKnown();drawLog();return}
+  if(d.lmore){lg.more=d.lmore;drawLog();return}
+  if(d.lback){if(lg.club||lg.newClub){lg.club='';lg.newClub=''}else lg.player='';lg.more='';drawLog();return}
   if(d.tick){const[a,b]=d.tick.split('|');togglePay(a,b);return}
   if(d.pay){const[a,b]=d.pay.split('|');payForm(a,b);return}
   if(d.cost){costForm(d.cost);return}
