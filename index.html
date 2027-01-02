@@ -529,11 +529,13 @@ async function refreshPlayer(id,btn){
     toast(changed.length?'Updated '+changed.join(', '):'Already up to date');
   }catch(e){btn.disabled=false;btn.textContent='Refresh';toast('Could not reach Transfermarkt')}
 }
+// Transfermarkt sends 30/06/2030; show Jun 2030
+const niceEnd=v=>{const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m&&+m[2]<=12?new Date(+m[3],m[2]-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}):v||''};
 function playerDetail(id){
   const p=P(id);if(!p)return;
   const ps=pitchesFor(id);
   const L=[['Transfermarkt',p.tm],['Link',p.link],['Film',p.film]].filter((x,i,a)=>safeUrl(x[1])&&!(i===1&&x[1]===a[0][1]));
-  const facts=[[p.pos||'Not set','Position'],[p.born||'Not set','Born'],[p.contract||(p.status==='Free Agent'?'None':'Not set'),'Contract']];
+  const facts=[[p.pos||'Not set','Position'],[p.born||'Not set','Born'],[niceEnd(p.contract)||(p.status==='Free Agent'?'None':'Not set'),'Contract']];
   open(`<div class="pro">${av(p,'font-size:28px')}<div><h2>${esc(p.name)}</h2><div class="sub">${flags(p.flags)} ${esc(p.club)}</div><div class="sub">${esc([p.status,p.nat].filter(Boolean).join(', '))}</div></div></div>
   <div class="facts">${facts.map(([v,l])=>`<div><b>${esc(v).replace(/\//g,'/<wbr>')}</b><span>${l}</span></div>`).join('')}</div>
   <button class="btn acc" style="margin-top:12px" data-a="pitchOne" data-id="${esc(id)}">Log a conversation</button>
