@@ -82,7 +82,7 @@ nav button.on{background:var(--ink);color:#000}
 <header><h1 id="ttl">Roster</h1><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <main id="view"><p class="empty">Loading…</p></main>
 </div>
-<nav id="nav"><button data-t="roster" class="on">Roster</button><button data-t="targets">Targets</button><button data-t="clubs">Clubs</button><button data-t="tracker">Tracker</button><button data-t="ai">AI</button></nav>
+<nav id="nav"><button data-t="roster" class="on">Roster</button><button data-t="targets">Targets</button><button data-t="clubs">Network</button><button data-t="tracker">Tracker</button><button data-t="ai">AI</button></nav>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:20;display:none;background:#000c;backdrop-filter:blur(6px)}
@@ -291,7 +291,7 @@ const delBtn=(a,id,label)=>`<button class="btn red" data-a="${a}" data-id="${esc
 
 /* ---------- main views ---------- */
 function render(){
-  $('#ttl').textContent={roster:'Roster',targets:'Targets',clubs:'Clubs',tracker:'Tracker',ai:'Assistant'}[tab];$('#addBtn').style.display=tab==='ai'||!S[{roster:'players',targets:'targets',clubs:'clubs',tracker:'pitches'}[tab]].length?'none':'';
+  $('#ttl').textContent={roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',ai:'Assistant'}[tab];$('#addBtn').style.display=tab==='ai'||!S[{roster:'players',targets:'targets',clubs:'clubs',tracker:'pitches'}[tab]].length?'none':'';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   $('#view').innerHTML={roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
   const s=$('#q');if(s){s.value=q}
