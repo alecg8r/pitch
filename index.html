@@ -287,6 +287,16 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 #panel .chips{padding:0;flex-wrap:wrap}#panel .chips[data-lg=player],#panel .chips[data-lg=club]{flex-wrap:nowrap;margin-right:-18px;padding-right:18px}
 #panel #p-lab{flex-wrap:nowrap;margin-right:-18px;padding-right:18px}
 #panel #p-lab .chip.on{background:var(--acc);color:var(--on)}
+/* search bar with filters inside */
+.sb{position:relative}.sb .search{width:100%;padding-right:60px}
+.fb{position:absolute;right:0;top:0;width:56px;height:100%;padding:0;display:grid;place-items:center;color:#b4b4bd}.fb svg{width:22px;height:22px}.fb.on svg{margin-right:6px}.fb.on{color:var(--acc)}
+.fb b{position:absolute;right:4px;top:4px;min-width:17px;height:17px;line-height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:var(--on);font-size:11px;font-weight:800;text-align:center}
+.fh{display:flex;justify-content:space-between;align-items:center}.fh button{height:44px;padding:0 4px 0 20px;color:var(--acc);font-size:15px;font-weight:600}
+.fl .row{min-height:50px;gap:12px;text-align:left;font-size:16px;font-weight:500}.fl .row>span{flex:1}.fl em{font-style:normal;color:var(--mute);font-size:15px}
+.fl i{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #ffffff3d;flex:none}.fl [aria-pressed=true] i{box-shadow:none;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0626' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}
+.fgo{position:sticky;bottom:0;margin:0 -18px;padding:20px 18px 2px;background:linear-gradient(#0a0a0b00,#0a0a0b 20px)}
+/* cards fade out behind the tab bar */
+nav::before{content:"";position:absolute;z-index:-1;left:-12px;right:-12px;top:-26px;bottom:-60px;background:linear-gradient(#0000,#000 34px);pointer-events:none}nav::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:#26262a}
 /* home */
 #home{padding-left:24px;padding-right:24px}
 #home .mk{width:86px;margin:0 0 auto;padding-top:calc(64px + env(safe-area-inset-top));box-sizing:content-box}#home .mk svg{display:block;width:100%}
@@ -416,7 +426,7 @@ async function readPhoto(file){
 }
 
 /* ---------- helpers ---------- */
-let tab='roster',q='',filt='All';
+let tab='roster',q='';
 const P=id=>S.players.find(p=>p.id===id);
 const C=id=>S.clubs.find(c=>c.id===id);
 const T=id=>S.targets.find(t=>t.id===id);
@@ -440,20 +450,35 @@ function render(){
   $('#ttl').textContent={roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',ai:'Assistant'}[tab];$('#addBtn').style.display=tab==='ai'||!S[{roster:'players',targets:'targets',clubs:'clubs',tracker:'pitches'}[tab]].length?'none':'';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   $('#view').innerHTML={roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
-  const s=$('#q');if(s){s.value=q}
+  const s=$('#q');if(s){s.value=q}const sc=$('#cq');if(sc){sc.value=cq}
 }
 const emptyV=(msg,btn,a)=>`<div class="empty"><p>${msg}</p><div class="acts"><button class="btn acc" data-a="${a}">${btn}</button></div></div>`;
 
+// Filters live behind the icon in the search bar. Within a group any match counts, across groups all must match
+const FL={roster:{},clubs:{}};
+const FDEF={
+  roster:()=>[['Label',LABELS,(p,v)=>labelsOf(p).includes(v)],['Status',STATUS.filter(x=>x!=='Free Agent'),(p,v)=>p.status===v],['Position',GROUPS,(p,v)=>p.grp===v]],
+  clubs:()=>[['Show',['Has needs','In talks'],(c,v)=>v==='Has needs'?openOf(c).length>0:S.pitches.some(d=>d.club===c.id&&d.stage!=='dead')],['League',[...new Set(S.clubs.map(c=>c.league).filter(Boolean))].sort(),(c,v)=>c.league===v]]};
+const fItems=()=>S[tab==='clubs'?'clubs':'players'];
+const fCount=()=>Object.values(FL[tab]).reduce((n,a)=>n+a.length,0);
+const fPass=(t,x)=>FDEF[t]().every(([g,,is])=>{const on=(FL[t][g]||[]);return!on.length||on.some(v=>is(x,v))});
+const searchBar=(id,ph)=>{const n=fCount();return`<div class="sb"><input class="search" id="${id}" placeholder="${ph}" autocomplete="off"><button class="fb ${n?'on':''}" data-a="filters" aria-label="Filters${n?', '+n+' on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>${n?`<b>${n}</b>`:''}</button></div>`};
+function filterSheet(){
+  const items=fItems(),hit=items.filter(x=>fPass(tab,x)).length,noun=tab==='clubs'?'club':'player';
+  const top=$('#sheet').classList.contains('open')?$('#panel').scrollTop:0;
+  open(`<div class="ph fh"><h2>Filters</h2>${fCount()?'<button data-a="clearF">Clear</button>':''}</div>${FDEF[tab]().map(([g,opts,is])=>{
+    const on=FL[tab][g]||[],o=opts.map(v=>[v,items.filter(x=>is(x,v)).length]).filter(([v,n])=>n||on.includes(v));
+    return o.length?`<div class="sec">${g}</div><div class="list fl">${o.map(([v,n])=>`<button class="row" data-fg="${g}" data-fv="${esc(v)}" aria-pressed="${on.includes(v)}"><span>${esc(v)}</span><em>${n}</em><i></i></button>`).join('')}</div>`:''}).join('')}
+  <div class="fgo"><button class="btn acc" data-a="closeF">Show ${hit} ${noun}${hit===1?'':'s'}</button></div>`);
+  $('#panel').scrollTop=top;
+}
 function rosterView(){
   if(!S.players.length)return emptyV('Your signed players live here.','Add your first player','newPlayer');
-  const used=LABELS.filter(l=>l!=='free agent'&&S.players.some(p=>labelsOf(p).includes(l)));
-  const F=['All',...used,'Free Agent','College','Pro','Forward','Midfielder','Defender','Goalkeeper'];
   const ql=q.trim().toLowerCase();
-  const list=S.players.filter(p=>(filt==='All'||p.status===filt||p.grp===filt||labelsOf(p).includes(filt.toLowerCase()))&&(!ql||[p.name,p.pos,p.club].join(' ').toLowerCase().includes(ql)))
+  const list=S.players.filter(p=>fPass('roster',p)&&(!ql||[p.name,p.pos,p.club].join(' ').toLowerCase().includes(ql)))
     .sort((a,b)=>STG.indexOf(bestDeal(b.id))-STG.indexOf(bestDeal(a.id))||a.name.localeCompare(b.name));
   wOpen(list);
-  return`<input class="search" id="q" placeholder="Search ${S.players.length} player${S.players.length>1?'s':''}" autocomplete="off">
-  <div class="chips">${F.map(f=>`<button class="chip ${f===filt?'on':''}" data-f="${f}">${GROUPS.includes(f)?f+'s':f}</button>`).join('')}</div>
+  return`${searchBar('q',`Search ${S.players.length} player${S.players.length===1?'':'s'}`)}
   ${wal('rl',list.map(playerCard).join(''))}`;
 }
 // Wallet: cards stack, tap one to open it. Furthest live deal sorts first
@@ -498,7 +523,7 @@ function targetsView(){
   ${closed.length?`<button class="chip" data-a="toggleClosed">${showClosed?'Hide':'Show'} ${closed.length} closed</button>${showClosed?wal('tc',closed.map(targetCard).join('')):''}`:''}`;
 }
 
-let cq='',cf='All';
+let cq='';
 const contactsOf=c=>c.contacts||(c.contact?[{id:'c0',name:c.contact,role:'',phone:c.phone||''}]:[]);
 // WhatsApp needs the country code. A plain 10 digit number is treated as US/Canada.
 const waNum=v=>{const t=String(v||'').trim();let d=t.replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(!t.startsWith('+')&&d.length===10)d='1'+d;return d};
@@ -511,12 +536,10 @@ function clubCard(c){
 }
 function clubsView(){
   if(!S.clubs.length)return emptyV('Add the clubs you pitch to, your people there, and what they need.','Add your first club','newClub');
-  const lgs=[...new Set(S.clubs.map(c=>c.league).filter(Boolean))].slice(0,6);
   const ql=cq.trim().toLowerCase();
-  const list=S.clubs.filter(c=>(cf==='All'||(cf==='Has needs'?openOf(c).length:c.league===cf))&&(!ql||[c.name,c.league,...contactsOf(c).map(x=>x.name)].join(' ').toLowerCase().includes(ql))).sort((x,y)=>x.name.localeCompare(y.name));
+  const list=S.clubs.filter(c=>fPass('clubs',c)&&(!ql||[c.name,c.league,...contactsOf(c).map(x=>x.name)].join(' ').toLowerCase().includes(ql))).sort((x,y)=>x.name.localeCompare(y.name));
   wOpen(list);
-  return`<input class="search" id="cq" placeholder="Search your clubs" autocomplete="off" value="${esc(cq)}">
-  <div class="chips">${['All','Has needs',...lgs].map(f=>`<button class="chip ${f===cf?'on':''}" data-cf="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+  return`${searchBar('cq',`Search ${S.clubs.length} club${S.clubs.length===1?'':'s'}`)}
   ${wal('cl2',list.map(clubCard).join(''))}`;
 }
 function needCard(n){
@@ -960,10 +983,9 @@ const sure=(t,fn)=>{if(t.dataset.sure)fn();else{t.dataset.sure=1;t.textContent='
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-a]');if(!t)return;
   const d=t.dataset;
-  if(t.closest('nav')&&d.t){tab=d.t;q='';filt='All';cq='';cf='All';render();window.scrollTo(0,0);return}
-  if(d.f){filt=d.f;render();return}
-  if(d.cf){cf=d.cf;render();return}
+  if(t.closest('nav')&&d.t){tab=d.t;q='';cq='';render();window.scrollTo(0,0);return}
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
+  if(d.fg){const a=FL[tab][d.fg]||[];FL[tab][d.fg]=a.includes(d.fv)?a.filter(x=>x!==d.fv):[...a,d.fv];render();filterSheet();return}
   if(d.wc){openW[tab]=openW[tab]===d.wc?'':d.wc;document.querySelectorAll('.wc').forEach(x=>{const on=x.dataset.card===openW[tab];x.classList.toggle('op',on);x.firstElementChild.setAttribute('aria-expanded',on)});return}
   if(d.p){playerDetail(d.p);return}
   if(d.t2){targetDetail(d.t2);return}
@@ -980,6 +1002,7 @@ document.addEventListener('click',async e=>{
   if(d.addall){const ids=(dirCache['lg:'+d.addall]||[]).filter(x=>!have(x));ids.forEach(x=>addFromDir(x,true));toast(ids.length+' clubs added');t.remove();document.querySelectorAll('[data-addc]').forEach(b=>b.outerHTML='<span class="st signed">added</span>');return}
   const a=d.a,id=d.id;if(!a)return;
   ({
+    filters:()=>filterSheet(),clearF:()=>{FL[tab]={};render();filterSheet()},closeF:()=>close(),
     newPlayer:()=>addPlayer(),refresh:()=>refreshPlayer(id,t),fromTm:()=>{const u=$('#a-tm').value.trim();playerForm(null,{tm:u,name:tmName(u)});fillFromTm(u)},manual:()=>playerForm(),editPlayer:()=>playerForm(id),savePlayer,delPlayer:()=>sure(t,()=>{del('players',id);close()}),
     newTarget:()=>addTarget(),tManual:()=>targetForm(),tFromTm:()=>{const u=$('#a-tm').value.trim();targetForm(null,{tm:u,name:tmName(u)});fillTarget(u)},toggleClosed:()=>{showClosed=!showClosed;render()},editTarget:()=>targetForm(id),saveTarget,delTarget:()=>sure(t,()=>{del('targets',id);close()}),
     logTouch:()=>{const x=T(id);const h={date:today(),type:lg.what||'Call',note:$('#t-note').value.trim()};const st=tst(x)==='Watching'&&lg.what!=='Watched a game'?'Contacted':tst(x);put('targets',{...x,stage:st,touches:[h,...(x.touches||[])],next:lg.fup?plus(+lg.fup):''});targetDetail(id);toast('Logged')},
