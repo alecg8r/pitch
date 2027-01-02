@@ -10,12 +10,13 @@ const J = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
 const all = JSON.parse(readFileSync(at("../tests/assistant/answers.json"), "utf8"));
 const use = ["log-messy", "log-many", "ask-two-players", "w-pitch", "w-push", "w-spanish", "q-today", "q-owed", "money-deal", "target-new", "s-send"];
 const rec = Object.fromEntries(use.map((id) => { const c = cases.find((x) => x.id === id); return [c.say, all[id + "#0"]]; }));
+rec["Luca Brandt, free agent winger"] = all["c-pick-luca#1"];
 swap("<title>Agentside</title>", `<title>Agentside assistant preview</title>\n<meta name="claude:search" content="A working preview of the assistant in Agentside, a phone app for football agents. Type what happened on a call and it fills in the log, ask where a player stands, or have it write a message to a club. Black with purple, made-up players and clubs.">`);
 s = s.replace(/<link rel="(icon|apple-touch-icon|manifest)"[^>]*>\n/g, "");
 swap("const LK='pitch.dev';", "const LK='agentside.preview2';"); swap("const AK='pitch.chat'", "const AK='agentside.preview2.chat'");
 swap("boot();\n}\n</script>", "boot();$('#home').classList.add('gone');go('ai');window.AGENTSIDE_DRAW=()=>{if(tab==='ai'&&!AI.log.length)render()};\n}\n</script>");
 swap('<div id="ask"><form id="askF">', '<div id="ask"><p id="pvn"></p><form id="askF">');
-swap("#ask form{", "#pvn{max-width:488px;margin:0 auto 7px;font-size:13px;color:var(--mute);text-align:center}\n#ask form{");
+swap("#ask form{", "#app.ait #view{padding-bottom:124px}\n#pvn{max-width:488px;margin:0 auto 7px;font-size:13px;color:var(--mute);text-align:center}\n#ask form{");
 swap("<style>\n:root{--bg:#000", `<script>
 // Preview only. Made-up data, kept apart from the real app's
 {
@@ -28,7 +29,7 @@ const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const moved=v=>{const n=Math.round((new Date().setHours(0,0,0,0)-day(RECDAY))/864e5);return JSON.parse(JSON.stringify(v).replace(/"(20\\d\\d-\\d\\d-\\d\\d)"/g,(z,s)=>{const d=day(s);d.setDate(d.getDate()+n);return'"'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'"'}))};
 const NOTE={wait:'Preview, made-up players. Connecting to Claude...',live:'Preview, made-up players. Live answers from Claude, on your Claude plan.',rec:'Preview, made-up players. Recorded answers, not live.'};
 let mode='wait',sample=null;
-const set=m=>{mode=m;const e=document.getElementById('pvn');if(e)e.textContent=NOTE[m];window.AGENTSIDE_NOTE=m==='rec'?'This view can\\'t reach Claude, so tap an example. Each shows the answer Claude gave in testing.':'In the real app, your message and your player and club info go to Claude, made by Anthropic, to answer. Saved phone numbers and photos stay on your phone.';window.AGENTSIDE_EXAMPLES=m==='rec'?Object.keys(REC):null;if(window.AGENTSIDE_DRAW)window.AGENTSIDE_DRAW()};
+const set=m=>{mode=m;const e=document.getElementById('pvn');if(e)e.textContent=NOTE[m];window.AGENTSIDE_NOTE=m==='rec'?'This view can\\'t reach Claude, so tap an example. Each shows the answer Claude gave in testing.':'In the real app, your message and your player and club info go to Claude, made by Anthropic, to answer. Saved phone numbers and photos stay on your phone.';window.AGENTSIDE_EXAMPLES=m==='rec'?Object.keys(REC).slice(0,6):null;if(window.AGENTSIDE_DRAW)window.AGENTSIDE_DRAW()};
 const ready=(async()=>{try{sample=window.claude&&await window.claude.use('sample')}catch(e){}set(sample?'live':'rec')})();
 document.addEventListener('DOMContentLoaded',()=>set(mode));
 window.AGENTSIDE_ASK=async({book,turns})=>{
@@ -44,7 +45,7 @@ window.AGENTSIDE_ASK=async({book,turns})=>{
   }
   await new Promise(r=>setTimeout(r,700));
   const t=key(turns[turns.length-1].content.replace(/^\\[App\\][^\\n]*\\n/,'')),k=Object.keys(REC).find(x=>key(x)===t);
-  return JSON.stringify(k?moved(REC[k]):{reply:'This view can\\'t reach Claude, so I only have recorded answers. Try one of these.',options:Object.keys(REC).filter(x=>x.length<=80).slice(0,4)});
+  return JSON.stringify(k?moved(REC[k]):{reply:'This view can\\'t reach Claude, so I only have recorded answers. Try one of these.',options:Object.keys(REC).filter(x=>x.length<=80&&!/,.*winger/.test(x)).slice(0,5)});
 };
 // Club search needs the real app, so the preview has one made-up club to find
 const real=window.fetch;window.fetch=(u,o)=>/supabase\\.co/.test(String(u))?Promise.resolve(new Response(JSON.stringify(/clubs\\?q=/.test(u)?[{id:'90001',name:'Fort Kessler FC',league:'USL League One',country:'USA',logo:'',tm:''}]:{error:'preview'}))):real(u,o);
