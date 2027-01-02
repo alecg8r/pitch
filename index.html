@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Agentside</title>
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="agentside-icon-2.png">
 <link rel="manifest" href="manifest.json?v=3">
@@ -225,6 +226,7 @@ header h1,.ph h2,.hero h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
 .links a{height:44px;border-radius:var(--r);background:var(--fill);border:0;font-size:15px}
 .acts3 button{height:68px;border-radius:var(--r);background:var(--fill);border:0;gap:6px}
 .acts3 svg{width:20px;height:20px;color:var(--acc)}
+a.btn{display:flex;align-items:center;justify-content:center}
 /* choices */
 .chips{gap:6px}.seg{gap:6px}
 .chip,.seg button{height:38px;padding:0 14px;border-radius:var(--r);border:0;background:var(--fill);color:var(--mute);font-size:15px;font-weight:500}
@@ -428,6 +430,9 @@ function targetsView(){
 
 let cq='',cf='All';
 const contactsOf=c=>c.contacts||(c.contact?[{id:'c0',name:c.contact,role:'',phone:c.phone||''}]:[]);
+// WhatsApp needs the country code. A plain 10 digit number is treated as US/Canada.
+const waNum=v=>{const t=String(v||'').trim();let d=t.replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(!t.startsWith('+')&&d.length===10)d='1'+d;return d};
+const waBtn=(v,cls='btn acc')=>{const n=waNum(v);return n?`<a class="${cls}" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a>`:''};
 const openOf=c=>(c.needs||[]).filter(n=>!n.filled);
 function clubsView(){
   if(!S.clubs.length)return emptyV('Add the clubs you pitch to, your people there, and what they need.','Add your first club','newClub');
@@ -577,7 +582,7 @@ function savePlayer(){
 /* targets */
 function targetDetail(id){
   const x=T(id);if(!x)return;const st=tst(x);
-  const links=[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1]));const wa=(x.phone||'').replace(/\D/g,'');
+  const links=[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1]));const wa=waNum(x.phone);
   open(`<div class="hero">${av(x,'width:64px;height:64px')}<div><h2>${esc(x.name)}</h2><div class="sub" style="white-space:normal">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(', '))}</div></div></div>
   ${tbar(st).replace('max-width:150px;','')}
   <label>Stage</label><div class="chips" id="t-stage">${TSTAGE.map(s=>`<button class="chip ${s===st?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
@@ -644,7 +649,7 @@ function clubDetail(id){
   const ppl=contactsOf(c),needs=c.needs||[];
   const pitched=S.pitches.filter(d=>d.club===id&&P(d.player));
   open(`<div class="hero">${clubAv(c,'width:64px;height:64px')}<div><h2>${esc(c.name)}</h2><div class="sub">${esc([c.league,c.country].filter(Boolean).join(', '))}</div></div></div>
-  <div class="acts3"><button data-a="clubMsg" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Message</button><button data-a="needPanel" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add need</button><button data-a="pitchClub" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h4L19 9l-4-4L5 15z"/></svg>Log</button></div>
+  <div class="acts3"><button data-a="clubMsg" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>WhatsApp</button><button data-a="needPanel" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add need</button><button data-a="pitchClub" data-id="${esc(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h4L19 9l-4-4L5 15z"/></svg>Log</button></div>
   <div class="sec">People</div>
   <div class="faces">${ppl.map(p=>`<button data-ct="${esc(id)}|${esc(p.id)}"><div class="av">${esc(ini(p.name))}</div>${esc(p.name.split(' ')[0])}<div class="sub">${esc(p.role||'')}</div></button>`).join('')}<button data-a="addContact" data-id="${esc(id)}"><div class="av" style="background:var(--fill);color:var(--acc)">＋</div>Add</button></div>
   ${needs.length?`<div class="sec">Needs</div>${needs.map(n=>{const m=n.filled?[]:S.players.filter(p=>posFits(p.pos,n.pos));return`<div class="need" style="${n.filled?'opacity:.45':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span style="font-weight:700;font-size:20px">${esc(n.pos)}</span> <span class="yr">${fmtD(n.date)}</span></div><button class="st ${n.filled?'signed':'trial'}" data-fill="${esc(id)}|${esc(n.id)}">${n.filled?'filled':'open'}</button></div>${n.note?`<div class="sub" style="white-space:normal">${esc(n.note)}</div>`:''}${m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(id)}|${esc(p.id)}">${av(p)}${esc(p.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>`:(!n.filled?'<div class="hint">No one on your roster fits yet.</div>':'')}</div>`}).join('')}`:''}
@@ -670,17 +675,17 @@ function contactForm(cid,pid){
   <div class="acts"><button class="btn acc" data-a="saveContact" data-id="${esc(cid)}|${esc(pid||'')}">Save</button>${pid?`<button class="btn red" data-a="delContact" data-id="${esc(cid)}|${esc(pid)}">Delete contact</button>`:''}</div>`);
 }
 function contactView(cid,pid){
-  const c=C(cid),p=contactsOf(c).find(x=>x.id===pid);if(!p)return;const wa=(p.phone||'').replace(/[^\d]/g,'');
+  const c=C(cid),p=contactsOf(c).find(x=>x.id===pid);if(!p)return;const wa=waNum(p.phone);
   open(`<div class="hero"><div class="av" style="width:64px;height:64px;font-size:20px">${esc(ini(p.name))}</div><div><h2>${esc(p.name)}</h2><div class="sub">${esc([p.role,c.name].filter(Boolean).join(', '))}</div></div></div>
-  <div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:${esc(p.phone)}">Call ${esc(p.phone)}</a>`:''}${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:''}</div>
-  ${!wa&&!p.email?'<p class="sub">No phone or email yet.</p>':''}
-  <div class="acts"><button class="btn ghost" data-a="editContact" data-id="${esc(cid)}|${esc(pid)}">Edit</button><button class="btn ghost" data-c="${esc(cid)}">Back to ${esc(c.name)}</button></div>`);
+  ${wa||p.email?`<div class="kv">${wa?`<div><span>Phone</span><span>${esc(p.phone)}</span></div>`:''}${p.email?`<div><span>Email</span><span><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></span></div>`:''}</div>`:''}
+  ${!wa?'<p class="sub">Add a phone number for WhatsApp.</p>':''}
+  <div class="acts">${waBtn(p.phone)}<button class="btn ghost" data-a="editContact" data-id="${esc(cid)}|${esc(pid)}">Edit</button><button class="btn ghost" data-c="${esc(cid)}">Back to ${esc(c.name)}</button></div>`);
 }
 function clubMsg(id){
   const c=C(id),ppl=contactsOf(c).filter(p=>(p.phone||'').replace(/\D/g,''));
   if(!ppl.length){toast('Add a contact with a phone first');contactForm(id);return}
-  if(ppl.length===1){window.open('https://wa.me/'+ppl[0].phone.replace(/\D/g,''),'_blank');return}
-  open(`<div class="ph"><h2>Message who?</h2></div><div class="list">${ppl.map(p=>`<a class="row" href="https://wa.me/${p.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:var(--ink)"><div class="av">${esc(ini(p.name))}</div><div class="rb"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.role||'')}</div></div><span class="yr">WhatsApp</span></a>`).join('')}</div>`);
+  if(ppl.length===1){window.open('https://wa.me/'+waNum(ppl[0].phone),'_blank');return}
+  open(`<div class="ph"><h2>Message who?</h2></div><div class="list">${ppl.map(p=>`<a class="row" href="https://wa.me/${waNum(p.phone)}" target="_blank" rel="noopener" style="color:var(--ink)"><div class="av">${esc(ini(p.name))}</div><div class="rb"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.role||'')}</div></div><span class="yr">WhatsApp</span></a>`).join('')}</div>`);
 }
 const TMC=[['USA',184,'us'],['England',189,'gb'],['Canada',80,'ca'],['Mexico',110,'mx'],['Spain',157,'es'],['Germany',40,'de'],['Italy',75,'it'],['France',50,'fr'],['Portugal',136,'pt'],['Netherlands',122,'nl'],['Belgium',19,'be'],['Scotland',190,'gb'],['Turkey',174,'tr'],['Sweden',147,'se'],['Denmark',39,'dk'],['Norway',125,'no'],['Brazil',26,'br'],['Argentina',9,'ar'],['Colombia',83,'co'],['Australia',12,'au'],['Japan',77,'jp'],['South Korea',87,'kr'],['Romania',140,'ro'],['Jamaica',76,'jm'],['Panama',130,'pa']];
 const dir=async qs=>{const r=await fetch(SB_URL+'/functions/v1/clubs?'+qs,{headers:{apikey:SB_KEY}});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'failed');return j};
