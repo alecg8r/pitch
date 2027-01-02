@@ -79,10 +79,10 @@ nav button.on{background:var(--ink);color:#000}
 <h1 class="wm">agentside</h1><p>Every deal, in your pocket.</p>
 <button class="btn acc" id="enter">Enter</button></section>
 <div id="app">
-<header><h1 id="ttl">Roster</h1><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<header><button class="ib" id="backBtn" aria-label="Back to home" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ttl">Home</h1><button class="ib" id="setBtn" aria-label="Edit you and your agency"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg></button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <main id="view"><p class="empty">Loading…</p></main>
 </div>
-<nav id="nav"><button data-t="roster" class="on">Roster</button><button data-t="targets">Targets</button><button data-t="clubs">Network</button><button data-t="tracker">Tracker</button><button data-t="ai">AI</button></nav>
+<nav id="nav"><button data-t="ai" aria-label="AI assistant"><svg viewBox="-.5 1.5 25 20.5" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.66" stroke-linecap="butt" stroke-linejoin="round"><path d="M-.5 14H2"/><path d="M-.5 4.35h10"/></g><g fill="none" stroke="#fff" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14C4.3 16 6.3 18.1 8 20c.9.95 2.4 1.1 3.3.2.85-.85.9-2 .2-2.9"/><path d="M10.3 15.6C10.9 17 12 18.3 13.2 19.1c1.05.7 2.4.45 3.1-.5.6-.85.55-1.9-.1-2.65"/><path d="M13 12.6C13.7 14.3 15 15.8 16.5 16.6c1.05.55 2.3.25 2.9-.7.5-.8.45-1.65 0-2.35"/></g><g fill="none" stroke="#000" stroke-width="3.8600000000000003" stroke-linecap="butt" stroke-linejoin="round"><path d="M18.3 12.3L15.62 9.62a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25H24.5"/></g><g fill="none" stroke="#fff" stroke-width="1.66" stroke-linecap="butt" stroke-linejoin="round"><path d="M20 14L15.62 9.62a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25H24.5"/><path d="M24.5 14H19.8"/></g></svg></button></nav>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:20;display:none;background:#000c;backdrop-filter:blur(6px)}
@@ -295,8 +295,19 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 .fl .row{min-height:50px;gap:12px;text-align:left;font-size:16px;font-weight:500}.fl .row>span{flex:1}.fl em{font-style:normal;color:var(--mute);font-size:15px}
 .fl i{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #ffffff3d;flex:none}.fl [aria-pressed=true] i{box-shadow:none;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0626' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}
 .fgo{position:sticky;bottom:0;margin:0 -18px;padding:20px 18px 2px;background:linear-gradient(#0a0a0b00,#0a0a0b 20px)}
+/* home: greeting, then the four sections as big wallet cards */
+header h1.sm{font-size:17px;letter-spacing:-.015em}
+.gr{font-size:38px;font-weight:700;letter-spacing:-.045em;line-height:1.04;margin:14px 2px 0;overflow-wrap:anywhere}.gs{font-size:16px;color:var(--mute);margin:10px 2px 24px}
+.mn{display:flex;gap:36px;margin:0 2px 22px}.mn span{display:block;font-size:13px;color:var(--mute)}.mn b{font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.25}
+.hw{padding-bottom:20px}
+.hc{display:block;width:100%;text-align:left;border-radius:26px;background:#1b1b1e;box-shadow:0 0 0 2px #000;padding:16px 18px 44px;min-height:116px;position:relative;transition:transform .16s}.hc+.hc{margin-top:-28px}.hc:last-child{padding-bottom:20px;min-height:90px}.hc:active{transform:translateY(-6px)}
+.hn{display:flex;justify-content:space-between;align-items:baseline}.hn b,.hn em{font-size:26px;font-weight:700;letter-spacing:-.035em;line-height:1.15;font-style:normal}.hn em{color:#8f8f99}
+.hs2{display:block;font-size:14px;color:#ffffffa8;margin-top:2px}
+.hf{display:flex;gap:7px;margin-top:13px;height:50px;align-items:center;overflow:hidden}.hf .hs{height:50px;border-radius:9px;font-size:12px}.hf .hs.cb{width:42px;height:46px}.hf .hs.cb div.av{border-radius:11px;font-size:13px}.hf .sbar{margin:0 8px}
+#view.up{animation:vup .3s cubic-bezier(.2,.8,.2,1)}#view.dn{animation:vdn .24s ease-out}@keyframes vup{from{transform:translateY(90px);opacity:0}}@keyframes vdn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#view.up,#view.dn{animation:none}.hc{transition:none}}
 /* cards fade out behind the tab bar */
-nav::before{content:"";position:absolute;z-index:-1;left:-12px;right:-12px;top:-26px;bottom:-60px;background:linear-gradient(#0000,#000 34px);pointer-events:none}nav::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:#26262a}
+nav::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:-20px;bottom:-60px;background:linear-gradient(#0000,#000c 60px);pointer-events:none}
 /* home */
 #home{padding-left:24px;padding-right:24px}
 #home .mk{width:86px;margin:0 0 auto;padding-top:calc(64px + env(safe-area-inset-top));box-sizing:content-box}#home .mk svg{display:block;width:100%}
@@ -331,8 +342,8 @@ nav::before{content:"";position:absolute;z-index:-1;left:-12px;right:-12px;top:-
 .wr{padding-top:12px}.wr .drow{padding:9px 4px}.wr .drow .sbar i{background:#ffffff24}.wr .more{padding:12px 4px 4px;min-height:44px}
 @media (prefers-reduced-motion:reduce){.hs,.wx,.wm{transition:none}}
 /* bars and sheets */
-nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
-nav button{flex:1 1 auto;padding:0 6px;border-radius:var(--r);font-size:13px!important;font-weight:600}
+nav{padding:0;border:0;border-radius:50%;background:none;backdrop-filter:none}
+nav button{width:62px;height:62px;padding:0;border-radius:50%;background:#2a2a2e;display:grid;place-items:center}nav svg{width:38px;display:block;mix-blend-mode:lighten}nav button:active{transform:scale(.94)}
 #panel{background:#0a0a0b;border:0;border-radius:24px 24px 0 0}
 #exSheet{border:0;border-radius:24px 24px 0 0}#band{border-radius:var(--r)}
 .toast{border-radius:var(--r);font-size:15px;white-space:nowrap}
@@ -426,7 +437,7 @@ async function readPhoto(file){
 }
 
 /* ---------- helpers ---------- */
-let tab='roster',q='';
+let tab='home',q='';
 const P=id=>S.players.find(p=>p.id===id);
 const C=id=>S.clubs.find(c=>c.id===id);
 const T=id=>S.targets.find(t=>t.id===id);
@@ -446,19 +457,32 @@ const bindSeg=(id,obj,key)=>$('#'+id).addEventListener('click',e=>{const b=e.tar
 const delBtn=(a,id,label)=>`<button class="btn red" data-a="${a}" data-id="${esc(id)}">${label}</button>`;
 
 /* ---------- main views ---------- */
+const LISTOF={roster:'players',targets:'targets',clubs:'clubs',tracker:'pitches'};
 function render(){
-  $('#ttl').textContent={roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',ai:'Assistant'}[tab];$('#addBtn').style.display=tab==='ai'||!S[{roster:'players',targets:'targets',clubs:'clubs',tracker:'pitches'}[tab]].length?'none':'';
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  $('#view').innerHTML={roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
+  const home=tab==='home';
+  $('#ttl').textContent=home?(S.settings.agency||'agentside'):{roster:'Roster',targets:'Targets',clubs:'Network',tracker:'Tracker',ai:'Assistant'}[tab];
+  $('#ttl').classList.toggle('sm',home);$('#backBtn').style.display=home?'none':'';$('#setBtn').style.display=home?'':'none';$('#nav').style.display=tab==='ai'?'none':'';
+  $('#addBtn').style.display=!LISTOF[tab]||!S[LISTOF[tab]].length?'none':'';
+  $('#view').innerHTML={home:homeView,roster:rosterView,targets:targetsView,clubs:clubsView,tracker:trackerView,ai:()=>'<div class="empty" style="padding-top:30vh"><p>Your assistant is coming soon.</p></div>'}[tab]();
   const s=$('#q');if(s){s.value=q}const sc=$('#cq');if(sc){sc.value=cq}
 }
+// Home is the base. Sections open over it, and the phone's own back gesture returns to it
+let homeY=0;
+function go(t,back){
+  if(t===tab)return;
+  if(tab==='home')homeY=window.scrollY;
+  if(!back){try{t==='home'?history.back():history[tab==='home'?'pushState':'replaceState']({t},'')}catch(e){}if(t==='home'&&history.state)return}
+  tab=t;q='';cq='';render();const v=$('#view');v.classList.remove('up','dn');void v.offsetWidth;v.classList.add(t==='home'?'dn':'up');window.scrollTo(0,t==='home'?homeY:0);
+}
+addEventListener('popstate',()=>{if($('#sheet').classList.contains('open')&&tab!=='home'){close();try{history.pushState({t:tab},'')}catch(e){}return}go('home',true)});
+try{history.replaceState(null,'')}catch(e){}
 const emptyV=(msg,btn,a)=>`<div class="empty"><p>${msg}</p><div class="acts"><button class="btn acc" data-a="${a}">${btn}</button></div></div>`;
 
 // Filters live behind the icon in the search bar. Within a group any match counts, across groups all must match
 const FL={roster:{},clubs:{}};
 const FDEF={
   roster:()=>[['Label',LABELS,(p,v)=>labelsOf(p).includes(v)],['Status',STATUS.filter(x=>x!=='Free Agent'),(p,v)=>p.status===v],['Position',GROUPS,(p,v)=>p.grp===v]],
-  clubs:()=>[['Show',['Has needs','In talks'],(c,v)=>v==='Has needs'?openOf(c).length>0:S.pitches.some(d=>d.club===c.id&&d.stage!=='dead')],['League',[...new Set(S.clubs.map(c=>c.league).filter(Boolean))].sort(),(c,v)=>c.league===v]]};
+  clubs:()=>[['Show',['Needs your players','Has needs','In talks'],(c,v)=>v==='Needs your players'?fitsOf(c):v==='Has needs'?openOf(c).length>0:S.pitches.some(d=>d.club===c.id&&d.stage!=='dead')],['League',[...new Set(S.clubs.map(c=>c.league).filter(Boolean))].sort(),(c,v)=>c.league===v]]};
 const fItems=()=>S[tab==='clubs'?'clubs':'players'];
 const fCount=()=>Object.values(FL[tab]).reduce((n,a)=>n+a.length,0);
 const fPass=(t,x)=>FDEF[t]().every(([g,,is])=>{const on=(FL[t][g]||[]);return!on.length||on.some(v=>is(x,v))});
@@ -492,7 +516,9 @@ const bestDeal=pid=>(liveDeals(pid)[0]||{}).stage||'';
 const headshot=p=>{const s=photoSrc(p);return`<div class="hs ${s?'p':''}">${s?`<img src="${esc(s)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc(ini(p.name))}</span>`}</div>`};
 // Labels say what a player's situation is. Until you pick one, the card uses what is already known
 const LABELS=['on contract','free agent','contract ending','open to move','on loan','injured'];
-const labelsOf=p=>{if(Array.isArray(p.labels))return p.labels.filter(l=>LABELS.includes(l));if(p.status==='Free Agent')return['free agent'];const y=(String(p.contract||'').match(/20\d\d/)||[])[0];return y&&+y>=new Date().getFullYear()?['on contract']:[]};
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const endOf=v=>{const t=String(v||'').toLowerCase();const m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return new Date(+m[3],m[2]-1,+m[1]);const y=(t.match(/20\d\d/)||[])[0],k=MON.findIndex(x=>t.includes(x));return y?new Date(+y,(k<0?11:k)+1,0):null};
+const labelsOf=p=>{if(Array.isArray(p.labels))return p.labels.filter(l=>LABELS.includes(l));if(p.status==='Free Agent')return['free agent'];const e=endOf(p.contract),n=e?(e-Date.now())/864e5:-1;return n<0?[]:n<184?['contract ending']:['on contract']};
 const pills=p=>{const l=labelsOf(p);return l.length?`<span class="pls">${l.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''};
 function playerCard(p){
   const ds=liveDeals(p.id),st=bestDeal(p.id),cl=ds.map(d=>C(d.club)).filter(Boolean);
@@ -966,15 +992,36 @@ function dealView(id){
   $('#dv-st').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,stage:b.dataset.v,next:['signed','dead'].includes(b.dataset.v)?'':cur.next});dealView(id)});
   if(dealOn){const auto=()=>{const sa=+$('#d-salary').value||0,pc=+$('#d-pct').value||0;if(sa&&pc&&!$('#d-comm').dataset.touched)$('#d-comm').value=Math.round(sa*pc/100)};['#d-salary','#d-pct'].forEach(k=>$(k).addEventListener('input',auto));$('#d-comm').addEventListener('input',e=>e.target.dataset.touched=1)}
 }
+const num=v=>+String(v||'').replace(/[^\d.]/g,'')||0;
+const greet=()=>{const h=new Date().getHours();return h>=5&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening'};
+const fitsOf=c=>openOf(c).some(n=>S.players.some(p=>posFits(p.pos,n.pos)&&!dealOf(p.id,c.id)));
+const few=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
+function homeView(){
+  const t=today(),live=S.pitches.filter(d=>d.stage!=='dead'&&P(d.player)),tg=S.targets.filter(x=>!['Signed','Lost'].includes(tst(x)));
+  const dd=live.filter(dealDue).length,td=tg.filter(x=>x.next&&x.next<=t).length,due=dd+td;
+  const paid=S.pitches.reduce((n,d)=>n+(d.deal&&d.deal.paid?num(d.deal.commAmt):0),0),exp=live.reduce((n,d)=>n+(d.deal&&!d.deal.paid?num(d.deal.commAmt):0),0);
+  const lab=l=>S.players.filter(p=>labelsOf(p).includes(l)).length,fa=lab('free agent'),ce=lab('contract ending'),fit=S.clubs.filter(fitsOf).length;
+  const at=k=>live.filter(d=>d.stage===k).length,act=live.filter(d=>d.stage!=='signed').length;
+  const byStage=[...S.players].sort((a,b)=>STG.indexOf(bestDeal(b.id))-STG.indexOf(bestDeal(a.id)));
+  const clubs=[...S.clubs].sort((a,b)=>fitsOf(b)-fitsOf(a)||live.some(d=>d.club===b.id)-live.some(d=>d.club===a.id)||(openOf(b).length>0)-(openOf(a).length>0));
+  const top=[...live].filter(d=>d.stage!=='signed').sort((a,b)=>STG.indexOf(b.stage)-STG.indexOf(a.stage))[0];
+  const card=(k,name,n,sub,am,pics)=>`<button class="hc" data-go="${k}"><span class="hn"><b>${name}</b><em>${n||''}</em></span><span class="hs2 ${am?'due':''}">${esc(sub)}</span>${pics?`<span class="hf">${pics}</span>`:''}</button>`;
+  return`<h2 class="gr">${greet()}${S.settings.me?',<br>'+esc(S.settings.me):''}</h2>
+  <p class="gs ${due?'due':''}">${due?few(due,'follow-up')+' due today':'Nothing due today'}</p>
+  ${paid||exp?`<div class="mn"><div><span>Commission paid</span><b>${money(paid)}</b></div><div><span>To come</span><b>${money(exp)}</b></div></div>`:''}
+  <div class="hw">${card('roster','Roster',S.players.length,S.players.length?[fa&&few(fa,'free agent'),ce&&few(ce,'contract')+' ending'].filter(Boolean).join(', ')||few(S.players.length,'player'):'Add your first player',0,byStage.slice(0,6).map(headshot).join(''))}
+  ${card('targets','Targets',tg.length,td?few(td,'follow-up')+' due':tg.length?few(tg.filter(x=>['Talking','Meeting'].includes(tst(x))).length,'in talks','in talks'):'Add your first target',td,tg.slice(0,6).map(headshot).join(''))}
+  ${card('clubs','Network',S.clubs.length,fit?few(fit,'club needs','clubs need')+' your players':S.clubs.length?few(S.clubs.length,'club'):'Add your first club',0,clubs.slice(0,6).map(c=>`<span class="hs cb">${clubAv(c)}</span>`).join(''))}
+  ${card('tracker','Tracker',act,dd?few(dd,'follow-up')+' due':act?[at('offer')&&few(at('offer'),'offer'),at('trial')&&few(at('trial'),'trial'),at('interested')&&at('interested')+' interested'].filter(Boolean).slice(0,2).join(', ')||act+' talking':at('signed')?at('signed')+' signed':'Log your first conversation',dd,top?headshot(P(top.player))+bar(top.stage)+`<span class="hs cb">${clubAv(C(top.club)||{name:'Club'})}</span>`:'')}</div>`;
+}
 function settingsForm(){
   const s=S.settings;draft={...s};
-  open(`<div class="ph"><h2>Your agency</h2></div>
-  <label for="s-agency">Agency name on your sheets</label><input class="in" id="s-agency" value="${esc(s.agency)}">
-  <div class="phu" style="margin-top:16px">${s.logo?`<img src="${esc(s.logo)}" alt="" style="max-width:90px;max-height:60px">`:'<div class="av">Logo</div>'}<div><label for="s-logo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:15px;color:var(--ink)">Upload logo</label><input type="file" id="s-logo" accept="image/*" hidden></div></div>
-  <div class="acts"><button class="btn acc" data-a="saveSet">Save</button></div>
-  <div class="sec">Data</div>${OPEN?'<p class="hint">Saved on this phone while we build. Accounts come later.</p>':'<p class="hint">Saved to your account, on every device you sign in on.</p><button class="btn ghost" data-a="signOut" style="margin-bottom:10px">Sign out</button>'}
-  <button class="btn red" data-a="wipe">Delete everything (${S.players.length} players, ${S.targets.length} targets, ${S.clubs.length} clubs, ${S.pitches.length} deals)</button>`);
-  $('#s-logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});const w=Math.min(360,img.width),h=img.height*w/img.width,cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);draft.logo=cv.toDataURL('image/png');toast('Logo ready, tap Save')});
+  open(`<div class="ph"><h2>You and your agency</h2></div>
+  <label for="s-me">Your first name</label><input class="in" id="s-me" value="${esc(s.me||'')}" autocomplete="given-name">
+  <label for="s-agency">Agency</label><input class="in" id="s-agency" value="${esc(s.agency)}">
+  <div class="phu" style="margin-top:16px"><span id="s-pic">${s.logo?`<img src="${esc(s.logo)}" alt="" style="display:block;max-width:90px;max-height:60px">`:''}</span><div><label for="s-logo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:44px;padding:0 16px;margin:0;font-size:15px;color:var(--ink)">${s.logo?'Change logo':'Add logo'}</label><input type="file" id="s-logo" accept="image/*" hidden></div></div>
+  <div class="acts"><button class="btn acc" data-a="saveSet">Save</button>${OPEN?'':'<button class="btn ghost" data-a="signOut">Sign out</button>'}<button class="btn red" data-a="wipe">Delete all data</button></div>`);
+  $('#s-logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});const w=Math.min(360,img.width),h=img.height*w/img.width,cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);draft.logo=cv.toDataURL('image/png');$('#s-pic').innerHTML=`<img src="${draft.logo}" alt="" style="display:block;max-width:90px;max-height:60px">`});
 }
 async function wipe(){LISTS.forEach(n=>[...S[n]].forEach(x=>del(n,x.id)));S.settings={agency:'',logo:''};saveSettings();close();toast('Everything deleted')}
 
@@ -983,8 +1030,9 @@ const sure=(t,fn)=>{if(t.dataset.sure)fn();else{t.dataset.sure=1;t.textContent='
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-a]');if(!t)return;
   const d=t.dataset;
-  if(t.closest('nav')&&d.t){tab=d.t;q='';cq='';render();window.scrollTo(0,0);return}
+  if(t.closest('nav')&&d.t){go(d.t);return}
   if(d.ct){const[a1,b1]=d.ct.split('|');contactView(a1,b1);return}
+  if(d.go){go(d.go);return}
   if(d.fg){const a=FL[tab][d.fg]||[];FL[tab][d.fg]=a.includes(d.fv)?a.filter(x=>x!==d.fv):[...a,d.fv];render();filterSheet();return}
   if(d.wc){openW[tab]=openW[tab]===d.wc?'':d.wc;document.querySelectorAll('.wc').forEach(x=>{const on=x.dataset.card===openW[tab];x.classList.toggle('op',on);x.firstElementChild.setAttribute('aria-expanded',on)});return}
   if(d.p){playerDetail(d.p);return}
@@ -1017,12 +1065,13 @@ document.addEventListener('click',async e=>{
     addTouch:()=>{const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,touches:[{date:today(),type:lg.what||'Call',note:$('#dv-note').value.trim()},...(cur.touches||[])],next:lg.fup?plus(+lg.fup):''});dealView(id);toast('Logged')},
     saveDeal:()=>{const cur=S.pitches.find(x=>x.id===id);put('pitches',{...cur,deal:{salary:$('#d-salary').value.trim(),length:$('#d-length').value.trim(),pct:$('#d-pct').value.trim(),commAmt:$('#d-comm').value.trim(),paid:$('#d-paid').checked}});toast('Deal saved')},
     delDeal:()=>sure(t,()=>{del('pitches',id);close()}),
-    saveSet:()=>{S.settings={...S.settings,agency:$('#s-agency').value.trim(),logo:draft.logo||S.settings.logo||''};saveSettings();close();toast('Saved')},
+    saveSet:()=>{S.settings={...S.settings,me:$('#s-me').value.trim(),agency:$('#s-agency').value.trim(),logo:draft.logo||S.settings.logo||''};saveSettings();close();toast('Saved')},
     wipe:()=>sure(t,wipe),signOut:async()=>{await sb.auth.signOut();close()},authGo:()=>authGo(),authSwap:()=>{authMode=authMode==='in'?'up':'in';drawAuth()}
   }[a]||(()=>{}))();
 });
 $('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>addTarget(),clubs:()=>addClub(),tracker:()=>logForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
+$('#backBtn').addEventListener('click',()=>go('home'));
 $('#exClose').addEventListener('click',closeEx);
 $('#drum').addEventListener('scroll',()=>wheelHi(),{passive:true});
 $('#exGo').addEventListener('click',()=>{const b=wheelHi();if(b)selectCountry(+b.dataset.wh)});
