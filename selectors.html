@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country selector options</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0e0e0f;--line:#1f1f22;--ink:#f4f4f5;--mute:#8b8b93;--acc:#2fe0a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#111;color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
+h1{font-size:30px;margin:28px 20px 4px;font-weight:800}
+.lead{color:var(--mute);margin:0 20px 24px}
+.grid{display:flex;flex-wrap:wrap;gap:28px;padding:0 20px 60px}
+.opt{width:360px;max-width:100%}
+.opt h2{font-size:18px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.opt h2 b{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#001a10;display:grid;place-items:center;font-size:15px}
+.opt p{color:var(--mute);margin:0 0 10px;font-size:14px}
+.ph{position:relative;height:640px;border-radius:34px;background:#000;border:1px solid #2a2a2e;overflow:hidden}
+.glob{position:absolute;left:50%;top:60px;width:250px;height:250px;margin-left:-125px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#123a30,#07090a 62%);box-shadow:0 0 60px #2fe0a830}
+.glob span{position:absolute;inset:0;display:grid;place-items:center;color:#2fe0a8aa;font-size:13px}
+textarea{width:100%;margin-top:10px;height:64px;border-radius:14px;background:#0e0e0f;border:1px solid var(--line);color:var(--ink);padding:10px 12px;font:inherit}
+.fl{width:100%;height:100%;object-fit:cover;display:block}
+.lg{display:flex;flex-direction:column;gap:6px}
+.lg div{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px}
+/* 1 dial + sheet */
+.o1 .dial{position:absolute;left:0;right:0;bottom:22px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px calc(50% - 32px);scrollbar-width:none}
+.o1 .dial::-webkit-scrollbar{display:none}
+.o1 .dial button{flex:none;width:64px;height:64px;border-radius:50%;padding:0;overflow:hidden;border:2px solid transparent;opacity:.4;transform:scale(.8);transition:.25s;scroll-snap-align:center;background:none}
+.o1 .dial button.on{opacity:1;transform:scale(1);border-color:var(--acc)}
+.o1 .nm{position:absolute;left:0;right:0;bottom:104px;text-align:center;font-weight:800;font-size:24px}
+.o1 .sh{position:absolute;left:0;right:0;bottom:0;height:0;background:#0a0a0b;border-top:1px solid var(--line);border-radius:24px 24px 0 0;transition:height .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;padding:0 14px}
+.o1 .sh.up{height:300px}
+.o1 .sh .x{display:flex;justify-content:space-between;align-items:center;padding:14px 2px}
+/* 2 list drawer */
+.o2 .dr{position:absolute;left:0;right:0;bottom:0;height:300px;background:#0a0a0b;border-top:1px solid var(--line);border-radius:24px 24px 0 0;overflow-y:auto;padding:8px 14px}
+.o2 .grab{width:40px;height:5px;border-radius:3px;background:#333;margin:4px auto 10px}
+.o2 .it{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid #161618;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font:inherit;text-align:left}
+.o2 .it i{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none}
+.o2 .it b{flex:1;font-weight:600}
+.o2 .it small{color:var(--mute)}
+/* 3 regions + grid */
+.o3 .bt{position:absolute;left:0;right:0;bottom:0;height:310px;background:#0a0a0b;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px}
+.o3 .seg{display:flex;background:#141416;border-radius:12px;padding:4px;margin-bottom:12px}
+.o3 .seg button{flex:1;height:34px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 13px Archivo,sans-serif}
+.o3 .seg button.on{background:var(--ink);color:#000}
+.o3 .gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.o3 .gr button{background:none;border:0;color:var(--ink);font:12px Archivo,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px}
+.o3 .gr i{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid transparent}
+.o3 .gr button.on i{border-color:var(--acc)}
+/* 4 cover flow */
+.o4 .cf{position:absolute;left:0;right:0;bottom:30px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 80px);scrollbar-width:none;perspective:600px}
+.o4 .cf::-webkit-scrollbar{display:none}
+.o4 .cd{flex:none;width:160px;height:190px;border-radius:20px;background:#0e0e0f;border:1px solid var(--line);scroll-snap-align:center;overflow:hidden;transition:transform .3s,opacity .3s;opacity:.5;transform:scale(.88)}
+.o4 .cd.on{opacity:1;transform:scale(1);border-color:#2fe0a866}
+.o4 .cd .f{height:110px}
+.o4 .cd b{display:block;padding:10px 12px 0;font-size:16px}
+.o4 .cd small{display:block;padding:0 12px;color:var(--mute)}
+/* 5 drum picker */
+.o5 .dw{position:absolute;left:20px;right:20px;bottom:40px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;mask-image:linear-gradient(#0000,#000 35%,#000 65%,#0000)}
+.o5 .dw::-webkit-scrollbar{display:none}
+.o5 .pad{height:88px}
+.o5 .ro{height:44px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:600;color:var(--mute);transition:.2s}
+.o5 .ro.on{color:var(--ink);font-size:24px}
+.o5 .ro i{width:26px;height:26px;border-radius:50%;overflow:hidden}
+.o5 .band{position:absolute;left:20px;right:20px;bottom:128px;height:44px;border-radius:12px;border:1px solid #2fe0a855;background:#2fe0a80d;pointer-events:none}
+.o5 .go{position:absolute;left:20px;right:20px;bottom:0;display:none}
+</style>
+</head>
+<body>
+<h1>Country selector</h1>
+<p class="lead">Five ways to pick a country under the globe. Each one works, so try them. Tell me the number you want, or mix parts.</p>
+<div class="grid">
+
+<div class="opt o1"><h2><b>1</b>Flag dial + sheet</h2><p>Swipe flags, the center one is picked. Leagues slide up in their own sheet, so nothing floats over the globe.</p>
+<div class="ph"><div class="glob"><span>globe</span></div><div class="nm" id="n1"></div><div class="dial" id="d1"></div>
+<div class="sh" id="s1"><div class="x"><b id="t1"></b><span style="color:var(--mute)" onclick="s1.classList.remove('up')">Close</span></div><div class="lg"><div>First division</div><div>Second division</div><div>Third division</div></div></div></div>
+<textarea placeholder="Notes on 1"></textarea></div>
+
+<div class="opt o2"><h2><b>2</b>Country list drawer</h2><p>A clean list under the globe with flag, name and number of leagues. Tap a row, it turns into that country's leagues.</p>
+<div class="ph"><div class="glob"><span>globe</span></div><div class="dr" id="d2"></div></div>
+<textarea placeholder="Notes on 2"></textarea></div>
+
+<div class="opt o3"><h2><b>3</b>Regions + flag grid</h2><p>Americas, Europe, Asia and Oceania tabs, then a grid of round flags with names. Fast to scan, everything visible.</p>
+<div class="ph"><div class="glob"><span>globe</span></div><div class="bt"><div class="seg" id="g3"></div><div class="gr" id="d3"></div></div></div>
+<textarea placeholder="Notes on 3"></textarea></div>
+
+<div class="opt o4"><h2><b>4</b>Flag cards</h2><p>Big swipeable cards with the flag, country name and league count. More visual, feels like flipping through.</p>
+<div class="ph"><div class="glob"><span>globe</span></div><div class="cf" id="d4"></div></div>
+<textarea placeholder="Notes on 4"></textarea></div>
+
+<div class="opt o5"><h2><b>5</b>Picker wheel</h2><p>A vertical wheel like the iPhone date picker. Scroll, the country in the band is picked.</p>
+<div class="ph"><div class="glob"><span>globe</span></div><div class="band"></div><div class="dw" id="d5"></div></div>
+<textarea placeholder="Notes on 5"></textarea></div>
+
+</div>
+<script>
+{
+const C=[['USA','us',5,'am'],['Canada','ca',1,'am'],['Mexico','mx',2,'am'],['Brazil','br',4,'am'],['Argentina','ar',3,'am'],['Colombia','co',2,'am'],['Jamaica','jm',1,'am'],['Panama','pa',1,'am'],['England','gb-eng',4,'eu'],['Scotland','gb-sct',3,'eu'],['Spain','es',3,'eu'],['Germany','de',3,'eu'],['Italy','it',3,'eu'],['France','fr',3,'eu'],['Portugal','pt',3,'eu'],['Netherlands','nl',3,'eu'],['Belgium','be',3,'eu'],['Turkey','tr',3,'eu'],['Sweden','se',3,'eu'],['Denmark','dk',3,'eu'],['Norway','no',3,'eu'],['Romania','ro',3,'eu'],['Japan','jp',3,'as'],['South Korea','kr',3,'as'],['Australia','au',3,'as']];
+const f=c=>`<img class="fl" src="https://flagcdn.com/w160/${c}.png" alt="">`;
+const $=s=>document.querySelector(s);
+const center=(box,items,axis)=>{const r=box.getBoundingClientRect(),m=axis==='x'?r.left+r.width/2:r.top+r.height/2;let best=0,bd=1e9;items.forEach((el,i)=>{const e=el.getBoundingClientRect(),c=axis==='x'?e.left+e.width/2:e.top+e.height/2;if(Math.abs(c-m)<bd){bd=Math.abs(c-m);best=i}});return best};
+// 1
+const d1=$('#d1');d1.innerHTML=C.map(c=>`<button>${f(c[1])}</button>`).join('');let t1;
+const pick1=()=>{const b=[...d1.children],i=center(d1,b,'x');b.forEach((x,j)=>x.classList.toggle('on',j===i));$('#n1').textContent=C[i][0];$('#t1').textContent=C[i][0]+' leagues';$('#s1').classList.add('up')};
+d1.addEventListener('scroll',()=>{clearTimeout(t1);t1=setTimeout(pick1,160)});[...d1.children].forEach(b=>b.onclick=()=>b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}));
+// 2
+const d2=$('#d2');const list2=()=>{d2.innerHTML='<div class="grab"></div>'+C.map((c,i)=>`<button class="it" data-i="${i}"><i>${f(c[1])}</i><b>${c[0]}</b><small>Leagues ›</small></button>`).join('')};list2();
+d2.onclick=e=>{const b=e.target.closest('[data-i]');if(b){const c=C[b.dataset.i];d2.innerHTML=`<div class="grab"></div><div class="it" style="border:0"><i>${f(c[1])}</i><b>${c[0]}</b><small data-back style="cursor:pointer">‹ All countries</small></div><div class="lg"><div>First division</div><div>Second division</div><div>Third division</div></div>`;d2.scrollTop=0}if(e.target.closest('[data-back]'))list2()};
+// 3
+const R=[['am','Americas'],['eu','Europe'],['as','Asia · Oceania']];let reg='am',sel3=null;
+const draw3=()=>{$('#g3').innerHTML=R.map(r=>`<button class="${r[0]===reg?'on':''}" data-r="${r[0]}">${r[1]}</button>`).join('');$('#d3').innerHTML=C.filter(c=>c[3]===reg).map(c=>`<button class="${sel3===c[0]?'on':''}" data-c="${c[0]}"><i>${f(c[1])}</i>${c[0]}</button>`).join('')};draw3();
+$('.o3 .bt').onclick=e=>{const r=e.target.closest('[data-r]'),c=e.target.closest('[data-c]');if(r){reg=r.dataset.r;draw3()}if(c){sel3=c.dataset.c;draw3()}};
+// 4
+const d4=$('#d4');d4.innerHTML=C.map(c=>`<div class="cd"><div class="f">${f(c[1])}</div><b>${c[0]}</b><small>See leagues</small></div>`).join('');let t4;
+const pick4=()=>{const b=[...d4.children],i=center(d4,b,'x');b.forEach((x,j)=>x.classList.toggle('on',j===i))};pick4();
+d4.addEventListener('scroll',()=>{clearTimeout(t4);t4=setTimeout(pick4,80)});
+// 5
+const d5=$('#d5');d5.innerHTML='<div class="pad"></div>'+C.map(c=>`<div class="ro"><i>${f(c[1])}</i>${c[0]}</div>`).join('')+'<div class="pad"></div>';let t5;
+const pick5=()=>{const b=[...d5.querySelectorAll('.ro')],i=center(d5,b,'y');b.forEach((x,j)=>x.classList.toggle('on',j===i))};pick5();
+d5.addEventListener('scroll',()=>{clearTimeout(t5);t5=setTimeout(pick5,60)});
+}
+</script>
+</body>
+</html>
