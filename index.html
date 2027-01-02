@@ -231,7 +231,25 @@ a.btn{display:flex;align-items:center;justify-content:center}
 .chips{gap:6px}.seg{gap:6px}
 .chip,.seg button{height:38px;padding:0 14px;border-radius:var(--r);border:0;background:var(--fill);color:var(--mute);font-size:15px;font-weight:500}
 .chip.on,.seg button.on{background:var(--ink);color:#000;font-weight:600}
-[data-lg=stage] .chip,#dv-st .chip{text-transform:capitalize}
+/* one row per question */
+.opts{display:flex;background:var(--fill);border-radius:var(--r);padding:4px}
+.opts button{flex:1 1 auto;height:40px;padding:0 4px;border-radius:10px;color:var(--mute);font-size:15px;font-weight:500;white-space:nowrap}
+.opts button.on{background:var(--ink);color:#000;font-weight:600}
+/* stage: the progress bar is the control */
+.lrow{display:flex;justify-content:space-between;align-items:center;height:44px;margin-top:8px;font-size:15px;font-weight:500;color:var(--mute)}
+.endb{height:44px;padding:0 0 0 24px;color:var(--mute);font-size:15px;font-weight:500;text-transform:capitalize}.endb.on{color:var(--bad);font-weight:600}
+.trk{display:flex;gap:4px}
+.trk button{flex:1 1 0;min-width:0;height:44px;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;color:var(--mute);font-size:13px;font-weight:500;letter-spacing:-.01em;text-transform:capitalize}
+.trk i{width:100%;height:6px;border-radius:3px;background:#ffffff1c}
+.trk .on i,.trk button:has(~ .on) i{background:var(--acc)}.trk .on{color:var(--ink);font-weight:600}
+/* player page */
+.pro{display:flex;gap:18px;align-items:center;margin:4px 0 16px}.pro>div:last-child{min-width:0}
+.pro .av{width:124px;height:152px;border-radius:var(--rp);object-position:center top}
+.pro h2{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 8px;overflow-wrap:anywhere}.pro .sub{white-space:normal;line-height:1.45}
+.facts{display:flex;background:var(--card);border-radius:var(--rp);padding:14px 0}
+.facts div{flex:1 1 auto;padding:0 14px}.facts div:first-child{flex-shrink:1;min-width:0}.facts div+div b{white-space:nowrap}.facts div+div{border-left:1px solid var(--line)}
+.facts b{display:block;font-size:16px;font-weight:700;overflow-wrap:anywhere}.facts span{font-size:13px;color:var(--mute)}
+.pair{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:22px}
 /* fields */
 .in,.search,#exTop input{border-radius:var(--r);background:var(--fill);border:0;height:48px;font-size:16px}
 textarea.in{height:96px}
@@ -245,7 +263,7 @@ textarea.in{height:96px}
 #exRes .row:first-child{border-radius:var(--rp) var(--rp) 0 0}#exRes .btn{flex:none;margin-top:10px;background:#26262a}
 .list .pcard{background:none;border-radius:0;padding:4px 0 8px}
 .ptop{padding:10px 16px 6px}
-.drow{border:0;padding:7px 16px}.more{border:0;padding:8px 16px 4px;font-size:15px}
+.drow{border:0;padding:9px 16px;gap:12px}.more{border:0;padding:8px 16px 4px;font-size:15px}
 .kv{margin-top:12px;padding:2px 16px}.kv div{padding:12px 0;font-size:15px}.kv div:last-child{border:0}
 .need{padding:14px 16px;margin-bottom:8px}
 .mt button{border:0;background:var(--fill);border-radius:var(--r)}
@@ -258,7 +276,8 @@ textarea.in{height:96px}
 .pos{font-size:15px;font-weight:600}.yr,.sub{font-size:15px}.faces .sub{font-size:13px}
 .st{border:0!important;padding:0;background:none!important;color:var(--mute)!important;font-size:15px;font-weight:500;text-transform:capitalize}
 .st.signed,.row>.st.trial{color:var(--acc)!important}.st.passed{color:var(--bad)!important}
-.drow .st{width:5.2em;text-align:right;flex:none}.drow .dn{font-size:15px;width:104px}
+.drow .db{flex:1;min-width:0;display:block}.drow .dt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:7px}
+.drow .dn{font-size:15px;width:auto;flex:0 1 auto}.drow .st{flex:none}.drow .sbar{display:flex}.pcard.dl{padding:6px 0}
 button.st{height:38px;padding:0 14px;border-radius:var(--r);background:var(--fill)!important;color:var(--ink)!important}
 button.st.interested{background:var(--acc)!important;color:var(--on)!important;font-weight:600}
 .sbar i{height:5px;background:#ffffff1c}
@@ -301,7 +320,7 @@ const PSTAT=['sent','interested','trial','offer','signed','passed'];
 const TSTAGE=['Watching','Contacted','Talking','Meeting','Signed','Lost'];
 const TBAR=['Watching','Contacted','Talking','Meeting','Signed'];
 const tst=x=>x.stage==='Meeting set'?'Meeting':(x.stage||'Watching');
-const TOUCH=['Call','Text','DM','Watched a game','Meeting','Email'];
+const TOUCH=[['Call','Call'],['Text','Text'],['DM','DM'],['Meeting','Meeting'],['Game','Watched a game'],['Email','Email']];
 const COUNTRIES={us:'USA',ca:'Canada',mx:'Mexico',gb:'England',fr:'France',de:'Germany',es:'Spain',it:'Italy',pt:'Portugal',nl:'Netherlands',be:'Belgium',dk:'Denmark',se:'Sweden',no:'Norway',ie:'Ireland',pl:'Poland',hr:'Croatia',rs:'Serbia',ch:'Switzerland',at:'Austria',br:'Brazil',ar:'Argentina',co:'Colombia',uy:'Uruguay',cl:'Chile',pe:'Peru',ec:'Ecuador',ve:'Venezuela',jm:'Jamaica',ht:'Haiti',cr:'Costa Rica',hn:'Honduras',sv:'El Salvador',gt:'Guatemala',pa:'Panama',tt:'Trinidad and Tobago',gh:'Ghana',ng:'Nigeria',cm:'Cameroon',ci:'Ivory Coast',sn:'Senegal',za:'South Africa',ma:'Morocco',eg:'Egypt',ke:'Kenya',jp:'Japan',kr:'South Korea',cn:'China',au:'Australia',nz:'New Zealand',tr:'Turkey',gr:'Greece',ua:'Ukraine',mq:'Martinique',bz:'Belize'};
 const flagEmoji=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt())):'';
 const flags=s=>(s||'').split(/\s+/).filter(Boolean).map(flagEmoji).join(' ');
@@ -452,10 +471,14 @@ function needCard(n){
   ${m.length?`<div class="mt">${m.map(p=>`<button data-pp="${esc(n.club.id)}|${esc(p.id)}">${av(p)}${esc(p.name)}</button>`).join('')}</div>`:'<div class="hint">No one on your roster fits yet.</div>'}</div>`;
 }
 
+// One question, one row: equal buttons in a single bar. opts = [label, saved value]
+const optRow=(key,opts,val)=>`<div class="opts lgc" data-lg="${key}">${opts.map(([n,v])=>`<button type="button" class="${v===val?'on':''}" data-v="${esc(v)}">${esc(n)}</button>`).join('')}</div>`;
+// The progress bar is the stage picker: tap a step to move there. end = the way out (dead, Lost)
+const stagePick=(attrs,steps,val,end)=>`<div ${attrs}><div class="lrow"><span>Stage</span><button type="button" class="endb ${val===end?'on':''}" data-v="${end}">${end}</button></div><div class="trk">${steps.map(x=>`<button type="button" class="${x===val?'on':''}" data-v="${x}"><i></i>${x}</button>`).join('')}</div></div>`;
 let openP=new Set(),deadP=new Set();
 const bar=st=>{const i=STG.indexOf(st);return`<div class="sbar">${STG.map((x,k)=>`<i style="${st!=='dead'&&k<=i?'background:'+BAR:''}"></i>`).join('')}</div>`};
 const stChip=st=>`<span class="st ${st==='talking'?'':st==='dead'?'passed':st}">${esc(st)}</span>`;
-function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:30px;height:30px')}<span class="dn">${esc(c.name)}</span>${bar(d.stage)}${stChip(d.stage)}</button>`}
+function dealRow(d){const c=C(d.club)||{name:'Club'};return`<button class="drow" data-dv="${esc(d.id)}">${clubAv(c,'width:34px;height:34px')}<span class="db"><span class="dt"><span class="dn">${esc(c.name)}</span>${stChip(d.stage)}</span>${bar(d.stage)}</span></button>`}
 function trackerView(){
   if(!S.pitches.length)return emptyV('Log your calls, texts and meetings with clubs, and see where every player stands.','Log your first conversation','newLog');
   const t=today();
@@ -486,7 +509,7 @@ function bindPhoto(){$('#f-photo').addEventListener('change',async e=>{const f=e
 
 async function refreshPlayer(id,btn){
   const p=P(id);if(!p||!safeUrl(p.tm))return;
-  btn.disabled=true;btn.textContent='Pulling from Transfermarkt…';
+  btn.disabled=true;btn.textContent='Refreshing…';
   try{
     const res=await fetch(SB_URL+'/functions/v1/tm?url='+encodeURIComponent(p.tm),{headers:{apikey:SB_KEY}});
     const r=await res.json();
@@ -504,17 +527,20 @@ async function refreshPlayer(id,btn){
     n.refreshed=today();
     await put('players',n);playerDetail(id);
     toast(changed.length?'Updated '+changed.join(', '):'Already up to date');
-  }catch(e){btn.disabled=false;btn.textContent='Refresh from Transfermarkt';toast('Could not reach Transfermarkt')}
+  }catch(e){btn.disabled=false;btn.textContent='Refresh';toast('Could not reach Transfermarkt')}
 }
 function playerDetail(id){
   const p=P(id);if(!p)return;
   const ps=pitchesFor(id);
   const L=[['Transfermarkt',p.tm],['Link',p.link],['Film',p.film]].filter((x,i,a)=>safeUrl(x[1])&&!(i===1&&x[1]===a[0][1]));
-  open(`<div class="hero">${av(p)}<div><h2>${esc(p.name)}</h2><div class="sub" style="white-space:normal">${flags(p.flags)} ${esc(p.club)}</div></div></div>
-  <div class="kv"><div><span>Position</span><span>${esc(p.pos)}</span></div><div><span>Born</span><span>${esc(p.born)}</span></div><div><span>Status</span><span>${esc(p.status)}</span></div><div><span>Roster slot</span><span>${esc(p.nat)}</span></div>${p.contract?`<div><span>Contract ends</span><span>${esc(p.contract)}</span></div>`:''}${p.notes?`<div><span>Notes</span><span>${esc(p.notes)}</span></div>`:''}</div>
-  ${L.length?`<div class="links">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`:''}
-  <div class="sec">Clubs</div>${ps.length?`<div class="pcard" style="padding-top:4px">${ps.map(dealRow).join('')}</div>`:'<p class="sub">Not pitched yet.</p>'}
-  <div class="acts"><button class="btn acc" data-a="pitchOne" data-id="${esc(id)}">Log a conversation</button>${safeUrl(p.tm)?`<button class="btn ghost" data-a="refresh" data-id="${esc(id)}">Refresh from Transfermarkt</button>`:''}<button class="btn ghost" data-a="editPlayer" data-id="${esc(id)}">Edit</button></div>
+  const facts=[[p.pos||'Not set','Position'],[p.born||'Not set','Born'],[p.contract||(p.status==='Free Agent'?'None':'Not set'),'Contract']];
+  open(`<div class="pro">${av(p,'font-size:28px')}<div><h2>${esc(p.name)}</h2><div class="sub">${flags(p.flags)} ${esc(p.club)}</div><div class="sub">${esc([p.status,p.nat].filter(Boolean).join(', '))}</div></div></div>
+  <div class="facts">${facts.map(([v,l])=>`<div><b>${esc(v).replace(/\//g,'/<wbr>')}</b><span>${l}</span></div>`).join('')}</div>
+  <button class="btn acc" style="margin-top:12px" data-a="pitchOne" data-id="${esc(id)}">Log a conversation</button>
+  <div class="sec">Clubs</div>${ps.length?`<div class="pcard dl">${ps.map(dealRow).join('')}</div>`:'<p class="sub">Not pitched yet.</p>'}
+  ${p.notes?`<div class="sec">Notes</div><p class="sub" style="white-space:pre-wrap">${esc(p.notes)}</p>`:''}
+  ${L.length?`<div class="sec">Links</div><div class="links">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`:''}
+  <div class="pair">${safeUrl(p.tm)?`<button class="btn ghost" data-a="refresh" data-id="${esc(id)}">Refresh</button>`:''}<button class="btn ghost" data-a="editPlayer" data-id="${esc(id)}">Edit</button></div>
   ${p.refreshed?`<p class="hint" style="text-align:center">Transfermarkt data from ${fmtD(p.refreshed)}</p>`:''}`);
 }
 function addPlayer(){
@@ -587,14 +613,13 @@ function targetDetail(id){
   const x=T(id);if(!x)return;const st=tst(x);
   const links=[['Transfermarkt',x.tm],['Film',x.film]].filter(l=>safeUrl(l[1]));const wa=waNum(x.phone);
   open(`<div class="hero">${av(x,'width:64px;height:64px')}<div><h2>${esc(x.name)}</h2><div class="sub" style="white-space:normal">${esc([x.pos,ageOf(x.born),x.club].filter(Boolean).join(', '))}</div></div></div>
-  ${tbar(st).replace('max-width:150px;','')}
-  <label>Stage</label><div class="chips" id="t-stage">${TSTAGE.map(s=>`<button class="chip ${s===st?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
+  ${stagePick('id="t-stage"',TBAR,st,'Lost')}
   <div class="kv"><div><span>Current agent</span><span>${esc(x.agency||'None')}</span></div><div><span>Next touch</span><span>${x.next?fmtD(x.next):'Not set'}</span></div>${x.phone?`<div><span>Phone</span><span>${esc(x.phone)}</span></div>`:''}${x.source?`<div><span>Found via</span><span>${esc(x.source)}</span></div>`:''}${x.notes?`<div><span>Notes</span><span>${esc(x.notes)}</span></div>`:''}</div>
   ${links.length||wa?`<div class="links">${wa?`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}${links.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`:''}
   <div class="sec">Log a touchpoint</div>
-  <div class="chips lgc" data-lg="what">${TOUCH.map(w=>`<button class="chip ${w==='Call'?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
+  ${optRow('what',TOUCH,'Call')}
   <input class="in" id="t-note" placeholder="What happened" style="margin-top:8px">
-  <div class="chips lgc" data-lg="fup" style="margin-top:8px">${FUP.map(([n,v])=>`<button class="chip ${v===7?'on':''}" data-v="${v}">${n}</button>`).join('')}</div>
+  <label>Follow up</label>${optRow('fup',FUP,7)}
   <button class="btn acc" style="margin-top:10px" data-a="logTouch" data-id="${esc(id)}">Log it</button>
   <div class="sec">Timeline</div>${(x.touches||[]).length?`<div class="tl">${x.touches.map(h=>`<div>${esc(h.type)}${h.note?': '+esc(h.note):''}<small>${fmtD(h.date)}</small></div>`).join('')}</div>`:'<p class="sub">Nothing logged yet.</p>'}
   <div class="acts">${st!=='Signed'?`<button class="btn ghost" data-a="signTarget" data-id="${esc(id)}">Signed him, move to Roster</button>`:''}<button class="btn ghost" data-a="editTarget" data-id="${esc(id)}">Edit</button></div>`);
@@ -810,8 +835,8 @@ function saveClub(){
   put('clubs',c);clubDetail(c.id);
 }
 /* tracker: conversations per player and club */
-const WHAT=['Call','Text','Meeting','Sent film','Email'];
-const FUP=[['Tomorrow',1],['In 3 days',3],['Next week',7],['None',0]];
+const WHAT=[['Call','Call'],['Text','Text'],['Meeting','Meeting'],['Film','Sent film'],['Email','Email']];
+const FUP=[['Tomorrow',1],['3 days',3],['1 week',7],['None',0]];
 let lg={};
 function logForm(pre){
   if(!S.players.length){open(`<div class="ph"><h2>Log</h2></div><p class="sub">Add players to your roster first.</p><div class="acts"><button class="btn acc" data-a="newPlayer">Add a player</button></div>`);return}
@@ -820,16 +845,16 @@ function logForm(pre){
   drawLog();
 }
 function drawLog(){
-  const pls=[...S.players].sort((a,b)=>a.name.localeCompare(b.name));
-  const cls=[...S.clubs].sort((a,b)=>{const ua=dealOf(lg.player,a.id)?0:1,ub=dealOf(lg.player,b.id)?0:1;return ua-ub||a.name.localeCompare(b.name)});
+  const pls=[...S.players].sort((a,b)=>(b.id===lg.player)-(a.id===lg.player)||a.name.localeCompare(b.name));
+  const cls=[...S.clubs].sort((a,b)=>{const ua=dealOf(lg.player,a.id)?0:1,ub=dealOf(lg.player,b.id)?0:1;return(b.id===lg.club)-(a.id===lg.club)||ua-ub||a.name.localeCompare(b.name)});
   open(`<div class="ph"><h2>Log</h2></div>
   <label>Player</label><div class="chips lgc" data-lg="player">${pls.map(p=>`<button class="chip ${p.id===lg.player?'on':''}" data-v="${esc(p.id)}">${av(p,'width:22px;height:22px;font-size:9px')} ${esc(p.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>
-  <label>Club</label><div class="chips lgc" data-lg="club">${cls.map(c=>`<button class="chip ${c.id===lg.club?'on':''}" data-v="${esc(c.id)}">${esc(c.name)}</button>`).join('')}<button class="chip ${lg.newClub?'on':''}" data-v="__new">+ New</button></div>
+  <label>Club</label><div class="chips lgc" data-lg="club">${cls.map(c=>`<button class="chip ${c.id===lg.club?'on':''}" data-v="${esc(c.id)}">${clubAv(c,'width:22px;height:22px;font-size:9px')} ${esc(c.name)}</button>`).join('')}<button class="chip ${lg.newClub?'on':''}" data-v="__new">+ New</button></div>
   <div id="lg-new" style="display:${lg.newClub?'block':'none'}"><input class="in" id="lg-newname" placeholder="Club name" style="margin-top:8px"></div>
-  <label>What happened</label><div class="chips lgc" data-lg="what">${WHAT.map(w=>`<button class="chip ${w===lg.what?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
-  <label>Stage</label><div class="chips lgc" data-lg="stage">${[...STG,'dead'].map(w=>`<button class="chip ${w===lg.stage?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
-  <label for="lg-note">Note</label><input class="in" id="lg-note" placeholder="Liked him, wants film">
-  <label>Follow up</label><div class="chips lgc" data-lg="fup">${FUP.map(([n,d])=>`<button class="chip ${d===lg.fup?'on':''}" data-v="${d}">${n}</button>`).join('')}</div>
+  <label>What happened</label>${optRow('what',WHAT,lg.what)}
+  <input class="in" id="lg-note" aria-label="Note" placeholder="Liked him, wants film" style="margin-top:8px">
+  ${stagePick('class="lgc" data-lg="stage"',STG,lg.stage,'dead')}
+  <label>Follow up</label>${optRow('fup',FUP,lg.fup)}
   <div class="acts"><button class="btn acc" data-a="saveLog">Save log</button></div>`);
 }
 function saveLog(){
@@ -848,12 +873,11 @@ function dealView(id){
   draft={...(d.deal||{})};lg={what:'Call',fup:3};
   const dealOn=['offer','signed'].includes(d.stage);
   open(`<div class="hero" style="gap:10px">${av(p,'width:52px;height:52px')}<span class="sub" style="font-size:20px">→</span>${clubAv(c,'width:52px;height:52px')}<div><h2 style="font-size:20px">${esc(p.name.split(' ').slice(-1)[0])}, ${esc(c.name)}</h2><div class="sub">${d.next?`Follow up ${fmtD(d.next)}`:'No follow-up set'}</div></div></div>
-  ${bar(d.stage)}
-  <label>Stage</label><div class="chips" id="dv-st">${[...STG,'dead'].map(w=>`<button class="chip ${w===d.stage?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
+  ${stagePick('id="dv-st"',STG,d.stage,'dead')}
   <div class="sec">Log something</div>
-  <div class="chips lgc" data-lg="what">${WHAT.map(w=>`<button class="chip ${w==='Call'?'on':''}" data-v="${w}">${w}</button>`).join('')}</div>
+  ${optRow('what',WHAT,'Call')}
   <input class="in" id="dv-note" placeholder="What happened" style="margin-top:8px">
-  <div class="chips lgc" data-lg="fup" style="margin-top:8px">${FUP.map(([n,v])=>`<button class="chip ${v===3?'on':''}" data-v="${v}">${n}</button>`).join('')}</div>
+  <label>Follow up</label>${optRow('fup',FUP,3)}
   <button class="btn acc" style="margin-top:10px" data-a="addTouch" data-id="${esc(id)}">Add to timeline</button>
   <div class="sec">Timeline</div>${(d.touches||[]).length?`<div class="tl">${d.touches.map(h=>`<div>${esc(h.type)}${h.note?': '+esc(h.note):''}<small>${fmtD(h.date)}</small></div>`).join('')}</div>`:'<p class="sub">Nothing logged yet.</p>'}
   ${dealOn?`<div class="sec">Deal</div>
