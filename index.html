@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Agentside</title>
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="agentside-icon.png">
-<link rel="manifest" href="manifest.json?v=2">
+<link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="agentside-icon-2.png">
+<link rel="manifest" href="manifest.json?v=3">
 <meta name="apple-mobile-web-app-title" content="Agentside">
 <meta name="description" content="The app for football agents. Keep your roster, targets, club contacts and every conversation in one place, and see where each player stands with every club.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--card:#0e0e0f;--line:#1f1f22;--ink:#f4f4f5;--mute:#8b8b93;--acc:#a68bff;--warn:#ffb547;--bad:#ff6b6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -66,7 +66,6 @@ nav button.on{background:var(--ink);color:#000}
 <style>
 #home{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(48px + env(safe-area-inset-bottom));overflow:hidden}
 #home.gone{display:none}
-#home .glow{position:absolute;inset:-20% -30% auto;height:70%;background:radial-gradient(closest-side,#a68bff33,#0000);filter:blur(10px)}
 #home .wm{font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:0;position:relative}
 #home .wm i{font-style:normal;color:var(--acc)}
 #home p{color:var(--mute);font-size:20px;margin:14px 0 36px;max-width:22ch;position:relative}
@@ -75,8 +74,8 @@ nav button.on{background:var(--ink);color:#000}
 #home .mini b{flex:1}
 #home .dot{width:36px;height:36px;border-radius:50%;background:#1d1d20}
 </style>
-<section id="home"><div class="mk"><svg viewBox="10 14 70 72" aria-hidden="true"><path d="M44.5 25A25 25 0 0 0 44.5 75" fill="none" stroke="#f4f4f5" stroke-width="14"/><path d="M44 25A25 25 0 0 1 44 75" fill="none" stroke="#a68bff" stroke-width="14"/><rect x="62" y="18" width="14" height="64" fill="#a68bff"/></svg></div>
-<h1 class="wm">agentside</h1><p>Your roster, your clubs, every deal. In your pocket.</p>
+<section id="home"><div class="mk"><svg viewBox="-.5 1.5 25 20.5" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.66" stroke-linecap="butt" stroke-linejoin="round"><path d="M-.5 14H2"/><path d="M-.5 4.35h10"/></g><g fill="none" stroke="#fff" stroke-width="1.66" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14C4.3 16 6.3 18.1 8 20c.9.95 2.4 1.1 3.3.2.85-.85.9-2 .2-2.9"/><path d="M10.3 15.6C10.9 17 12 18.3 13.2 19.1c1.05.7 2.4.45 3.1-.5.6-.85.55-1.9-.1-2.65"/><path d="M13 12.6C13.7 14.3 15 15.8 16.5 16.6c1.05.55 2.3.25 2.9-.7.5-.8.45-1.65 0-2.35"/></g><g fill="none" stroke="#000" stroke-width="3.8600000000000003" stroke-linecap="butt" stroke-linejoin="round"><path d="M18.3 12.3L15.62 9.62a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25H24.5"/></g><g fill="none" stroke="#fff" stroke-width="1.66" stroke-linecap="butt" stroke-linejoin="round"><path d="M20 14L15.62 9.62a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25H24.5"/><path d="M24.5 14H19.8"/></g></svg></div>
+<h1 class="wm">agentside</h1><p>Every deal, in your pocket.</p>
 <button class="btn acc" id="enter">Enter</button></section>
 <div id="app">
 <header><h1 id="ttl">Roster</h1><button class="ib" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ib add" id="addBtn" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></header>
@@ -267,8 +266,8 @@ button.st.interested{background:var(--acc)!important;color:var(--on)!important;f
 #panel .chips{padding:0;flex-wrap:wrap}#panel .chips[data-lg=player],#panel .chips[data-lg=club]{flex-wrap:nowrap;margin-right:-18px;padding-right:18px}
 /* home */
 #home{padding-left:24px;padding-right:24px}
-#home .mk{width:88px;margin:0 0 auto;padding-top:calc(64px + env(safe-area-inset-top));box-sizing:content-box}#home .mk svg{display:block;width:100%}
-#home .wm{font-size:clamp(48px,15vw,64px);font-weight:800;letter-spacing:-.05em}
+#home .mk{width:86px;margin:0 0 auto;padding-top:calc(64px + env(safe-area-inset-top));box-sizing:content-box}#home .mk svg{display:block;width:100%}
+#home .wm{font-size:clamp(48px,15vw,64px);font-weight:540;letter-spacing:-.045em}
 #home p{font-size:20px;line-height:1.4;margin:14px 0 32px}
 /* bars and sheets */
 nav{width:calc(100% - 24px);max-width:440px;padding:5px;border:0;border-radius:var(--rp);background:#1a1a1d;backdrop-filter:none;gap:0}
