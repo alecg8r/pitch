@@ -129,22 +129,26 @@ select.in{appearance:none}
 #exTop{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;gap:10px;align-items:center;background:linear-gradient(#000e,#0000)}
 #exTop input{flex:1;height:46px;border-radius:23px;background:#ffffff10;border:1px solid #ffffff1a;padding:0 18px;font-size:16px;backdrop-filter:blur(10px)}
 #exRes{position:absolute;left:16px;right:16px;top:calc(74px + env(safe-area-inset-top));max-height:60%;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-#exPanel{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));max-height:40%;overflow-y:auto;padding:0 16px;transition:opacity .25s}
-#exPanel .row{background:#0c0c0ddd;backdrop-filter:blur(12px)}
-#exName{position:absolute;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:26px;letter-spacing:-.02em;pointer-events:none;transition:opacity .3s}
-#dial{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 30px);scrollbar-width:none}
-#dial::-webkit-scrollbar{display:none}
-#dial button{flex:none;width:60px;height:60px;border-radius:50%;scroll-snap-align:center;padding:0;overflow:hidden;border:2px solid transparent;opacity:.45;transform:scale(.82);transition:transform .25s,opacity .25s,border-color .25s}
-#dial button img{width:100%;height:100%;object-fit:cover;display:block}
-#dial button.on{opacity:1;transform:scale(1);border-color:var(--acc)}
+#exWheel{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000 30%)}
+#drum{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(#0000,#000 32%,#000 68%,#0000);mask-image:linear-gradient(#0000,#000 32%,#000 68%,#0000);position:relative}
+#drum::-webkit-scrollbar{display:none}
+#drum .pad{height:88px}
+#drum button{display:flex;width:100%;height:44px;scroll-snap-align:center;align-items:center;justify-content:center;gap:12px;font:600 20px Archivo,sans-serif;color:var(--mute);background:none;border:0;transition:color .2s,font-size .2s}
+#drum button.hi{color:var(--ink);font-size:23px}
+#drum button img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+#band{position:absolute;left:20px;right:20px;height:44px;border-radius:12px;border:1px solid #2fe0a855;background:#2fe0a80d;pointer-events:none}
+#exSheet{position:absolute;left:0;right:0;bottom:0;max-height:54%;overflow-y:auto;background:#0a0a0b;border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#exSheet.up{transform:none}
+#exSheet .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#exSheet .hd img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+#exSheet .hd b{flex:1;font-size:22px;font-weight:800}
 #exManual{position:absolute;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute);display:none}
 </style>
 <section id="ex"><canvas id="globe"></canvas>
 <div id="exTop"><button class="ib" id="exClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="cs" placeholder="Search any club" autocomplete="off"></div>
 <div id="exRes"></div>
-<div id="exPanel"><div id="dirBody"></div></div>
-<div id="exName"></div>
-<div id="dial"></div>
+<div id="exWheel"><div id="band"></div><div id="drum"></div><button class="btn acc" id="exGo" style="margin-top:12px">Select</button></div>
+<div id="exSheet"><div class="hd"><img id="exFlag" alt=""><b id="exName"></b><button class="chip" id="exChange">Change</button></div><div id="dirBody"></div></div>
 </section>
 <div id="sheet"><div id="panel"></div></div>
 <div class="toast" id="toast"></div>
@@ -527,7 +531,7 @@ function drawGlobe(){
   const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
-  const cy=h*0.42,r=Math.min(w*0.46,h*0.34)*G.scale;
+  const cy=h*0.34,r=Math.min(w*0.44,h*0.27)*G.scale;
   const proj=d3.geoOrthographic().translate([w/2,cy]).scale(r).rotate(G.rot).clipAngle(90);
   const path=d3.geoPath(proj,x);
   {const gr=r*1.14;const gl=x.createRadialGradient(w/2,cy,r,w/2,cy,gr);gl.addColorStop(0,'#2fe0a826');gl.addColorStop(1,'#2fe0a800');x.fillStyle=gl;x.beginPath();x.arc(w/2,cy,gr,0,7);x.fill()}
@@ -554,23 +558,24 @@ function flyTo(id){
 const FLAGF={184:'us',189:'gb-eng',190:'gb-sct',80:'ca',110:'mx',157:'es',40:'de',75:'it',50:'fr',136:'pt',122:'nl',19:'be',174:'tr',147:'se',39:'dk',125:'no',26:'br',9:'ar',83:'co',12:'au',77:'jp',87:'kr',140:'ro',76:'jm',130:'pa'};
 function addClub(){
   const ex=$('#ex');ex.classList.add('open');
-  $('#cs').value='';$('#exRes').innerHTML='';$('#dirBody').innerHTML='';$('#exName').innerHTML='<span style="font-size:15px;font-weight:500;color:var(--mute)">Swipe to pick a country</span>';$('#exName').style.opacity=1;dialLast=null;
-  $('#dial').innerHTML=TMC.map(([n,id])=>`<button data-dial="${id}" aria-label="${esc(n)}"><img src="https://flagcdn.com/w160/${FLAGF[id]}.png" alt=""></button>`).join('');
+  $('#cs').value='';$('#exRes').innerHTML='';$('#dirBody').innerHTML='';
+  $('#exSheet').classList.remove('up');$('#exWheel').style.display='';
+  $('#drum').innerHTML='<div class="pad"></div>'+TMC.map(([n,id])=>`<button data-wh="${id}"><img src="https://flagcdn.com/w80/${FLAGF[id]}.png" alt="">${esc(n)}</button>`).join('')+'<div class="pad"></div>';
   G.spin=true;G.sel=null;G.scale=1;
+  requestAnimationFrame(()=>{const d=$('#drum');d.scrollTop=0;const r=d.getBoundingClientRect(),w=$('#exWheel').getBoundingClientRect();$('#band').style.top=(r.top-w.top+88)+'px';wheelHi()});
   globeLibs().then(()=>{cancelAnimationFrame(G.raf);drawGlobe()}).catch(()=>{});
-  requestAnimationFrame(()=>{$('#dial').scrollLeft=0});
+}
+function wheelHi(){const d=$('#drum'),m=d.getBoundingClientRect().top+d.clientHeight/2;let best=null,bd=1e9;d.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.abs(r.top+r.height/2-m);if(dd<bd){bd=dd;best=b}});d.querySelectorAll('button').forEach(b=>b.classList.toggle('hi',b===best));if(best)$('#exGo').textContent='Select '+best.textContent.trim();return best}
+function selectCountry(id){
+  const name=(TMC.find(x=>x[1]==id)||[''])[0];
+  $('#exWheel').style.display='none';$('#exFlag').src='https://flagcdn.com/w80/'+FLAGF[id]+'.png';$('#exName').textContent=name;
+  $('#exSheet').classList.add('up');browseCountry(id);
 }
 function closeEx(){$('#ex').classList.remove('open');cancelAnimationFrame(G.raf)}
-let dialT,dialLast=null;
-function dialPick(){
-  const d=$('#dial'),mid=d.getBoundingClientRect().left+d.clientWidth/2;let best=null,bd=1e9;
-  d.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-mid);if(dd<bd){bd=dd;best=b}});
-  if(!best)return;d.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===best));
-  const id=+best.dataset.dial;if(id!==dialLast){dialLast=id;browseCountry(id)}
-}
+let dialLast=null;
 async function browseCountry(id){
   const name=(TMC.find(x=>x[1]==id)||[''])[0];
-  flyTo(id);$('#exName').textContent=name;$('#exName').style.opacity=1;document.querySelectorAll('#dial button').forEach(b=>b.classList.toggle('on',+b.dataset.dial===+id));dialLast=+id;
+  flyTo(id);dialLast=+id;
   const body=$('#dirBody');if(!body)return;
   body.innerHTML='<p class="sub" style="text-align:center">Loading leagues…</p>';
   try{const r=dirCache['c:'+id]||await dir('country='+id);dirCache['c:'+id]=r;if(!$('#dirBody'))return;
@@ -578,7 +583,7 @@ async function browseCountry(id){
   catch(e){body.innerHTML='<p class="sub">Could not load leagues. Try again.</p>'}
 }
 async function browseLeague(code,country,cid){
-  const body=$('#dirBody');if(!body)return;$('#exName').style.opacity=0;
+  const body=$('#dirBody');if(!body)return;
   body.innerHTML='<p class="sub" style="text-align:center">Loading clubs…</p>';
   try{const r=dirCache['l:'+code]||await dir('league='+code);dirCache['l:'+code]=r;r.clubs.forEach(c=>{c.country=country;dirCache[c.id]=c});dirCache['lg:'+code]=r.clubs.map(c=>c.id);
     const left=r.clubs.filter(c=>!have(c.id)).length;if(!$('#dirBody'))return;
@@ -701,7 +706,7 @@ document.addEventListener('click',async e=>{
   if(d.dl){const[a,b]=d.dl.split('|');dealPanel(a,b);return}
   if(d.pp){const[cl,pl]=d.pp.split('|');pitchForm({club:cl,player:pl});return}
   if(d.fill){const[cid,nid]=d.fill.split('|');const c=C(cid);put('clubs',{...c,needs:c.needs.map(n=>n.id===nid?{...n,filled:!n.filled}:n)});clubDetail(cid);return}
-  if(d.dial){t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});return}
+  if(d.wh){selectCountry(+d.wh);return}
   if(d.ctry){browseCountry(+d.ctry);return}
   if(d.lg){browseLeague(d.lg,d.cn,d.cid);return}
   if(d.addc){addFromDir(d.addc);t.outerHTML='<span class="st signed">added</span>';return}
@@ -727,8 +732,10 @@ document.addEventListener('click',async e=>{
 $('#addBtn').addEventListener('click',()=>({roster:()=>addPlayer(),targets:()=>targetForm(),clubs:()=>addClub(),tracker:()=>pitchForm()}[tab]||(()=>{}))());
 $('#setBtn').addEventListener('click',settingsForm);
 $('#exClose').addEventListener('click',closeEx);
-$('#dial').addEventListener('scroll',()=>{clearTimeout(dialT);dialT=setTimeout(dialPick,140)},{passive:true});
-{let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();const hide=q.length>=2;['#exPanel','#exName','#dial'].forEach(k=>$(k).style.display=hide?'none':'');if(!hide){$('#exRes').innerHTML='';return}$('#exRes').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs').value.trim()===q)$('#exRes').innerHTML=(res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>')+'<button class="btn ghost" data-a="manualClub">Enter manually</button>'}catch(err){$('#exRes').innerHTML='<p class="sub">Search is down, try again.</p>'}},350)})}
+$('#drum').addEventListener('scroll',()=>wheelHi(),{passive:true});
+$('#exGo').addEventListener('click',()=>{const b=wheelHi();if(b)selectCountry(+b.dataset.wh)});
+$('#exChange').addEventListener('click',()=>{$('#exSheet').classList.remove('up');$('#exWheel').style.display='';G.sel=null;G.spin=true});
+{let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();const hide=q.length>=2;['#exWheel','#exSheet'].forEach(k=>$(k).style.visibility=hide?'hidden':'');if(!hide){$('#exRes').innerHTML='';return}$('#exRes').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs').value.trim()===q)$('#exRes').innerHTML=(res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>')+'<button class="btn ghost" data-a="manualClub">Enter manually</button>'}catch(err){$('#exRes').innerHTML='<p class="sub">Search is down, try again.</p>'}},350)})}
 $('#enter').addEventListener('click',()=>{$('#home').classList.add('gone');window.scrollTo(0,0)});
 let authMode='in';
 function drawAuth(){
