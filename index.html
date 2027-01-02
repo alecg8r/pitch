@@ -319,7 +319,7 @@ function trackerView(){
 
 /* ---------- panels ---------- */
 const open=h=>{$('#panel').innerHTML='<div class="grab"></div>'+h;$('#sheet').classList.add('open');$('#panel').scrollTop=0};
-const close=()=>$('#sheet').classList.remove('open');
+const close=()=>{$('#sheet').classList.remove('open');cancelAnimationFrame(G&&G.raf)};
 let draft={};
 
 function photoField(p){return`<div class="phu" style="margin-top:16px"><span id="f-av">${av(p)}</span><div><label for="f-photo" class="btn ghost" style="display:inline-flex;align-items:center;width:auto;height:42px;margin:0;font-size:14px;color:var(--ink)">${p.photo?'Change headshot':'Add headshot'}</label><input type="file" id="f-photo" accept="image/*" hidden></div></div>`}
@@ -484,28 +484,78 @@ const have=id=>S.clubs.some(c=>c.tmId===id);
 const clubAv=(c,st='')=>safeUrl(c.logo)?`<img class="av" src="${esc(c.logo)}" alt="" style="object-fit:contain;background:#fff;padding:6px;${st}">`:`<div class="av" style="${st}">${esc(ini(c.name))}</div>`;
 let dirCache={};
 function dirRow(c){return`<div class="row" style="padding:10px 12px">${clubAv(c,'width:42px;height:42px')}<div class="rb"><div class="nm" style="font-size:15px">${esc(c.name)}</div><div class="sub">${esc([c.league,c.country].filter(Boolean).join(' · '))}</div></div>${have(c.id)?'<span class="st signed">added</span>':`<button class="st interested" data-addc="${esc(c.id)}">+ Add</button>`}</div>`}
+const GEO={184:[-98,39,'United States of America'],189:[-1.5,52.6,'United Kingdom'],190:[-4.2,56.8,'United Kingdom'],80:[-100,57,'Canada'],110:[-102,23.5,'Mexico'],157:[-3.7,40.3,'Spain'],40:[10.4,51.1,'Germany'],75:[12.5,42.8,'Italy'],50:[2.4,46.6,'France'],136:[-8,39.6,'Portugal'],122:[5.3,52.2,'Netherlands'],19:[4.5,50.6,'Belgium'],174:[35,39,'Turkey'],147:[16,62,'Sweden'],39:[10,56,'Denmark'],125:[10,62,'Norway'],26:[-52,-10,'Brazil'],9:[-64,-35,'Argentina'],83:[-74,4,'Colombia'],12:[134,-25,'Australia'],77:[138,37,'Japan'],87:[128,36,'South Korea'],140:[25,46,'Romania'],76:[-77.3,18.1,'Jamaica'],130:[-80,8.5,'Panama']};
+const DATA_NAMES=new Set(Object.values(GEO).map(g=>g[2]));
+let G={ready:null,land:null,rot:[20,-20],scale:1,sel:null,raf:0,spin:true};
+const loadJs=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+function globeLibs(){
+  if(!G.ready)G.ready=(async()=>{
+    await loadJs('https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js');
+    await loadJs('https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js');
+    await loadJs('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js');
+    const w=await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')).json();
+    G.land=topojson.feature(w,w.objects.countries).features;
+  })();
+  return G.ready;
+}
+function drawGlobe(){
+  const cv=$('#globe');if(!cv||!G.land){cancelAnimationFrame(G.raf);return}
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  const r=Math.min(w,h)/2*0.92*G.scale;
+  const proj=d3.geoOrthographic().translate([w/2,h/2]).scale(r).rotate(G.rot).clipAngle(90);
+  const path=d3.geoPath(proj,x);
+  const gr=Math.min(r*1.12,Math.min(w,h)/2);if(gr>r){const gl=x.createRadialGradient(w/2,h/2,r,w/2,h/2,gr);gl.addColorStop(0,'#2fe0a822');gl.addColorStop(1,'#2fe0a800');x.fillStyle=gl;x.beginPath();x.arc(w/2,h/2,gr,0,7);x.fill()}
+  x.beginPath();path({type:'Sphere'});x.fillStyle='#07090a';x.fill();x.strokeStyle='#1e2a26';x.lineWidth=1;x.stroke();
+  x.beginPath();path(d3.geoGraticule10());x.strokeStyle='#ffffff0a';x.lineWidth=.6;x.stroke();
+  const selName=G.sel&&GEO[G.sel]?GEO[G.sel][2]:'';
+  for(const f of G.land){
+    const nm=f.properties.name,on=DATA_NAMES.has(nm);
+    x.beginPath();path(f);
+    x.fillStyle=nm===selName?'#2fe0a8':on?'#2fe0a84d':'#1a1c1e';x.fill();
+    x.strokeStyle=on?'#2fe0a899':'#000';x.lineWidth=on?.7:.4;x.stroke();
+  }
+  if(G.spin)G.rot=[G.rot[0]+0.12,G.rot[1],0];
+  G.raf=requestAnimationFrame(drawGlobe);
+}
+function flyTo(id){
+  const g=GEO[id];if(!g)return;G.spin=false;G.sel=id;
+  const from=[...G.rot],to=[-g[0],-g[1],0],s0=G.scale,s1=1.2;
+  let dx=((to[0]-from[0])%360+540)%360-180;const t0=performance.now(),D=1100;
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const step=now=>{const t=Math.min(1,(now-t0)/D),e=ease(t);G.rot=[from[0]+dx*e,from[1]+(to[1]-from[1])*e,0];G.scale=s0+(s1-s0)*e;if(t<1&&$('#globe'))requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
 function addClub(){
   open(`<div class="ph"><h2>Add a club</h2></div>
   <input class="search" id="cs" placeholder="Search any club in the world" autocomplete="off">
   <div id="csr" class="list" style="margin-top:10px"></div>
-  <div class="sec">Browse by country</div>
-  <div class="chips" style="flex-wrap:wrap;overflow:visible">${TMC.map(([n,id,f])=>`<button class="chip" data-ctry="${id}">${flagEmoji(f)} ${n}</button>`).join('')}</div>
+  <div id="gwrap"><canvas id="globe" style="width:100%;height:280px;display:block;margin:8px 0 4px"></canvas>
+  <div class="chips" id="flags">${TMC.map(([n,id,f])=>`<button class="chip" data-ctry="${id}">${flagEmoji(f)} ${n}</button>`).join('')}</div>
+  <div id="dirBody"><p class="hint" style="text-align:center">Pick a country to see its leagues</p></div></div>
   <button class="btn ghost" style="margin-top:18px" data-a="manualClub">Enter manually</button>`);
-  let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();if(q.length<2){$('#csr').innerHTML='';return}$('#csr').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs')&&$('#cs').value.trim()===q)$('#csr').innerHTML=res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>'}catch(err){$('#csr').innerHTML='<p class="sub">Search is down, try again.</p>'}},400)});
-  setTimeout(()=>$('#cs').focus(),50);
+  G.spin=true;G.sel=null;G.scale=1;
+  globeLibs().then(()=>{cancelAnimationFrame(G.raf);drawGlobe()}).catch(()=>{const c=$('#globe');if(c)c.style.display='none'});
+  let t;$('#cs').addEventListener('input',e=>{clearTimeout(t);const q=e.target.value.trim();$('#gwrap').style.display=q.length>=2?'none':'';if(q.length<2){$('#csr').innerHTML='';return}$('#csr').innerHTML='<p class="sub">Searching…</p>';t=setTimeout(async()=>{try{const res=await dir('q='+encodeURIComponent(q));res.forEach(c=>dirCache[c.id]=c);if($('#cs')&&$('#cs').value.trim()===q)$('#csr').innerHTML=res.map(dirRow).join('')||'<p class="sub">No clubs found.</p>'}catch(err){$('#csr').innerHTML='<p class="sub">Search is down, try again.</p>'}},350)});
 }
 async function browseCountry(id){
   const name=(TMC.find(x=>x[1]==id)||[''])[0];
-  open(`<div class="ph"><h2>${esc(name)}</h2></div><p class="sub">Loading leagues…</p>`);
-  try{const r=await dir('country='+id);open(`<div class="ph"><h2>${esc(name)}</h2></div><div class="list">${r.leagues.map(l=>`<button class="row" data-lg="${esc(l.code)}" data-cn="${esc(name)}"><div class="rb"><div class="nm" style="font-size:16px">${esc(l.name)}</div></div><span class="yr">›</span></button>`).join('')}</div><button class="btn ghost" style="margin-top:16px" data-a="newClub">Back</button>`)}
-  catch(e){open(`<div class="ph"><h2>${esc(name)}</h2></div><p class="sub">Could not load leagues. Try again.</p>`)}
+  document.querySelectorAll('#flags .chip').forEach(c=>c.classList.toggle('on',c.dataset.ctry==id));
+  flyTo(id);
+  const body=$('#dirBody');if(!body)return;
+  body.innerHTML='<p class="sub" style="text-align:center">Loading leagues…</p>';
+  try{const r=dirCache['c:'+id]||await dir('country='+id);dirCache['c:'+id]=r;if(!$('#dirBody'))return;
+    $('#dirBody').innerHTML=`<div class="sec">${esc(name)}</div><div class="list">${r.leagues.map(l=>`<button class="row" data-lg="${esc(l.code)}" data-cn="${esc(name)}" data-cid="${id}"><div class="rb"><div class="nm" style="font-size:16px">${esc(l.name)}</div></div><span class="yr">›</span></button>`).join('')}</div>`}
+  catch(e){body.innerHTML='<p class="sub">Could not load leagues. Try again.</p>'}
 }
-async function browseLeague(code,country){
-  open(`<div class="ph"><h2>Loading…</h2></div>`);
-  try{const r=await dir('league='+code);r.clubs.forEach(c=>{c.country=country;dirCache[c.id]=c});const left=r.clubs.filter(c=>!have(c.id)).length;
-  open(`<div class="ph"><h2>${esc(r.league)}</h2></div>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:12px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`);
-  dirCache['lg:'+code]=r.clubs.map(c=>c.id);}
-  catch(e){open(`<div class="ph"><h2>League</h2></div><p class="sub">Could not load clubs. Try again.</p>`)}
+async function browseLeague(code,country,cid){
+  const body=$('#dirBody');if(!body)return;
+  body.innerHTML='<p class="sub" style="text-align:center">Loading clubs…</p>';
+  try{const r=dirCache['l:'+code]||await dir('league='+code);dirCache['l:'+code]=r;r.clubs.forEach(c=>{c.country=country;dirCache[c.id]=c});dirCache['lg:'+code]=r.clubs.map(c=>c.id);
+    const left=r.clubs.filter(c=>!have(c.id)).length;if(!$('#dirBody'))return;
+    $('#dirBody').innerHTML=`<button class="chip" data-ctry="${cid}" style="margin:14px 0 4px">‹ ${esc(country)} leagues</button><div class="sec">${esc(r.league)}</div>${left?`<button class="btn acc" data-addall="${esc(code)}" style="margin-bottom:10px">Add all ${left} clubs</button>`:''}<div class="list">${r.clubs.map(dirRow).join('')}</div>`}
+  catch(e){body.innerHTML='<p class="sub">Could not load clubs. Try again.</p>'}
 }
 function addFromDir(id,quiet){
   const c=dirCache[id];if(!c||have(id))return;
@@ -624,7 +674,7 @@ document.addEventListener('click',async e=>{
   if(d.pp){const[cl,pl]=d.pp.split('|');pitchForm({club:cl,player:pl});return}
   if(d.fill){const[cid,nid]=d.fill.split('|');const c=C(cid);put('clubs',{...c,needs:c.needs.map(n=>n.id===nid?{...n,filled:!n.filled}:n)});clubDetail(cid);return}
   if(d.ctry){browseCountry(d.ctry);return}
-  if(d.lg){browseLeague(d.lg,d.cn);return}
+  if(d.lg){browseLeague(d.lg,d.cn,d.cid);return}
   if(d.addc){addFromDir(d.addc);t.outerHTML='<span class="st signed">added</span>';return}
   if(d.addall){const ids=(dirCache['lg:'+d.addall]||[]).filter(x=>!have(x));ids.forEach(x=>addFromDir(x,true));toast(ids.length+' clubs added');t.remove();document.querySelectorAll('[data-addc]').forEach(b=>b.outerHTML='<span class="st signed">added</span>');return}
   if(d.pk){const id=d.pk;pd.sel=pd.sel.includes(id)?pd.sel.filter(x=>x!==id):[...pd.sel,id];t.classList.toggle('on');$('[data-a=makePitch]').disabled=!pd.sel.length;$('#p-cnt').textContent=`Players (${pd.sel.length})`;return}
